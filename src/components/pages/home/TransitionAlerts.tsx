@@ -14,11 +14,11 @@ import CloseIcon from '@mui/icons-material/Close';
 import ConstructionRoundedIcon from '@mui/icons-material/ConstructionRounded';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BRAND } from '../../navbar/theme/brand';
 
 function SlideTransition(props: SlideProps) {
-    return <Slide {...props} direction='down' />;
+    return <Slide {...props} direction='up' />;
 }
 
 function TransitionAlerts() {
@@ -27,7 +27,13 @@ function TransitionAlerts() {
     );
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
+    const { pathname } = useLocation();
     const { t } = useTranslation();
+    const isAuthPage =
+        pathname === '/login' ||
+        pathname === '/register' ||
+        pathname === '/password-recover' ||
+        pathname.startsWith('/reset-password/');
 
     useEffect(() => {
         if (seen) return;
@@ -51,24 +57,29 @@ function TransitionAlerts() {
     return (
         <>
             <Snackbar
-                open={open}
-                autoHideDuration={12000}
+                open={open && !isAuthPage}
+                autoHideDuration={9000}
                 onClose={(_, reason) => {
                     // لا يسكّر بمجرد الضغط بأي مكان بالصفحة
                     if (reason === 'clickaway') return;
                     handleClose();
                 }}
                 TransitionComponent={SlideTransition}
-                anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-                sx={{ top: { xs: 12, sm: 24 } }}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                sx={{
+                    bottom: {
+                        xs: 'calc(76px + env(safe-area-inset-bottom))',
+                        sm: 24,
+                    },
+                }}
             >
                 <Box
                     role='alert'
                     sx={{
-                        width: { xs: '92vw', sm: 460 },
-                        borderRadius: 4,
+                        width: { xs: 'calc(100vw - 24px)', sm: 400 },
+                        borderRadius: 3,
                         overflow: 'hidden',
-                        boxShadow: '0 20px 45px -12px rgba(0,0,0,0.45)',
+                        boxShadow: '0 16px 40px -16px rgba(0,0,0,0.42)',
                         border: '1px solid rgba(255,255,255,0.08)',
                         bgcolor: '#12121a',
                         position: 'relative',
@@ -79,9 +90,9 @@ function TransitionAlerts() {
                         sx={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 1.5,
-                            px: 2.5,
-                            py: 1.75,
+                            gap: 1.25,
+                            px: 2,
+                            py: 1.25,
                             background: BRAND.gradient,
                             position: 'relative',
                         }}
@@ -122,24 +133,10 @@ function TransitionAlerts() {
                             <CloseIcon fontSize='small' />
                         </IconButton>
 
-                        {/* حافة scalloped */}
-                        <Box
-                            sx={{
-                                position: 'absolute',
-                                bottom: -1,
-                                left: 0,
-                                right: 0,
-                                height: 10,
-                                backgroundImage:
-                                    'radial-gradient(circle at 10px 0, transparent 9px, #12121a 9.5px)',
-                                backgroundSize: '20px 10px',
-                                backgroundRepeat: 'repeat-x',
-                            }}
-                        />
                     </Box>
 
                     {/* Body */}
-                    <Box sx={{ px: 2.5, pt: 2, pb: 2.25 }}>
+                    <Box sx={{ px: 2, pt: 1.5, pb: 1.75 }}>
                         <Typography
                             sx={{
                                 color: 'rgba(255,255,255,0.85)',
@@ -159,7 +156,7 @@ function TransitionAlerts() {
                                 handleClose();
                             }}
                             sx={{
-                                mt: 1.75,
+                                mt: 1.5,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -187,7 +184,7 @@ function TransitionAlerts() {
 
                         <Typography
                             sx={{
-                                mt: 1.75,
+                                mt: 1.25,
                                 textAlign: 'center',
                                 color: 'rgba(255,255,255,0.45)',
                                 fontSize: 12,
@@ -200,7 +197,7 @@ function TransitionAlerts() {
                 </Box>
             </Snackbar>
 
-            {seen && !open && (
+            {seen && !open && !isAuthPage && (
                 <Tooltip title='إظهار التنبيه' placement='left'>
                     <Fab
                         size='small'

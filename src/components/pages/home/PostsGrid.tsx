@@ -10,6 +10,7 @@ import {
 
 import {
     Box,
+    Button,
     CircularProgress,
     Container,
     Grid,
@@ -35,6 +36,9 @@ import { getAbsolutePostUrl } from '../products/helpers/postUrl';
 
 interface PostGridProps {
     posts: Posts[];
+    error: string | null;
+    loading: boolean;
+    onRetry: () => void;
     canEdit: boolean;
     featured?: boolean;
 
@@ -49,6 +53,9 @@ const LOAD_MORE_STEP = 12;
 
 const PostGrid: FunctionComponent<PostGridProps> = ({
     posts,
+    error,
+    loading,
+    onRetry,
     canEdit,
     onSetPostIdToUpdate,
     onShowUpdateModal,
@@ -150,7 +157,42 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                 )}
 
                 <AnimatePresence mode='wait'>
-                    {!isEmpty ? (
+                    {loading ? (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                justifyContent: 'center',
+                                py: 8,
+                            }}
+                        >
+                            <CircularProgress
+                                aria-label={t('common.loading', 'جاري التحميل')}
+                            />
+                        </Box>
+                    ) : error ? (
+                        <Box
+                            role='alert'
+                            sx={{
+                                textAlign: 'center',
+                                py: 6,
+                                px: 3,
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                borderRadius: 3,
+                            }}
+                        >
+                            <Typography variant='h6' fontWeight={700}>
+                                {t('categories.loadError')}
+                            </Typography>
+                            <Button
+                                onClick={onRetry}
+                                variant='contained'
+                                sx={{ mt: 2 }}
+                            >
+                                {t('categories.retry')}
+                            </Button>
+                        </Box>
+                    ) : !isEmpty ? (
                         <Grid container spacing={2.5}>
                             {visibleProducts.map((post, index) => {
                                 const discountedPrice = post.sale

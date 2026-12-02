@@ -2,6 +2,7 @@ import Footer from './components/footer/Footer.tsx';
 import { ToastContainer } from 'react-toastify';
 import { useUser } from './hooks/useUSer.tsx';
 import {
+    Box,
     CssBaseline,
     ThemeProvider,
     createTheme,
@@ -17,10 +18,13 @@ import Loader from './atoms/loader/Loader.tsx';
 import TransitionAlerts from './components/pages/home/TransitionAlerts.tsx';
 import usePushSync from './hooks/usePushSync.ts';
 import { Capacitor } from '@capacitor/core';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import NotificationListener from './components/settings/NotificationListener.tsx';
 import axios from 'axios';
-import ChipNavigation from './components/navbar/ChepNavigation.tsx';
+import ChipNavigation, {
+    CATEGORY_NAV_COLLAPSED_WIDTH,
+    CATEGORY_NAV_WIDTH,
+} from './components/navbar/ChepNavigation.tsx';
 
 const FloatingChats = lazy(
     () => import('./components/pages/chatBox/FloatingChats'),
@@ -39,6 +43,7 @@ const getInitialMode = (): PaletteMode => {
 function App() {
     const { auth } = useUser();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
 
     // ✅ تفعيل الإشعارات
     const { isInitialized, refreshPushToken } = usePushSync();
@@ -51,7 +56,18 @@ function App() {
     }, []);
 
     const [mode, setMode] = useState<PaletteMode>(getInitialMode);
+    const [categoryNavigationOpen, setCategoryNavigationOpen] = useState(false);
     const diriction = handleRTL();
+    const hideCategoryNavigation =
+        pathname === '/login' ||
+        pathname === '/register' ||
+        pathname === '/password-recover' ||
+        pathname.startsWith('/reset-password/');
+    const categoryNavigationOffset = hideCategoryNavigation
+        ? 0
+        : categoryNavigationOpen
+          ? CATEGORY_NAV_WIDTH
+          : CATEGORY_NAV_COLLAPSED_WIDTH;
 
     useEffect(() => {
         localStorage.setItem('theme', mode);
@@ -189,16 +205,30 @@ function App() {
                 <FloatingChats />
             </Suspense>
 
-            <Suspense fallback={<Loader />}>
-                <AppRoutes auth={auth} />
-            </Suspense>
+            <Box
+                sx={{
+                    minWidth: 0,
+                    marginInlineEnd: {
+                        xs: 0,
+                        md: `${categoryNavigationOffset}px`,
+                    },
+                    transition: 'margin-inline-end 220ms ease',
+                }}
+            >
+                <Suspense fallback={<Loader />}>
+                    <AppRoutes auth={auth} />
+                </Suspense>
+                <Footer />
+            </Box>
 
-            <ChipNavigation />
+            <ChipNavigation
+                open={categoryNavigationOpen}
+                setOpen={setCategoryNavigationOpen}
+            />
 
             {/* مستمع الإشعارات */}
             <NotificationListener />
 
-            <Footer />
         </ThemeProvider>
     );
 }

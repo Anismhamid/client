@@ -36,41 +36,36 @@ const FloatingToggle = ({
             aria-expanded={open}
             sx={{
                 position: 'fixed',
-                top: '8%',
-                insetInlineEnd: open ? SIDEBAR_WIDTH : COLLAPSED_WIDTH - 72,
+                top: { xs: 'auto', md: '8%' },
+                bottom: {
+                    xs: 'calc(84px + env(safe-area-inset-bottom))',
+                    md: 'auto',
+                },
+                insetInlineEnd: {
+                    xs: 16,
+                    md: open
+                        ? SIDEBAR_WIDTH
+                        : (COLLAPSED_WIDTH - BUTTON_SIZE - 8) / 2,
+                },
                 zIndex: theme.zIndex.drawer - 1,
-                width: BUTTON_SIZE + 77,
-                height: 42,
-                borderRadius: '0 50% 50% 0',
-                bgcolor: 'background.paper',
+                width: { xs: 48, md: BUTTON_SIZE + 8 },
+                height: { xs: 48, md: BUTTON_SIZE + 8 },
+                borderRadius: '50%',
+                background: {
+                    xs: BRAND.gradient,
+                    md: theme.palette.background.paper,
+                },
+                color: { xs: '#fff', md: 'text.primary' },
                 border: '1px solid',
-                borderLeftWidth: 0,
                 borderColor: 'divider',
-                boxShadow: 5,
+                boxShadow: { xs: 4, md: 2 },
                 transition: 'inset-inline-end 200ms ease-in-out',
-                overflow: 'visible', // يسمح للحلقة تطلع برا الزر
-                '&:hover': { bgcolor: 'background.paper' },
-
-                // ─── حلقة نبض ذهبية ───
-                '&::after': {
-                    content: '""',
-                    position: 'absolute',
-                    inset: 2,
-                    borderRadius: '50%',
-                    borderWidth: '0 5px 0 0',
-                    borderStyle: 'solid',
-                    borderColor: BRAND.gold,
-                    pointerEvents: 'none',
-                    animation: 'safqa-toggle-ring 5s ease-out infinite',
-                },
-
-                '@media (prefers-reduced-motion: reduce)': {
-                    '&::after': { animation: 'none', opacity: 0 },
-                },
-
-                '@keyframes safqa-toggle-ring': {
-                    '0%': { transform: 'scale(1)', opacity: 1 },
-                    '6%': { transform: 'scale(1.2)', opacity: 0 },
+                overflow: 'hidden',
+                '&:hover': {
+                    background: {
+                        xs: BRAND.gradient,
+                        md: theme.palette.background.paper,
+                    },
                 },
             }}
         >

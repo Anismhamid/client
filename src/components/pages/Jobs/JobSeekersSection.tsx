@@ -1,8 +1,16 @@
-import { FunctionComponent, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+    FunctionComponent,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     Box,
     Button,
+    Chip,
     Collapse,
     Pagination,
     Paper,
@@ -13,7 +21,7 @@ import Swal from 'sweetalert2';
 
 import JobSeekersFilters from '../../jobs/JobSeekersFilters';
 import JobSeekersGrid from '../../jobs/JobSeekersGrid';
-import { TicketsSkeleton } from '../../jobs/ticketParts';
+import { LoadErrorState, TicketsSkeleton } from '../../jobs/ticketParts';
 import CategoryRail from './CategoryRail';
 import {
     JobSeeker,
@@ -35,13 +43,16 @@ interface Props {
 }
 
 const JobSeekersSection: FunctionComponent<Props> = ({ onCreate }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const [items, setItems] = useState<JobSeeker[]>([]);
     const [filters, setFilters] = useState<FiltersType>(DEFAULT_FILTERS);
     const [mine, setMine] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const loadRequestId = useRef(0);
     const [totalPages, setTotalPages] = useState(1);
+    const [totalResults, setTotalResults] = useState<number | null>(null);
     const [filtersOpen, setFiltersOpen] = useState(false);
 
     const activeFiltersCount = useMemo(
@@ -58,23 +69,33 @@ const JobSeekersSection: FunctionComponent<Props> = ({ onCreate }) => {
     );
 
     const load = useCallback(async (f: FiltersType, onlyMine: boolean) => {
+        const requestId = ++loadRequestId.current;
+
         try {
             setLoading(true);
+            setLoadError(false);
 
             if (onlyMine) {
-                setItems(await getMyJobSeekers());
+                const seekers = await getMyJobSeekers();
+                if (requestId !== loadRequestId.current) return;
+                setItems(seekers);
                 setTotalPages(1);
+                setTotalResults(seekers.length);
             } else {
                 const res = await searchJobSeekers(f);
+                if (requestId !== loadRequestId.current) return;
                 setItems(res.seekers);
                 setTotalPages(res.pagination?.pages ?? 1);
+                setTotalResults(
+                    res.pagination?.total ?? res.count ?? res.seekers.length,
+                );
             }
         } catch (error) {
+            if (requestId !== loadRequestId.current) return;
             console.error('Failed to load job seekers:', error);
-            setItems([]);
-            setTotalPages(1);
+            setLoadError(true);
         } finally {
-            setLoading(false);
+            if (requestId === loadRequestId.current) setLoading(false);
         }
     }, []);
 
@@ -214,6 +235,25 @@ const JobSeekersSection: FunctionComponent<Props> = ({ onCreate }) => {
                     {t('pages.jobs.seekers.mine', 'بوستاتي')}
                 </Button>
 
+                {!loading && !loadError && totalResults !== null && (
+                    <Chip
+                        size='small'
+                        variant='outlined'
+                        label={
+                            <>
+                                <bdi>
+                                    {totalResults.toLocaleString(i18n.language)}
+                                </bdi>{' '}
+                                {t('pages.jobs.resultsLabel')}
+                            </>
+                        }
+                        sx={{
+                            marginInlineStart: 'auto',
+                            borderColor: 'divider',
+                            fontWeight: 600,
+                        }}
+                    />
+                )}
             </Box>
 
             <Collapse in={filtersOpen && !mine} unmountOnExit>
@@ -222,7 +262,14 @@ const JobSeekersSection: FunctionComponent<Props> = ({ onCreate }) => {
                 </Paper>
             </Collapse>
 
-            {loading ? (
+            {loadError ? (
+                <LoadErrorState
+                    title={t('pages.jobs.errors.loadListingsTitle')}
+                    message={t('pages.jobs.errors.loadListings')}
+                    retryLabel={t('pages.jobs.actions.retry')}
+                    onRetry={() => void load(filters, mine)}
+                />
+            ) : loading ? (
                 <TicketsSkeleton />
             ) : (
                 <>

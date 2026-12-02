@@ -75,6 +75,7 @@ const quickLinkSx = {
     gap: 1,
     fontWeight: 700,
     fontSize: '0.85rem',
+    whiteSpace: 'nowrap',
     borderColor: alpha(BRAND.brown, 0.35),
     color: 'text.primary',
     '&:hover': {
@@ -109,9 +110,10 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                 overflow: 'hidden',
                 borderBottom: '1px solid',
                 borderColor: 'divider',
-                bgcolor: 'background.paper',
-                py: { xs: 6, md: 10 },
-                px: { xs: 2, md: 4 },
+                background: (theme) =>
+                    `radial-gradient(ellipse at ${rtl ? 'right' : 'left'} top, ${alpha(BRAND.gold, 0.12)} 0%, transparent 52%), ${theme.palette.background.paper}`,
+                py: { xs: 4, sm: 6, md: 9 },
+                px: { xs: 1.5, sm: 2, md: 4 },
             }}
         >
             <Box position={'relative'}>
@@ -216,17 +218,21 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                 sx={{
                     position: 'relative',
                     zIndex: 1,
-                    maxWidth: 1180,
+                    maxWidth: 1160,
                     mx: 'auto',
                     display: 'grid',
-                    gridTemplateColumns: { xs: '1fr', md: '1.15fr 0.85fr' },
-                    gap: { xs: 5, md: 6 },
+                    gridTemplateColumns: {
+                        xs: 'minmax(0, 1fr)',
+                        md: 'minmax(0, 1.1fr) minmax(0, 0.9fr)',
+                    },
+                    gap: { xs: 3.5, md: 6 },
                     alignItems: 'center',
                 }}
             >
                 {/* ── LEFT: Editorial copy ─────────────────────── */}
                 <Box
                     sx={{
+                        minWidth: 0,
                         textAlign: { xs: 'center', md: rtl ? 'right' : 'left' },
                     }}
                 >
@@ -278,7 +284,7 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                             component='h1'
                             sx={{
                                 fontWeight: 900,
-                                fontSize: { xs: '2.6rem', md: '3.6rem' },
+                                fontSize: { xs: '2.35rem', sm: '2.8rem', md: '3.6rem' },
                                 lineHeight: 1.05,
                                 letterSpacing: '-0.03em',
                                 mb: 2,
@@ -433,6 +439,7 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                 >
                     <Box
                         sx={{
+                            minWidth: 0,
                             position: 'relative',
                             borderRadius: '22px',
                             p: { xs: 2.5, md: 3 },
@@ -517,7 +524,10 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                             <Box
                                 sx={{
                                     display: 'grid',
-                                    gridTemplateColumns: '1fr 1fr',
+                                    gridTemplateColumns: {
+                                        xs: 'repeat(2, minmax(0, 1fr))',
+                                        sm: 'repeat(3, minmax(0, 1fr))',
+                                    },
                                     gap: 1.25,
                                 }}
                             >
@@ -553,14 +563,17 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                                                     ...quickLinkSx,
                                                     minWidth: 0,
                                                     width: '100%',
+                                                    gridColumn: {
+                                                        xs: to === '/saved-searches'
+                                                            ? '1 / -1'
+                                                            : 'auto',
+                                                        sm: 'auto',
+                                                    },
                                                     justifyContent:
                                                         'flex-start',
                                                 }}
                                             >
                                                 {t(labelKey, fallback)}
-                                                {locked
-                                                    ? ` ${t('login.loginButton')}`
-                                                    : ''}
                                             </Button>
                                         );
                                     },

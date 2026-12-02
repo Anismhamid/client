@@ -26,6 +26,17 @@ i18n.use(initReactI18next).init({
     interpolation: { escapeValue: false },
 });
 
+const syncDocumentLanguage = (language: string) => {
+    const lang = SUPPORTED.includes(language as Lang) ? language : DEFAULT_LANG;
+    const direction = lang === 'en' ? 'ltr' : 'rtl';
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir = direction;
+    document.getElementById('root')?.setAttribute('dir', direction);
+};
+
+i18n.on('languageChanged', syncDocumentLanguage);
+
 export async function loadLanguage(lng: Lang): Promise<void> {
     if (lng !== 'ar' && !i18n.hasResourceBundle(lng, 'translation')) {
         const mod = await lazyLoaders[lng]();
@@ -35,6 +46,8 @@ export async function loadLanguage(lng: Lang): Promise<void> {
     if (i18n.language !== lng) {
         await i18n.changeLanguage(lng);
     }
+
+    syncDocumentLanguage(lng);
 }
 
 // main.tsx بيستنى هاد قبل الـ render. إذا فشل التحميل بتضل اللغة 'ar'

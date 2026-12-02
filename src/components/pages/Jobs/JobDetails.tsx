@@ -2,6 +2,8 @@ import { FunctionComponent, ReactNode, useEffect, useState } from 'react';
 
 import {
     alpha,
+    Alert,
+    AlertTitle,
     Avatar,
     Box,
     Button,
@@ -13,6 +15,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
+import { isAxiosError } from 'axios';
 
 import {
     ArrowBack,
@@ -98,24 +101,51 @@ const JobDetails: FunctionComponent = () => {
 
     const [job, setJob] = useState<Job | null>(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<'load' | 'notFound' | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
     const [deleteDialog, setDeleteDialog] = useState(false);
 
     useEffect(() => {
-        if (!id) return;
+        let isCurrent = true;
+
+        if (!id) {
+            void Promise.resolve().then(() => {
+                if (!isCurrent) return;
+                setJob(null);
+                setLoadError('notFound');
+                setLoading(false);
+            });
+            return () => {
+                isCurrent = false;
+            };
+        }
 
         const loadJob = async () => {
             try {
                 setLoading(true);
-                setJob(await getJobById(id));
+                setJob(null);
+                setLoadError(null);
+                const loadedJob = await getJobById(id);
+                if (isCurrent) setJob(loadedJob);
             } catch (error) {
                 console.error('Failed to load job:', error);
+                if (isCurrent) {
+                    setLoadError(
+                        isAxiosError(error) && error.response?.status === 404
+                            ? 'notFound'
+                            : 'load',
+                    );
+                }
             } finally {
-                setLoading(false);
+                if (isCurrent) setLoading(false);
             }
         };
 
-        loadJob();
-    }, [id]);
+        void loadJob();
+        return () => {
+            isCurrent = false;
+        };
+    }, [id, reloadKey]);
 
     const handleDelete = async () => {
         if (!job?._id) return;
@@ -140,9 +170,31 @@ const JobDetails: FunctionComponent = () => {
     if (!job) {
         return (
             <Container sx={{ py: 6 }}>
-                <Typography variant='h5' fontWeight={700}>
-                    {t('notFound')}
-                </Typography>
+                <Alert
+                    severity={loadError === 'notFound' ? 'warning' : 'error'}
+                    variant='outlined'
+                    action={
+                        loadError === 'notFound' ? (
+                            <Button onClick={() => navigate(path.jobs)}>
+                                {t('pages.jobs.actions.back')}
+                            </Button>
+                        ) : (
+                            <Button onClick={() => setReloadKey((key) => key + 1)}>
+                                {t('pages.jobs.actions.retry')}
+                            </Button>
+                        )
+                    }
+                    sx={{ borderRadius: 3 }}
+                >
+                    <AlertTitle>
+                        {loadError === 'notFound'
+                            ? t('pages.jobs.errors.jobNotFound')
+                            : t('pages.jobs.errors.loadTitle')}
+                    </AlertTitle>
+                    {loadError === 'notFound'
+                        ? t('pages.jobs.errors.jobNotFoundHint')
+                        : t('pages.jobs.errors.load')}
+                </Alert>
             </Container>
         );
     }

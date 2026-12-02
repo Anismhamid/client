@@ -62,7 +62,7 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
     const [postIdToUpdate, setPostIdToUpdate] = useState<string>('');
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-    const { posts, setPosts, loading, refetch } = usePosts(
+    const { posts, setPosts, loading, error, refetch } = usePosts(
         category,
         subCategory,
     );
@@ -277,7 +277,7 @@ const searchPlaceholder = subCategory
 
     /* ---------- head (React 19 بيرفعها للـ <head> تلقائياً) ---------- */
 
-    const isEmpty = !loading && posts.length === 0;
+    const isEmpty = !loading && !error && posts.length === 0;
 
     const head = (
         <>
@@ -297,35 +297,6 @@ const searchPlaceholder = subCategory
             </>
         );
 
-    if (isEmpty)
-        return (
-            <main dir={dir}>
-                {head}
-                <Container maxWidth='lg' sx={{ textAlign: 'center' }}>
-                    <Typography
-                        variant='h5'
-                        color='text.secondary'
-                        sx={{ mb: 3 }}
-                    >
-                        {t('categories.notFound')}
-                    </Typography>
-                    <Button
-                        onClick={refreshAfterChange}
-                        variant='contained'
-                        size='large'
-                        sx={{
-                            bgcolor: theme.palette.primary.main,
-                            '&:hover': {
-                                bgcolor: theme.palette.primary.dark,
-                            },
-                        }}
-                    >
-                        {t('common.refresh', 'تحديث الصفحة')}
-                    </Button>
-                </Container>
-            </main>
-        );
-
     // الـ structured data بيعكس التصنيف الفرعي الفعلي
     const generateCategory = generateCategoryJsonLd(
         subCategory ? `${category}/${subCategory}` : category,
@@ -335,20 +306,22 @@ const searchPlaceholder = subCategory
     );
 
     return (
-        <Box component={'main'} p={3} dir={dir}>
+        <Box component='main' sx={{ py: { xs: 2, md: 4 } }} dir={dir}>
             {head}
 
             <JsonLd data={generateCategory} />
 
-            <Container maxWidth='lg'>
+            <Container maxWidth='lg' sx={{ px: { xs: 2, sm: 3 } }}>
                 {/* h1 ظاهر دايماً (Google بيفهرس بالموبايل أول) */}
                 <Typography
                     component='h1'
                     sx={{
-                        color: theme.palette.primary.main,
-                        fontWeight: 700,
-                        fontSize: { xs: '1.35rem', md: '1.6rem' },
-                        mb: 1,
+                        color: 'text.primary',
+                        fontWeight: 800,
+                        fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2rem' },
+                        letterSpacing: '-0.025em',
+                        lineHeight: 1.2,
+                        mb: 1.25,
                     }}
                 >
                     {categoryTitle}
@@ -358,42 +331,79 @@ const searchPlaceholder = subCategory
                 <Typography
                     variant='body1'
                     color='text.secondary'
-                    sx={{ mb: 2, maxWidth: 800, lineHeight: 1.8 }}
+                    sx={{
+                        mb: 2.5,
+                        maxWidth: 800,
+                        lineHeight: 1.8,
+                        fontSize: { xs: '0.95rem', md: '1rem' },
+                    }}
                 >
                     {categoryDescription}
                 </Typography>
-            </Container>
 
-            {/* Search Bar */}
-            <Box
-                sx={{
-                    position: 'static',
-                    zIndex: 2,
-                    px: 'auto',
-                    borderBottom: '1px solid #2C3646',
-                }}
-            >
-                <Box sx={{ flex: 1 }}>
+                <Box
+                    sx={{
+                        mb: { xs: 2, md: 3 },
+                        p: { xs: 0.75, sm: 1 },
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        borderRadius: 3,
+                        bgcolor: 'background.paper',
+                        boxShadow:
+                            theme.palette.mode === 'dark'
+                                ? 'none'
+                                : '0 8px 24px rgba(34, 30, 20, 0.05)',
+                    }}
+                >
                     <SearchBox
                         searchQuery={searchQuery}
                         setSearchQuery={handleSearchChange}
                         text={searchPlaceholder}
                     />
                 </Box>
-            </Box>
+            </Container>
 
             <Container maxWidth='lg'>
-                <Typography
-                    variant='body2'
-                    color='text.secondary'
-                    sx={{ my: 3, px: { xs: 2, md: 0 } }}
-                >
-                    {t('common.viewOf')} {visibleProducts.length}{' '}
-                    {t('common.outOf')} {filteredProducts.length}{' '}
-                    {t('common.countOfPosts')}
-                </Typography>
+                {!error && (
+                    <Typography
+                        variant='body2'
+                        color='text.secondary'
+                        sx={{ my: 3, px: { xs: 2, md: 0 } }}
+                    >
+                        {t('common.viewOf')} {visibleProducts.length}{' '}
+                        {t('common.outOf')} {filteredProducts.length}{' '}
+                        {t('common.countOfPosts')}
+                    </Typography>
+                )}
 
-                {filteredProducts.length > 0 ? (
+                {error ? (
+                    <Box
+                        role='alert'
+                        sx={{
+                            mt: 3,
+                            p: { xs: 3, sm: 4 },
+                            textAlign: 'center',
+                            borderRadius: 3,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            bgcolor: 'background.paper',
+                        }}
+                    >
+                        <Typography
+                            variant='h6'
+                            color='text.primary'
+                            sx={{ mb: 2 }}
+                        >
+                            {t('categories.loadError')}
+                        </Typography>
+                        <Button
+                            onClick={refreshAfterChange}
+                            variant='contained'
+                        >
+                            {t('categories.retry')}
+                        </Button>
+                    </Box>
+                ) : filteredProducts.length > 0 ? (
                     <Grid container spacing={2}>
                         {visibleProducts.map((post: Posts) => {
                             const discountedPrice = post.sale
@@ -437,11 +447,12 @@ const searchPlaceholder = subCategory
                 ) : (
                     <Box
                         sx={{
-                            bgcolor: '#fff',
+                            bgcolor: 'background.paper',
                             p: 5,
                             textAlign: 'center',
                             borderRadius: 3,
-                            border: '1px solid #e4e6eb',
+                            border: '1px solid',
+                            borderColor: 'divider',
                             mt: 3,
                         }}
                     >
@@ -450,7 +461,9 @@ const searchPlaceholder = subCategory
                             color='primary.main'
                             sx={{ mb: 2 }}
                         >
-                            {t('searchPage.search.noResults')}
+                            {posts.length === 0
+                                ? t('categories.notFound')
+                                : t('searchPage.search.noResults')}
                         </Typography>
                         <Typography variant='body2' color='primary.main'>
                             {t('searchPage.search.tryAgain')}

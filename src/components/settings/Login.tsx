@@ -145,7 +145,7 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
     const [isSubmittingUserInfo, setIsSubmittingUserInfo] =
         useState<boolean>(false);
 
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     /**
      * ============================================================
@@ -693,11 +693,15 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
 
             <Container
                 dir={dire}
-                maxWidth='md'
+                maxWidth='lg'
                 sx={{
-                    py: 8,
+                    py: { xs: 3, md: 5 },
                     bgcolor: theme.palette.background.default,
-                    minHeight: '100vh',
+                    backgroundImage: `radial-gradient(ellipse at top, ${alpha(
+                        theme.palette.primary.main,
+                        theme.palette.mode === 'dark' ? 0.12 : 0.08,
+                    )} 0%, transparent 58%)`,
+                    minHeight: { xs: 'auto', md: 'calc(100vh - 140px)' },
                 }}
             >
                 <Box
@@ -705,10 +709,15 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
-                        minHeight: '70vh',
+                        minHeight: { xs: 'auto', md: '68vh' },
                     }}
                 >
-                    <Grid container spacing={4} alignItems='center'>
+                    <Grid
+                        container
+                        spacing={{ xs: 3, md: 5 }}
+                        alignItems='center'
+                        sx={{ width: '100%', maxWidth: 1120, mx: 'auto' }}
+                    >
                         <Grid
                             size={{
                                 xs: 12,
@@ -780,7 +789,8 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
 
                                         height: '6px',
 
-                                        background: `linear-gradient(90deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.light} 50%, ${theme.palette.secondary.main} 100%)`,
+                                        background:
+                                            'linear-gradient(90deg, #B8860B 0%, #8B4513 100%)',
 
                                         borderRadius: '4px 4px 0 0',
                                     },
@@ -1139,6 +1149,7 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
 
                                                 <GoogleLogin
                                                     ux_mode='popup'
+                                                    locale={i18n.language}
                                                     shape='pill'
                                                     theme='filled_blue'
                                                     size='large'
@@ -1354,63 +1365,44 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
                             </Paper>
                         </Grid>
 
-                        {/* Vertical divider */}
-                        <Box
-                            sx={{
-                                display: {
-                                    xs: 'none',
-                                    md: 'block',
-                                },
-
-                                width: '5px',
-                                height: '70vh',
-
-                                mx: 'auto',
-
-                                background: `linear-gradient(to bottom, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-
-                                borderRadius: '10px',
-
-                                opacity: 0.6,
-                            }}
-                        />
-
                         {/* Right side */}
                         <Grid
                             size={{
                                 xs: 12,
-                                md: 5,
+                                md: 6,
                             }}
+                            sx={{ display: { xs: 'none', md: 'block' } }}
                         >
                             <Fade in={true} timeout={800}>
                                 <Box
                                     sx={{
-                                        textAlign: {
-                                            xs: 'center',
-                                            md: 'right',
-                                        },
-
-                                        pr: {
-                                            md: 4,
-                                        },
-
-                                        mb: {
-                                            xs: 4,
-                                            md: 0,
-                                        },
+                                        textAlign: dire === 'rtl' ? 'right' : 'left',
+                                        p: { md: 4, lg: 5 },
+                                        minHeight: 360,
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        justifyContent: 'center',
+                                        borderRadius: 4,
+                                        border: `1px solid ${alpha(
+                                            theme.palette.primary.main,
+                                            0.16,
+                                        )}`,
+                                        background: `linear-gradient(145deg, ${alpha(
+                                            theme.palette.primary.main,
+                                            0.1,
+                                        )}, ${alpha(
+                                            theme.palette.primary.main,
+                                            0.025,
+                                        )})`,
                                     }}
                                 >
                                     <Typography
-                                        variant='h2'
+                                        variant='h3'
                                         component='h1'
                                         sx={{
                                             fontWeight: 800,
                                             mb: 2,
-
-                                            fontSize: {
-                                                xs: '2.5rem',
-                                                md: '3.5rem',
-                                            },
+                                            fontSize: { md: '2.5rem', lg: '3rem' },
                                         }}
                                     >
                                         <SafqaLogo />
@@ -1420,10 +1412,9 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
                                         variant='h6'
                                         sx={{
                                             color: theme.palette.text.secondary,
-
                                             mb: 3,
-
                                             lineHeight: 1.6,
+                                            maxWidth: 440,
                                         }}
                                     >
                                         {t('login.description')}

@@ -19,6 +19,7 @@ import {
     Bookmark,
     BookmarkBorder,
     ChatBubbleOutline,
+    ImageNotSupportedOutlined,
     MoreHoriz,
     Share as ShareIcon,
     LocationOn,
@@ -109,6 +110,7 @@ const PostCard: FunctionComponent<PostCardProps> = ({
     const { openChat } = useChatWindow();
     const navigate = useNavigate();
     const [isBookmarked, setIsBookmarked] = useState(false);
+    const [imageUnavailable, setImageUnavailable] = useState(false);
     const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
 
     const productUrl = getPostUrl(post);
@@ -201,14 +203,20 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                 bgcolor: 'background.paper',
                 cursor: isOutOfStock ? 'not-allowed' : 'default',
                 filter: isOutOfStock ? 'grayscale(0.5)' : 'none',
-                transition: 'transform 0.2s, box-shadow 0.2s',
-                '&:hover': {
-                    transform: isOutOfStock ? 'none' : 'translateY(-4px)',
-                    boxShadow: isOutOfStock
-                        ? 'none'
-                        : featured
-                          ? '0 14px 34px rgba(184,134,11,0.25)'
-                          : '0 10px 28px rgba(0,0,0,0.10)',
+                transition: 'transform 220ms ease, box-shadow 220ms ease',
+                '&:focus-within': {
+                    outline: `3px solid ${alpha('#B8860B', 0.45)}`,
+                    outlineOffset: 2,
+                },
+                '@media (hover: hover)': {
+                    '&:hover': {
+                        transform: isOutOfStock ? 'none' : 'translateY(-4px)',
+                        boxShadow: isOutOfStock
+                            ? 'none'
+                            : featured
+                              ? '0 14px 34px rgba(184,134,11,0.25)'
+                              : '0 10px 28px rgba(0,0,0,0.10)',
+                    },
                 },
                 ...(featured && {
                     '&::before': {
@@ -269,28 +277,54 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                     tabIndex={-1} // FIX: Prevent double tabbing since title link goes to same place
                     aria-hidden='true' // Screen reader will use the title link instead
                 >
-                    <CardMedia
-                        component='img'
-                        image={post.image.url}
-                        alt={post.product_name} // FIX: Empty alt because the title already describes it
-                        loading='lazy'
-                        sx={{
-                            position: 'absolute',
-                            inset: 0,
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            aspectRatio: { xs: '16 / 11', sm: '4 / 3' },
-                            overflow: 'hidden',
-                            bgcolor: 'action.hover',
-                            transition: 'transform 0.3s ease',
-                            '&:hover': {
-                                transform: isOutOfStock
-                                    ? 'none'
-                                    : 'scale(1.1)',
-                            },
-                        }}
-                    />
+                    {imageUnavailable ? (
+                        <Box
+                            sx={{
+                                position: 'absolute',
+                                inset: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 1,
+                                color: 'text.secondary',
+                                background: `linear-gradient(145deg, ${alpha('#B8860B', 0.12)}, ${alpha(INK, 0.04)})`,
+                            }}
+                        >
+                            <ImageNotSupportedOutlined
+                                sx={{ fontSize: 36, opacity: 0.65 }}
+                            />
+                            <Typography variant='caption'>
+                                {t('postCard.imageUnavailable')}
+                            </Typography>
+                        </Box>
+                    ) : (
+                        <CardMedia
+                            component='img'
+                            image={post.image.url}
+                            alt={post.product_name}
+                            loading='lazy'
+                            onError={() => setImageUnavailable(true)}
+                            sx={{
+                                position: 'absolute',
+                                inset: 0,
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                aspectRatio: { xs: '16 / 11', sm: '4 / 3' },
+                                overflow: 'hidden',
+                                bgcolor: 'action.hover',
+                                transition: 'transform 0.3s ease',
+                                '@media (hover: hover)': {
+                                    '&:hover': {
+                                        transform: isOutOfStock
+                                            ? 'none'
+                                            : 'scale(1.06)',
+                                    },
+                                },
+                            }}
+                        />
+                    )}
                 </Link>
 
                 {/* scrim */}
@@ -403,20 +437,21 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                 <Stack
                     direction='row'
                     alignItems='center'
-                    spacing={0.75}
-                    sx={{ mb: 0.5 }}
+                    flexWrap='wrap'
+                    gap={0.6}
+                    sx={{ mb: 0.75, minHeight: 25 }}
                 >
                     <Link to={categoryPath} style={{ textDecoration: 'none' }}>
                         <Typography
                             sx={{
                                 fontSize: '0.6875rem',
                                 fontWeight: 700,
-                                letterSpacing: 0.4,
-                                background: GRADIENT,
-                                WebkitBackgroundClip: 'text',
-                                // FIX: Ensure text is visible even if background-clip fails in high contrast mode
                                 color: '#8B4513',
-                                WebkitTextFillColor: 'transparent',
+                                bgcolor: alpha('#B8860B', 0.11),
+                                px: 0.85,
+                                py: 0.35,
+                                borderRadius: 1.25,
+                                lineHeight: 1.35,
                             }}
                         >
                             {t(`categories.${post.category}.label`)}
@@ -424,25 +459,23 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                     </Link>
                     {post.subcategory && (
                         <>
-                            <Typography
-                                component='span'
-                                sx={{
-                                    color: 'text.secondary',
-                                    fontSize: '0.6875rem',
-                                }}
-                            >
-                                /
-                            </Typography>
                             <Link
                                 to={`${categoryPath}/${post.subcategory}`}
                                 style={{ textDecoration: 'none' }}
                             >
                                 <Typography
+                                    component='span'
                                     sx={{
                                         color: 'text.secondary',
                                         fontSize: '0.6875rem',
+                                        px: 0.75,
+                                        py: 0.35,
+                                        bgcolor: 'action.hover',
+                                        borderRadius: 1.25,
+                                        lineHeight: 1.35,
                                         '&:hover': {
-                                            textDecoration: 'underline',
+                                            color: 'text.primary',
+                                            bgcolor: alpha('#B8860B', 0.1),
                                         },
                                     }}
                                 >
@@ -460,6 +493,10 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                                 color: 'text.secondary',
                                 fontSize: '0.6875rem',
                                 marginInlineStart: 'auto !important',
+                                maxWidth: '40%',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
                             }}
                         >
                             {post.brand}
@@ -494,15 +531,25 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                     direction='row'
                     alignItems='baseline'
                     spacing={1}
-                    sx={{ mt: 1 }}
+                    sx={{
+                        mt: 1,
+                        px: 1.1,
+                        py: 0.9,
+                        minHeight: 48,
+                        borderRadius: 2,
+                        bgcolor: alpha('#B8860B', 0.07),
+                        border: '1px solid',
+                        borderColor: alpha('#B8860B', 0.15),
+                    }}
                 >
                     <Typography
                         component='span'
                         sx={{
-                            fontSize: '1.375rem',
+                            fontSize: '1.3rem',
                             fontWeight: 800,
                             lineHeight: 1.1,
                             color: 'text.primary',
+                            whiteSpace: 'nowrap',
                         }}
                     >
                         {formatPrice(finalPrice)}

@@ -360,6 +360,9 @@
         "fuel": "Engine type",
         "mileage": "Mileage",
         "color": "Color",
+        "close": "Close",
+        "collapse": "Collapse",
+        "expand": "Expand",
         "cancel": "Cancel",
         "phone": "Phone",
         "verifiedSeller": "Verified seller",
@@ -696,6 +699,8 @@
 
     "categories": {
         "title": "Categories",
+        "searchPlaceholder": "Search categories",
+        "noResults": "No matching categories",
         "House": {
             "label": "Home",
             "heading": "Home essentials",
@@ -1580,7 +1585,9 @@
                 "serviceAreaRequired": "Service area is required"
             }
         },
-        "notFound": "No products found in this category"
+        "notFound": "No products found in this category",
+        "loadError": "We couldn't load the listings. Check your internet connection and try again.",
+        "retry": "Try again"
     },
     "seo": {
         "categoryTitle": "{{category}}",
@@ -1609,6 +1616,8 @@
         },
         "jobs": {
             "title": "Jobs",
+            "description": "Explore job opportunities and connect with employers and job seekers.",
+            "resultsLabel": "results",
             "new": "New",
             "offerBadge": "Job opening",
             "remote": "Remote",
@@ -1632,7 +1641,8 @@
                 "back": "Back",
                 "delete": "Delete",
                 "edit": "Edit",
-                "ok": "OK"
+                "ok": "OK",
+                "retry": "Try again"
             },
             "types": {
                 "full_time": "Full-time",
@@ -1763,6 +1773,10 @@
                 "update": "Something went wrong while saving. Please try again.",
                 "loadTitle": "Couldn't load",
                 "load": "We couldn't load this job",
+                "jobNotFound": "This job could not be found",
+                "jobNotFoundHint": "It may have been removed or the link may be outdated.",
+                "loadListingsTitle": "Couldn't load results",
+                "loadListings": "We couldn't load the results. Check your connection and try again.",
                 "delete": "We couldn't delete the job"
             },
             "delete": {
@@ -1815,6 +1829,12 @@
                     "limit": "You have 3 active posts. Deactivate or delete one before publishing a new one."
                 },
                 "form": {
+                    "sections": {
+                        "workPreferences": "Work details and preferences",
+                        "profile": "Skills and professional profile",
+                        "visibility": "Contact and privacy preferences"
+                    },
+                    "submitting": "Publishing...",
                     "title": "What kind of work are you looking for?",
                     "titlePlaceholder": "e.g. Accountant, truck driver, construction worker",
                     "titleMin": "Title must be at least 3 characters",
@@ -2919,6 +2939,7 @@
         "delete": "Delete",
         "featured": "Featured listing",
         "outOfStock": "Out of stock",
+        "imageUnavailable": "Image unavailable",
         "new": "New",
         "used": "Used",
         "more": "More",

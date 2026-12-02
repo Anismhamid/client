@@ -3,12 +3,14 @@ import React, {
     useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 
 import {
     Box,
     Button,
+    Chip,
     Collapse,
     Container,
     Pagination,
@@ -35,7 +37,7 @@ import CreateJobSeeker from './Createjobseeker';
 import JobSeekersSection from './JobSeekersSection';
 import { BRAND_GOLD, BRAND_GRADIENT } from './jobsBrand';
 import JobsGrid from '../../jobs/JobsGrid';
-import { TicketsSkeleton } from '../../jobs/ticketParts';
+import { LoadErrorState, TicketsSkeleton } from '../../jobs/ticketParts';
 import CategoryRail from './CategoryRail';
 
 type JobsTab = 'jobs' | 'seekers' | 'create' | 'seekerCreate';
@@ -48,12 +50,15 @@ const DEFAULT_FILTERS: JobsFiltersType = {
 const NON_FILTER_KEYS = ['page', 'limit'];
 
 const JobsPage: FunctionComponent = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const [jobs, setJobs] = useState<Job[]>([]);
     const [filters, setFilters] = useState<JobsFiltersType>(DEFAULT_FILTERS);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const loadRequestId = useRef(0);
     const [totalPages, setTotalPages] = useState(1);
+    const [totalResults, setTotalResults] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState<JobsTab>('jobs');
     const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -71,20 +76,28 @@ const JobsPage: FunctionComponent = () => {
     );
 
     const loadJobs = useCallback(async (currentFilters: JobsFiltersType) => {
+        const requestId = ++loadRequestId.current;
+
         try {
             setLoading(true);
+            setLoadError(false);
 
             const response = await searchJobs(currentFilters);
 
+            if (requestId !== loadRequestId.current) return;
             setJobs(response.jobs);
             setTotalPages(response.pagination?.pages ?? 1);
+            setTotalResults(
+                response.pagination?.total ??
+                    response.count ??
+                    response.jobs.length,
+            );
         } catch (error) {
+            if (requestId !== loadRequestId.current) return;
             console.error('Failed to load jobs:', error);
-
-            setJobs([]);
-            setTotalPages(1);
+            setLoadError(true);
         } finally {
-            setLoading(false);
+            if (requestId === loadRequestId.current) setLoading(false);
         }
     }, []);
 
@@ -130,6 +143,14 @@ const JobsPage: FunctionComponent = () => {
                         sx={{ lineHeight: 1.25 }}
                     >
                         {t('pages.jobs.title')}
+                    </Typography>
+
+                    <Typography
+                        variant='body2'
+                        color='text.secondary'
+                        sx={{ mt: 1, maxWidth: 430, lineHeight: 1.7 }}
+                    >
+                        {t('pages.jobs.description')}
                     </Typography>
 
                     <Box
@@ -222,6 +243,7 @@ const JobsPage: FunctionComponent = () => {
                     <Box
                         sx={{
                             display: 'flex',
+                            flexWrap: 'wrap',
                             alignItems: 'center',
                             gap: 1,
                             mb: 2,
@@ -284,6 +306,28 @@ const JobsPage: FunctionComponent = () => {
                                 {t('pages.jobs.filters.reset', 'Reset')}
                             </Button>
                         )}
+
+                        {!loading && !loadError && totalResults !== null && (
+                            <Chip
+                                size='small'
+                                variant='outlined'
+                                label={
+                                    <>
+                                        <bdi>
+                                            {totalResults.toLocaleString(
+                                                i18n.language,
+                                            )}
+                                        </bdi>{' '}
+                                        {t('pages.jobs.resultsLabel')}
+                                    </>
+                                }
+                                sx={{
+                                    marginInlineStart: 'auto',
+                                    borderColor: 'divider',
+                                    fontWeight: 600,
+                                }}
+                            />
+                        )}
                     </Box>
 
                     <Collapse in={filtersOpen} unmountOnExit>
@@ -299,7 +343,14 @@ const JobsPage: FunctionComponent = () => {
                         </Paper>
                     </Collapse>
 
-                    {loading ? (
+                    {loadError ? (
+                        <LoadErrorState
+                            title={t('pages.jobs.errors.loadListingsTitle')}
+                            message={t('pages.jobs.errors.loadListings')}
+                            retryLabel={t('pages.jobs.actions.retry')}
+                            onRetry={() => void loadJobs(filters)}
+                        />
+                    ) : loading ? (
                         <TicketsSkeleton />
                     ) : (
                         <>

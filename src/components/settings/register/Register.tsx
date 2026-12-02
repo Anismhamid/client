@@ -832,12 +832,16 @@ const Register: FunctionComponent = () => {
                 dir={dir}
                 sx={{
                     minHeight: '100vh',
-                    py: { xs: 2, md: 4 },
-                    px: { xs: 1, md: 2 },
-                    bgcolor:
+                    py: { xs: 2, md: 5 },
+                    px: { xs: 1.5, sm: 2, md: 3 },
+                    bgcolor: theme.palette.background.default,
+                    backgroundImage:
                         theme.palette.mode === 'dark'
-                            ? theme.palette.background.default
-                            : '#f0f4f8',
+                            ? 'none'
+                            : `radial-gradient(ellipse at top, ${alpha(
+                                  theme.palette.primary.main,
+                                  0.1,
+                              )} 0%, transparent 58%)`,
                 }}
             >
                 <m.div
@@ -846,26 +850,23 @@ const Register: FunctionComponent = () => {
                     transition={{ duration: 0.5 }}
                 >
                     <Grid container justifyContent='center'>
-                        <Grid size={{ xs: 12, md: 10, lg: 8 }}>
+                        <Grid size={{ xs: 12, md: 10, lg: 9 }}>
                             <Paper
-                                elevation={
-                                    theme.palette.mode === 'dark' ? 8 : 24
-                                }
+                                elevation={0}
                                 sx={{
-                                    borderRadius: 4,
+                                    borderRadius: { xs: 3, md: 4 },
                                     overflow: 'hidden',
-                                    backdropFilter: 'blur(10px)',
                                     border: `1px solid ${theme.palette.divider}`,
                                     bgcolor: theme.palette.background.paper,
                                     boxShadow:
                                         theme.palette.mode === 'dark'
-                                            ? `0 8px 32px ${alpha(
+                                            ? `0 24px 60px ${alpha(
                                                   theme.palette.common.black,
-                                                  0.6,
+                                                  0.32,
                                               )}`
-                                            : `0 8px 40px ${alpha(
-                                                  theme.palette.primary.main,
-                                                  0.08,
+                                            : `0 24px 64px ${alpha(
+                                                  theme.palette.common.black,
+                                                  0.09,
                                               )}`,
                                 }}
                             >
@@ -873,9 +874,10 @@ const Register: FunctionComponent = () => {
 
                                 <Box
                                     sx={{
-                                        background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 40%, ${theme.palette.secondary.main} 100%)`,
+                                        background:
+                                            'linear-gradient(120deg, #B8860B 0%, #8B4513 100%)',
                                         color: '#fff',
-                                        p: { xs: 2, md: 3 },
+                                        p: { xs: 2, sm: 2.5, md: 3 },
                                         textAlign: 'center',
                                         position: 'relative',
                                         overflow: 'hidden',
@@ -952,6 +954,11 @@ const Register: FunctionComponent = () => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: 1,
+                                                fontSize: {
+                                                    xs: '1.25rem',
+                                                    sm: '1.5rem',
+                                                    md: '2rem',
+                                                },
                                             }}
                                         >
                                             <PersonAdd sx={{ fontSize: 32 }} />

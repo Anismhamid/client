@@ -123,6 +123,7 @@ const Home: FunctionComponent = () => {
         hasMore,
         loadingMore,
         loading,
+        error,
     } = usePosts();
 
     const [showAddModal, setShowAddModal] = useState(false);
@@ -284,7 +285,9 @@ const Home: FunctionComponent = () => {
 
                 {/* ─── STATS ─── */}
                 <section id='StatsStrip-section'>
-                    <StatsStrip postsCount={posts.length} />
+                    <StatsStrip
+                        postsCount={loading || error ? null : posts.length}
+                    />
                 </section>
 
                 {/* ─── HELP — Editorial Card Redesign ─── */}
@@ -631,33 +634,40 @@ const Home: FunctionComponent = () => {
                                 mx: 2,
                             }}
                         />
-                        <Chip
-                            label={t('home.totalCount', {
-                                count: filteredPosts.length,
-                                defaultValue: '{{count}} إعلان',
-                            })}
-                            size='small'
-                            sx={{
-                                fontWeight: 700,
-                                bgcolor: alpha(BRAND.brown, 0.08),
-                                color: BRAND.brown,
-                                mb: 0.5,
-                            }}
-                        />
+                        {!loading && !error && (
+                            <Chip
+                                label={t('home.totalCount', {
+                                    count: filteredPosts.length,
+                                    defaultValue: '{{count}} إعلان',
+                                })}
+                                size='small'
+                                sx={{
+                                    fontWeight: 700,
+                                    bgcolor: alpha(BRAND.brown, 0.08),
+                                    color: BRAND.brown,
+                                    mb: 0.5,
+                                }}
+                            />
+                        )}
                     </Stack>
                 </Container>
 
-                <CategoryBar
-                    categories={categories}
-                    selected={selectedCategory}
-                    onSelect={setSelectedCategory}
-                    total={posts.length}
-                />
+                {!loading && !error && (
+                    <CategoryBar
+                        categories={categories}
+                        selected={selectedCategory}
+                        onSelect={setSelectedCategory}
+                        total={posts.length}
+                    />
+                )}
 
                 <Suspense fallback={<Loader />}>
                     <PostsGrid
                         key={selectedCategory ?? 'all'}
                         posts={filteredPosts}
+                        error={error}
+                        loading={loading}
+                        onRetry={refetch}
                         canEdit={canEdit}
                         onSetPostIdToUpdate={setPostIdToUpdate}
                         onShowUpdateModal={() => setShowUpdateModal(true)}
@@ -670,7 +680,7 @@ const Home: FunctionComponent = () => {
                 </Suspense>
 
                 {/* LOAD MORE */}
-                {!selectedCategory && hasMore && !loading && (
+                {!selectedCategory && hasMore && !loading && !error && (
                     <Box
                         sx={{
                             display: 'flex',

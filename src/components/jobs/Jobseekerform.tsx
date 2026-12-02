@@ -6,10 +6,12 @@ import {
     Button,
     CircularProgress,
     FormControlLabel,
+    Divider,
     MenuItem,
     Stack,
     Switch,
     TextField,
+    Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
@@ -137,6 +139,21 @@ const JobSeekerForm: FunctionComponent<JobSeekerFormProps> = ({
                                 fullWidth
                                 required
                             />
+
+                            <Box>
+                                <Typography
+                                    component='h2'
+                                    variant='subtitle1'
+                                    fontWeight={700}
+                                    sx={{ mb: 1 }}
+                                >
+                                    {t(
+                                        'pages.jobs.seekers.form.sections.workPreferences',
+                                        'تفاصيل العمل والتفضيلات',
+                                    )}
+                                </Typography>
+                                <Divider />
+                            </Box>
 
                             <Box
                                 sx={{
@@ -326,6 +343,21 @@ const JobSeekerForm: FunctionComponent<JobSeekerFormProps> = ({
                                 </TextField>
                             </Box>
 
+                            <Box>
+                                <Typography
+                                    component='h2'
+                                    variant='subtitle1'
+                                    fontWeight={700}
+                                    sx={{ mb: 1 }}
+                                >
+                                    {t(
+                                        'pages.jobs.seekers.form.sections.profile',
+                                        'المهارات والملف المهني',
+                                    )}
+                                </Typography>
+                                <Divider />
+                            </Box>
+
                             <Autocomplete<string, true, false, true>
                                 multiple
                                 freeSolo
@@ -386,6 +418,20 @@ const JobSeekerForm: FunctionComponent<JobSeekerFormProps> = ({
 
 
                             <Stack>
+                                <Box sx={{ mb: 1 }}>
+                                    <Typography
+                                        component='h2'
+                                        variant='subtitle1'
+                                        fontWeight={700}
+                                        sx={{ mb: 1 }}
+                                    >
+                                        {t(
+                                            'pages.jobs.seekers.form.sections.visibility',
+                                            'تفضيلات التواصل والخصوصية',
+                                        )}
+                                    </Typography>
+                                    <Divider />
+                                </Box>
                                 <FormControlLabel
                                     control={
                                         <Switch
@@ -422,8 +468,10 @@ const JobSeekerForm: FunctionComponent<JobSeekerFormProps> = ({
                                 type='submit'
                                 disabled={isSubmitting}
                                 disableElevation
+                                fullWidth
+                                size='large'
                                 sx={{
-                                    py: 1.4,
+                                    minHeight: 52,
                                     fontWeight: 700,
                                     color: '#fff',
                                     background: BRAND_GRADIENT,
@@ -438,10 +486,16 @@ const JobSeekerForm: FunctionComponent<JobSeekerFormProps> = ({
                                 }}
                             >
                                 {isSubmitting ? (
-                                    <CircularProgress
-                                        size={22}
-                                        sx={{ color: '#fff' }}
-                                    />
+                                    <Stack direction='row' spacing={1} alignItems='center'>
+                                        <CircularProgress
+                                            size={20}
+                                            sx={{ color: '#fff' }}
+                                        />
+                                        {t(
+                                            'pages.jobs.seekers.form.submitting',
+                                            'جارٍ النشر...',
+                                        )}
+                                    </Stack>
                                 ) : mode === 'edit' ? (
                                     t(
                                         'pages.jobs.seekers.form.update',

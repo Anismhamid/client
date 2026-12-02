@@ -16,7 +16,7 @@ import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import SearchIcon from '@mui/icons-material/Search';
 import ReportGmailerrorredIcon from '@mui/icons-material/ReportGmailerrorred';
 import { path } from '../../routes/routes';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { RoleType } from '../../interfaces/UserType';
 import ImportContactsIcon from '@mui/icons-material/ImportContacts';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
@@ -34,13 +34,6 @@ const speedDialSx = {
     zIndex: 1100,
 } as const;
 
-const fabStyle = {
-    position: 'fixed',
-    bottom: 16,
-    left: 16,
-    zIndex: 1100,
-} as const;
-
 const SpeedDialComponent: FunctionComponent = () => {
     const [onShowAddModal, setOnShowAddModal] = useState(false);
     // بعد أول فتح بنخليه mounted عشان animation الإغلاق تكمّل
@@ -49,6 +42,8 @@ const SpeedDialComponent: FunctionComponent = () => {
     const [visible, setVisible] = useState(false);
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const isHomePage = pathname === path.Home;
 
     const showAddProductModal = useCallback(() => {
         setAddModalMounted(true);
@@ -106,9 +101,10 @@ const SpeedDialComponent: FunctionComponent = () => {
     // Back to top button
     useEffect(() => {
         const handleScroll = () => setVisible(window.scrollY > 300);
+        handleScroll();
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+    }, [pathname]);
 
     return (
         <>
@@ -130,17 +126,24 @@ const SpeedDialComponent: FunctionComponent = () => {
                         ))}
                 </SpeedDial>
             )}
-            <Zoom in={visible}>
-                <Fab
-                    color='primary'
-                    onClick={handleClick}
-                    style={fabStyle}
-                    size='medium'
-                    aria-label='Back to top'
-                >
-                    <KeyboardArrowUpIcon />
-                </Fab>
-            </Zoom>
+            {!isHomePage && (
+                <Zoom in={visible}>
+                    <Fab
+                        color='primary'
+                        onClick={handleClick}
+                        size='small'
+                        aria-label='Back to top'
+                        sx={{
+                            position: 'fixed',
+                            bottom: 16,
+                            insetInlineStart: 16,
+                            zIndex: { xs: 1048, md: 1100 },
+                        }}
+                    >
+                        <KeyboardArrowUpIcon />
+                    </Fab>
+                </Zoom>
+            )}
 
             {addModalMounted && (
                 <Suspense fallback={null}>

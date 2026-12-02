@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import SealBadge from './SealBadge';
 
 interface StatsStripProps {
-    postsCount: number;
+    postsCount: number | null;
 }
 
 // Animates the leading digits of a stat string ("128+" / "24/7" / "100%")
@@ -55,8 +55,12 @@ const StatsStrip = ({ postsCount }: StatsStripProps) => {
     const ref = useRef(null);
     const inView = useInView(ref, { once: true, margin: '-40px' });
 
-    const STATS = (count: number) => [
-        { num: `${count}+`, label: t('ActivePost'), Icon: TrendingUpRoundedIcon },
+    const STATS = (count: number | null) => [
+        {
+            num: count === null ? '—' : `${count}+`,
+            label: t('ActivePost'),
+            Icon: TrendingUpRoundedIcon,
+        },
         { num: '24/7', label: t('ContinuousSupport'), Icon: SupportAgentRoundedIcon },
         { num: '100%', label: t('SafeAndReliable'), Icon: VerifiedUserRoundedIcon },
     ];

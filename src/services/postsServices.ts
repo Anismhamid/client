@@ -221,16 +221,11 @@ export const getpostsByCategory = async (
     category: string,
     subCategory?: string,
 ): Promise<Posts[]> => {
-    try {
-        const response = await api.get(`/posts/${category}`, {
-            params: subCategory ? { subCategory } : undefined,
-        });
+    const response = await api.get(`/posts/${category}`, {
+        params: subCategory ? { subCategory } : undefined,
+    });
 
-        return response.data;
-    } catch (error) {
-        console.error('Failed to fetch posts by category:', error);
-        return [];
-    }
+    return response.data;
 };
 
 /**

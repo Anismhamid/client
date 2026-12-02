@@ -1,8 +1,19 @@
 import { FunctionComponent, ReactNode } from 'react';
 import { m, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { alpha, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import {
+    Alert,
+    AlertTitle,
+    alpha,
+    Box,
+    Button,
+    Paper,
+    Skeleton,
+    Stack,
+    Typography,
+} from '@mui/material';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
+import ReplayRounded from '@mui/icons-material/ReplayRounded';
 
 import {
     BRAND_BROWN,
@@ -350,4 +361,30 @@ export const EmptyState: FunctionComponent<{
             </Button>
         )}
     </Stack>
+);
+
+export const LoadErrorState: FunctionComponent<{
+    title: string;
+    message: string;
+    retryLabel: string;
+    onRetry: () => void;
+}> = ({ title, message, retryLabel, onRetry }) => (
+    <Alert
+        severity='error'
+        variant='outlined'
+        action={
+            <Button
+                color='inherit'
+                size='small'
+                startIcon={<ReplayRounded />}
+                onClick={onRetry}
+            >
+                {retryLabel}
+            </Button>
+        }
+        sx={{ alignItems: 'center', borderRadius: 3 }}
+    >
+        <AlertTitle>{title}</AlertTitle>
+        {message}
+    </Alert>
 );
