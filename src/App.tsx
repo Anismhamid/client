@@ -58,7 +58,9 @@ function App() {
     const [mode, setMode] = useState<PaletteMode>(getInitialMode);
     const [categoryNavigationOpen, setCategoryNavigationOpen] = useState(false);
     const diriction = handleRTL();
+    const isAdminRoute = pathname.startsWith('/admin');
     const hideCategoryNavigation =
+        isAdminRoute ||
         pathname === '/login' ||
         pathname === '/register' ||
         pathname === '/password-recover' ||
@@ -198,10 +200,10 @@ function App() {
                 theme={mode}
             />
             <Theme mode={mode} setMode={setMode} />
-            <TransitionAlerts />
+            {!isAdminRoute && <TransitionAlerts />}
 
             <Suspense fallback={null}>
-                <SpeedDialComponent />
+                {!isAdminRoute && <SpeedDialComponent />}
                 <FloatingChats />
             </Suspense>
 
@@ -221,10 +223,12 @@ function App() {
                 <Footer />
             </Box>
 
-            <ChipNavigation
-                open={categoryNavigationOpen}
-                setOpen={setCategoryNavigationOpen}
-            />
+            {!isAdminRoute && (
+                <ChipNavigation
+                    open={categoryNavigationOpen}
+                    setOpen={setCategoryNavigationOpen}
+                />
+            )}
 
             {/* مستمع الإشعارات */}
             <NotificationListener />

@@ -10,6 +10,8 @@ import {
 import { LocalMessage } from '../interfaces/chat/localMessage';
 
 import socket from '../socket/globalSocket';
+import api from '../services/api';
+import type { ConversationItem } from '../services/messages';
 
 interface ChatContextType {
     authId: string;
@@ -41,6 +43,8 @@ interface ChatContextType {
         userId: string,
         count: number | ((prev: number) => number),
     ) => void;
+
+    replaceUnreadCounts: (counts: Record<string, number>) => void;
 
     updateMessageStatus: (
         userId: string,
@@ -149,6 +153,54 @@ export const ChatProvider = ({
         [],
     );
 
+    const replaceUnreadCounts = useCallback(
+        (counts: Record<string, number>) => {
+            setUnreadCounts(counts);
+        },
+        [],
+    );
+
+    useEffect(() => {
+        if (!authId) {
+            return;
+        }
+
+        let cancelled = false;
+
+        void api
+            .get<{ conversations: ConversationItem[] }>(
+                '/messages/conversations',
+            )
+            .then(({ data }) => {
+                if (cancelled) {
+                    return;
+                }
+
+                const counts = data.conversations.reduce<
+                    Record<string, number>
+                >((result, conversation) => {
+                    const userId = conversation.user._id;
+
+                    if (userId) {
+                        result[userId] = conversation.unreadCount;
+                    }
+
+                    return result;
+                }, {});
+
+                replaceUnreadCounts(counts);
+            })
+            .catch((error: unknown) => {
+                if (!cancelled) {
+                    console.error('Failed to load unread message counts:', error);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [authId, replaceUnreadCounts]);
+
     // ======================================================
     // UPDATE MESSAGE STATUS
     // ======================================================
@@ -239,7 +291,7 @@ export const ChatProvider = ({
         // ==================================================
 
         const handleIncomingMessage = (msg: LocalMessage) => {
-            if (!msg?.from?._id || !msg?.to?._id) {
+            if (!authId || !msg?.from?._id || !msg?.to?._id) {
                 return;
             }
 
@@ -399,9 +451,8 @@ export const ChatProvider = ({
                 removeMessage,
 
                 setUnreadForUser,
-
+                replaceUnreadCounts,
                 currentChatId,
-
                 setCurrentChatId,
 
                 updateMessageStatus,

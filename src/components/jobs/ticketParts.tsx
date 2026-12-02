@@ -65,6 +65,7 @@ interface TicketProps {
     footer: ReactNode;
     children: ReactNode;
     muted?: boolean;
+    selected?: boolean;
     paperProps?: Record<string, unknown>;
 }
 
@@ -74,6 +75,7 @@ export const Ticket: FunctionComponent<TicketProps> = ({
     footer,
     children,
     muted,
+    selected = false,
     paperProps,
 }) => {
     const { i18n } = useTranslation();
@@ -93,6 +95,12 @@ export const Ticket: FunctionComponent<TicketProps> = ({
                 color: 'text.primary',
                 textDecoration: 'none',
                 cursor: 'pointer',
+                width: '100%',
+                textAlign: 'start',
+                font: 'inherit',
+                borderColor: selected ? BRAND_GOLD : 'divider',
+                bgcolor: selected ? alpha(BRAND_GOLD, 0.07) : 'background.paper',
+                boxShadow: selected ? `0 6px 22px ${alpha(BRAND_GOLD, 0.12)}` : 'none',
                 opacity: muted ? 0.6 : 1,
                 transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                 '&:hover': {
@@ -265,9 +273,19 @@ export const TICKETS_GRID_SX = {
     gap: 2.5,
     gridTemplateColumns: {
         xs: '1fr',
-        md: 'repeat(2, minmax(0, 1fr))',
-        xl: 'repeat(3, minmax(0, 1fr))',
+        sm: 'repeat(auto-fit, minmax(min(100%, 320px), 360px))',
     },
+    justifyContent: { xs: 'center', lg: 'flex-start' },
+} as const;
+
+export const JOB_SPLIT_GRID_SX = {
+    display: 'grid',
+    gridTemplateColumns: {
+        xs: '1fr',
+        lg: 'minmax(300px, 0.82fr) minmax(0, 1.18fr)',
+    },
+    gap: 2.5,
+    alignItems: 'start',
 } as const;
 
 /** One staggered reveal when a page of results arrives */
@@ -288,30 +306,90 @@ export const Reveal: FunctionComponent<{ index: number; children: ReactNode }> =
     );
 };
 
-export const TicketsSkeleton: FunctionComponent<{ count?: number }> = ({ count = 6 }) => (
-    <Box sx={TICKETS_GRID_SX} aria-busy>
-        {Array.from({ length: count }).map((_, i) => (
-            <Paper key={i} variant='outlined' sx={{ borderRadius: 3, overflow: 'hidden' }}>
-                <Skeleton variant='rectangular' height={46} />
-                <Stack spacing={1.25} sx={{ p: 2.5 }}>
-                    <Stack direction='row' spacing={1.75}>
-                        <Skeleton variant='rounded' width={52} height={52} sx={{ borderRadius: '14px' }} />
-                        <Box sx={{ flex: 1 }}>
-                            <Skeleton width='80%' height={26} />
-                            <Skeleton width='50%' />
-                        </Box>
-                    </Stack>
-                    <Skeleton width='35%' />
-                    <Stack direction='row' spacing={1}>
-                        <Skeleton variant='rounded' width={70} height={24} />
-                        <Skeleton variant='rounded' width={70} height={24} />
-                    </Stack>
+export const TicketsSkeleton: FunctionComponent<{
+    count?: number;
+    layout?: 'grid' | 'split';
+}> = ({ count = 6, layout = 'grid' }) => {
+    const cards = Array.from({ length: count }).map((_, i) => (
+        <Paper
+            key={i}
+            variant='outlined'
+            sx={{ borderRadius: 3, overflow: 'hidden' }}
+        >
+            <Skeleton variant='rectangular' height={46} />
+            <Stack spacing={1.25} sx={{ p: 2.5 }}>
+                <Stack direction='row' spacing={1.75}>
+                    <Skeleton
+                        variant='rounded'
+                        width={52}
+                        height={52}
+                        sx={{ borderRadius: '14px' }}
+                    />
+                    <Box sx={{ flex: 1 }}>
+                        <Skeleton width='80%' height={26} />
+                        <Skeleton width='50%' />
+                    </Box>
                 </Stack>
-                <Skeleton variant='text' sx={{ mx: 2.5, mb: 2 }} height={36} />
-            </Paper>
-        ))}
-    </Box>
-);
+                <Skeleton width='35%' />
+                <Stack direction='row' spacing={1}>
+                    <Skeleton variant='rounded' width={70} height={24} />
+                    <Skeleton variant='rounded' width={70} height={24} />
+                </Stack>
+            </Stack>
+            <Skeleton variant='text' sx={{ mx: 2.5, mb: 2 }} height={36} />
+        </Paper>
+    ));
+
+    if (layout === 'split') {
+        return (
+            <Box sx={JOB_SPLIT_GRID_SX} aria-busy>
+                <Box
+                    sx={{
+                        display: { xs: 'grid', lg: 'flex' },
+                        flexDirection: { lg: 'column' },
+                        gridTemplateColumns: {
+                            xs: 'repeat(auto-fit, minmax(min(100%, 320px), 360px))',
+                        },
+                        justifyContent: 'center',
+                        gap: 2.5,
+                    }}
+                >
+                    {cards}
+                </Box>
+                <Paper
+                    variant='outlined'
+                    sx={{
+                        display: { xs: 'none', lg: 'block' },
+                        borderRadius: 3,
+                        overflow: 'hidden',
+                    }}
+                >
+                    <Skeleton variant='rectangular' height={5} />
+                    <Stack spacing={2} sx={{ p: 3 }}>
+                        <Stack direction='row' spacing={2}>
+                            <Skeleton variant='rounded' width={64} height={64} />
+                            <Box sx={{ flex: 1 }}>
+                                <Skeleton width='75%' height={34} />
+                                <Skeleton width='45%' />
+                            </Box>
+                        </Stack>
+                        <Skeleton variant='rounded' height={40} />
+                        <Skeleton variant='text' height={30} />
+                        <Skeleton variant='text' />
+                        <Skeleton variant='text' />
+                        <Skeleton variant='text' />
+                    </Stack>
+                </Paper>
+            </Box>
+        );
+    }
+
+    return (
+        <Box sx={TICKETS_GRID_SX} aria-busy>
+            {cards}
+        </Box>
+    );
+};
 
 export const EmptyState: FunctionComponent<{
     icon: ReactNode;

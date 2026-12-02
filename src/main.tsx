@@ -68,7 +68,7 @@ const AppWithProviders = () => {
     return (
         <ChatWindowProvider>
             <NotificationProvider isAuthenticated={Boolean(auth?._id)}>
-                <ChatProvider authId={auth._id ?? ''}>
+                <ChatProvider key={auth._id ?? ''} authId={auth._id ?? ''}>
                     <SpeedInsights />
                     <AppUpdateGate language={language}>
                         <BrowserRouter>

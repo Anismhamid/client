@@ -1,6 +1,8 @@
 export interface AppNotificationData {
     postId?: string | null;
 
+    productId?: string;
+
     category?: string;
 
     subcategory?: string;

@@ -129,7 +129,7 @@ export const useAdminDashboard = (role: string) => {
     // Initial load
     useEffect(() => {
         if (!isStaff) return;
-        void Promise.resolve().then(fetchData);
+        void Promise.resolve().then(() => fetchData());
     }, [isStaff, fetchData]);
 
     // Re-filter when timeFrame changes (no API call)

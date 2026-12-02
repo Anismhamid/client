@@ -1,6 +1,13 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import {
+    Routes,
+    Route,
+    Navigate,
+    useLocation,
+    useNavigationType,
+} from 'react-router-dom';
 
-import { lazy, FunctionComponent } from 'react';
+import { lazy, FunctionComponent, useEffect } from 'react';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 
 import { path, productsPathes } from './routes';
 
@@ -264,8 +271,21 @@ interface AppRoutesProps {
  * ========================================================= */
 
 const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
-    return (
-        <Routes>
+    const location = useLocation();
+    const navigationType = useNavigationType();
+    const shouldReduceMotion = useReducedMotion();
+
+    useEffect(() => {
+        if (navigationType === 'POP') return;
+
+        window.scrollTo({
+            top: 0,
+            behavior: shouldReduceMotion ? 'auto' : 'smooth',
+        });
+    }, [location.pathname, navigationType, shouldReduceMotion]);
+
+    const routes = (
+        <Routes location={location}>
             {/* =================================================
              * PUBLIC
              * ================================================= */}
@@ -531,6 +551,25 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
 
             <Route path='*' element={<PageNotFound />} />
         </Routes>
+    );
+
+    if (location.pathname.startsWith('/admin')) return routes;
+
+    return (
+        <AnimatePresence mode='wait' initial={false}>
+            <m.div
+                key={location.pathname}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                    duration: shouldReduceMotion ? 0 : 0.18,
+                    ease: 'easeOut',
+                }}
+            >
+                {routes}
+            </m.div>
+        </AnimatePresence>
     );
 };
 

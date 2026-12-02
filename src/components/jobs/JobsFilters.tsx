@@ -22,9 +22,11 @@ import {
     JobType,
     ExperienceLevel,
     SalaryPeriod,
+    JobCategory,
     JobsFilters as JobsFiltersType,
 } from '../../interfaces/jobs.types';
 import handleRTL from '../../locales/handleRTL';
+import { JOB_CATEGORIES, optLabel } from '../pages/Jobs/Jobsoptions';
 
 interface JobsFiltersProps {
     filters: JobsFiltersType;
@@ -281,20 +283,41 @@ const JobsFilters: FunctionComponent<JobsFiltersProps> = ({
                         />
                     </Grid>
                     <Grid size={{ xs: 12, md: 6, lg: 3 }}>
-                        {/* Industry */}
-                        <TextField
+                        {/* Category */}
+                        <FormControl
                             fullWidth
                             size='small'
-                            label={t('pages.jobs.filters.industry')}
-                            value={localFilters.industry || ''}
-                            onChange={(event) =>
-                                updateFilter(
-                                    'industry',
-                                    event.target.value || undefined,
-                                )
-                            }
-                            sx={fieldSx}
-                        />
+                            sx={{ minWidth: 180, ...fieldSx }}
+                        >
+                            <InputLabel>
+                                {t('pages.jobs.filters.industry')}
+                            </InputLabel>
+                            <Select
+                                value={localFilters.category || ''}
+                                label={t('pages.jobs.filters.industry')}
+                                onChange={(event) =>
+                                    updateFilter(
+                                        'category',
+                                        event.target.value
+                                            ? (event.target
+                                                  .value as JobCategory)
+                                            : undefined,
+                                    )
+                                }
+                            >
+                                <MenuItem value=''>
+                                    {t('pages.jobs.filters.all')}
+                                </MenuItem>
+                                {JOB_CATEGORIES.map((category) => (
+                                    <MenuItem
+                                        key={category.value}
+                                        value={category.value}
+                                    >
+                                        {optLabel(t, 'categories', category)}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
                     </Grid>
                     <Grid size={{ xs: 12, md: 6, lg: 3 }}>
                         {/* Min salary */}

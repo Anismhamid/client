@@ -15,12 +15,15 @@ import {
     Container,
     Pagination,
     Paper,
+    Stack,
     Tab,
     Tabs,
     Typography,
 } from '@mui/material';
 import FilterListRounded from '@mui/icons-material/FilterListRounded';
 import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
+import WorkOutlineRounded from '@mui/icons-material/WorkOutlineRounded';
+import PersonAddAlt1Rounded from '@mui/icons-material/PersonAddAlt1Rounded';
 
 import { useTranslation } from 'react-i18next';
 
@@ -61,6 +64,7 @@ const JobsPage: FunctionComponent = () => {
     const [totalResults, setTotalResults] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState<JobsTab>('jobs');
     const [filtersOpen, setFiltersOpen] = useState(false);
+    const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
 
     const activeFiltersCount = useMemo(
         () =>
@@ -109,33 +113,33 @@ const JobsPage: FunctionComponent = () => {
 
     const handleSearch = (nextFilters: JobsFiltersType) => {
         setFilters({ ...nextFilters, page: 1 });
+        setSelectedJobId(null);
         setFiltersOpen(false);
     };
 
     const handleReset = () => {
         setFilters({ ...DEFAULT_FILTERS });
+        setSelectedJobId(null);
         setFiltersOpen(false);
     };
 
     const handlePageChange = (_: React.ChangeEvent<unknown>, page: number) => {
         setFilters((prev) => ({ ...prev, page }));
+        setSelectedJobId(null);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     return (
         <Container maxWidth='xl' sx={{ py: { xs: 3, md: 4 } }}>
             {/* Header */}
-            <Box
-                sx={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 2,
-                    mb: 3,
-                }}
+            <Stack
+                direction={{ xs: 'column', md: 'row' }}
+                alignItems={{ xs: 'stretch', md: 'center' }}
+                justifyContent='space-between'
+                spacing={2}
+                sx={{ mb: 3 }}
             >
-                <Box>
+                <Box sx={{ minWidth: 0 }}>
                     <Typography
                         variant='h4'
                         component='h1'
@@ -164,49 +168,144 @@ const JobsPage: FunctionComponent = () => {
                     />
                 </Box>
 
-                <Tabs
-                    value={activeTab}
-                    onChange={(_, value: JobsTab) => setActiveTab(value)}
-                    variant='scrollable'
-                    scrollButtons={false}
-                    TabIndicatorProps={{ style: { display: 'none' } }}
-                    sx={{
-                        maxWidth: '100%',
-                        minHeight: 44,
-                        p: 0.5,
-                        borderRadius: 999,
-                        bgcolor: 'action.hover',
-                        '& .MuiTab-root': {
-                            minHeight: 36,
-                            px: 2.5,
-                            borderRadius: 999,
-                            textTransform: 'none',
-                            fontWeight: 600,
-                            whiteSpace: 'nowrap',
-                            color: 'text.secondary',
-                            transition: 'color 0.2s ease, background 0.2s ease',
-                        },
-                        '& .MuiTab-root.Mui-selected': {
-                            color: '#fff',
-                            background: BRAND_GRADIENT,
-                        },
-                    }}
+                <Stack
+                    spacing={1.25}
+                    alignItems={{ xs: 'stretch', md: 'flex-end' }}
+                    sx={{ minWidth: 0 }}
                 >
-                    <Tab value='jobs' label={t('pages.jobs.tabs.jobs', 'وظائف')} />
-                    <Tab
-                        value='seekers'
-                        label={t('pages.jobs.tabs.seekers', 'باحثون عن عمل')}
-                    />
-                    <Tab
-                        value='create'
-                        label={t('pages.jobs.tabs.create', 'نزّل وظيفة')}
-                    />
-                    <Tab
-                        value='seekerCreate'
-                        label={t('pages.jobs.tabs.seekerCreate', 'بدور على شغل')}
-                    />
-                </Tabs>
-            </Box>
+                    <Tabs
+                        value={
+                            activeTab === 'jobs' || activeTab === 'seekers'
+                                ? activeTab
+                                : false
+                        }
+                        onChange={(_, value: 'jobs' | 'seekers') =>
+                            setActiveTab(value)
+                        }
+                        aria-label={t('pages.jobs.browseLabel')}
+                        variant='scrollable'
+                        scrollButtons={false}
+                        TabIndicatorProps={{ style: { display: 'none' } }}
+                        sx={{
+                            maxWidth: '100%',
+                            minHeight: 44,
+                            p: 0.5,
+                            borderRadius: 999,
+                            bgcolor: 'action.hover',
+                            '& .MuiTab-root': {
+                                minHeight: 36,
+                                px: 2.5,
+                                borderRadius: 999,
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                color: 'text.secondary',
+                                transition:
+                                    'color 0.2s ease, background 0.2s ease',
+                            },
+                            '& .MuiTab-root.Mui-selected': {
+                                color: '#fff',
+                                background: BRAND_GRADIENT,
+                            },
+                        }}
+                    >
+                        <Tab value='jobs' label={t('pages.jobs.tabs.jobs', 'وظائف')} />
+                        <Tab
+                            value='seekers'
+                            label={t('pages.jobs.tabs.seekers', 'باحثون عن عمل')}
+                        />
+                    </Tabs>
+
+                    <Stack
+                        direction='row'
+                        spacing={1}
+                        sx={{ width: { xs: '100%', md: 'auto' } }}
+                    >
+                        <Button
+                            variant={
+                                activeTab === 'seekerCreate'
+                                    ? 'outlined'
+                                    : 'contained'
+                            }
+                            disableElevation
+                            startIcon={<WorkOutlineRounded />}
+                            onClick={() => setActiveTab('create')}
+                            aria-pressed={activeTab === 'create'}
+                            sx={{
+                                flex: { xs: 1, md: 'initial' },
+                                minHeight: 42,
+                                px: 2,
+                                borderRadius: 999,
+                                textTransform: 'none',
+                                fontWeight: 700,
+                                ...(activeTab === 'seekerCreate'
+                                    ? {
+                                          color: 'text.primary',
+                                          borderColor: 'divider',
+                                      }
+                                    : {
+                                          color: '#fff',
+                                          background: BRAND_GRADIENT,
+                                      }),
+                                '&:hover':
+                                    activeTab === 'seekerCreate'
+                                        ? {
+                                              borderColor: BRAND_GOLD,
+                                              bgcolor: 'action.hover',
+                                          }
+                                        : {
+                                              background: BRAND_GRADIENT,
+                                              filter: 'brightness(0.94)',
+                                          },
+                            }}
+                        >
+                            {t('pages.jobs.tabs.create', 'نزّل وظيفة')}
+                        </Button>
+                        <Button
+                            variant={
+                                activeTab === 'seekerCreate'
+                                    ? 'contained'
+                                    : 'outlined'
+                            }
+                            disableElevation
+                            startIcon={<PersonAddAlt1Rounded />}
+                            onClick={() => setActiveTab('seekerCreate')}
+                            aria-pressed={activeTab === 'seekerCreate'}
+                            sx={{
+                                flex: { xs: 1, md: 'initial' },
+                                minHeight: 42,
+                                px: 2,
+                                borderRadius: 999,
+                                textTransform: 'none',
+                                fontWeight: 700,
+                                ...(activeTab === 'seekerCreate'
+                                    ? {
+                                          color: '#fff',
+                                          background: BRAND_GRADIENT,
+                                      }
+                                    : {
+                                          color: 'text.primary',
+                                          borderColor: 'divider',
+                                      }),
+                                '&:hover': {
+                                    borderColor: BRAND_GOLD,
+                                    ...(activeTab === 'seekerCreate'
+                                        ? {
+                                              background: BRAND_GRADIENT,
+                                              filter: 'brightness(0.94)',
+                                          }
+                                        : { bgcolor: 'transparent' }),
+                                },
+                            }}
+                        >
+                            {t(
+                                'pages.jobs.tabs.seekerCreate',
+                                'بدور على شغل',
+                            )}
+                        </Button>
+                    </Stack>
+                </Stack>
+            </Stack>
 
             {activeTab === 'create' && (
                 <Paper
@@ -234,9 +333,10 @@ const JobsPage: FunctionComponent = () => {
                 <>
                     <CategoryRail
                         value={filters.category}
-                        onChange={(category) =>
+                        onChange={(category) => {
+                            setSelectedJobId(null);
                             setFilters((prev) => ({ ...prev, category, page: 1 }))
-                        }
+                        }}
                     />
 
                     {/* Filters toolbar */}
@@ -351,10 +451,16 @@ const JobsPage: FunctionComponent = () => {
                             onRetry={() => void loadJobs(filters)}
                         />
                     ) : loading ? (
-                        <TicketsSkeleton />
+                        <TicketsSkeleton layout='split' count={5} />
                     ) : (
                         <>
-                            <JobsGrid jobs={jobs} onCreate={() => setActiveTab('create')} />
+                            <JobsGrid
+                                jobs={jobs}
+                                onCreate={() => setActiveTab('create')}
+                                layout='split'
+                                selectedJobId={selectedJobId}
+                                onSelectJob={setSelectedJobId}
+                            />
 
                             {totalPages > 1 && (
                                 <Box

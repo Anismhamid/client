@@ -1,8 +1,8 @@
 /**
  * @file Home.tsx
  * @description Main landing and marketplace discovery page component.
- * Displays hero banner, statistics strip, category selector, featured ads carousel,
- * paginated listings feed with "Load More" pagination, and post management modals.
+ * Displays the hero, service shortcuts, a curated listing preview, and marketplace
+ * discovery sections, with full-catalog navigation and post management modals.
  */
 
 // pages/Home.tsx
@@ -29,7 +29,6 @@ import {
     Chip,
     alpha,
     useTheme,
-    CircularProgress,
 } from '@mui/material';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
@@ -44,6 +43,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import HeroSection from './HeroSection';
 import StatsStrip from './StatsStrip';
 import AdsSection from './AdsSection';
+import HomeServices from './HomeServices';
 
 import Loader from '../../../atoms/loader/Loader';
 
@@ -72,6 +72,7 @@ import { showInfo } from '../../../atoms/toasts/ReactToast';
 const DiscountsAndOffers = lazy(() => import('../products/DiscountsAndOffers'));
 const ContactCTA = lazy(() => import('./ContactCTA'));
 const PostsGrid = lazy(() => import('./PostsGrid'));
+const HOME_PREVIEW_LIMIT = 8;
 
 const QUICK_HELP_LINKS = [
     {
@@ -103,8 +104,8 @@ const QUICK_HELP_LINKS = [
  * Primary Home landing page component.
  *
  * Responsibilities:
- * - Orchestrates marketplace post discovery and category filtering
- * - Handles pagination via `usePosts` (`loadMore`, `hasMore`, `loadingMore`)
+ * - Orchestrates a bounded marketplace preview and category filtering
+ * - Directs users to search for the complete, paginated listing catalog
  * - Manages modal state for adding, editing, and deleting listings
  * - Renders SEO structured metadata (JsonLd) and responsive layout
  */
@@ -119,9 +120,6 @@ const Home: FunctionComponent = () => {
         posts,
         setPosts,
         refetch,
-        loadMore,
-        hasMore,
-        loadingMore,
         loading,
         error,
     } = usePosts();
@@ -279,9 +277,117 @@ const Home: FunctionComponent = () => {
             </header>
 
             <main id='listing-section' dir={direction}>
+                <HomeServices />
+
                 <section id='ads-section'>
                     <AdsSection />
                 </section>
+
+                {/* ─── LISTINGS ─── */}
+                <Container maxWidth='lg' sx={{ px: { xs: 1.5, sm: 3, md: 4 } }}>
+                    <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        alignItems={{ xs: 'flex-start', sm: 'flex-end' }}
+                        justifyContent='space-between'
+                        gap={1}
+                        sx={{ pt: { xs: 2.5, md: 4 }, pb: { xs: 1.5, md: 2 } }}
+                    >
+                        <Box>
+                            <Typography
+                                variant='overline'
+                                component='p'
+                                sx={{
+                                    fontWeight: 800,
+                                    letterSpacing: '0.15em',
+                                    color: BRAND.brown,
+                                    fontSize: '0.68rem',
+                                }}
+                            >
+                                {t('home.listingEyebrow', 'استكشف السوق')}
+                            </Typography>
+                            <Typography
+                                variant='h2'
+                                component='h2'
+                                fontWeight={800}
+                                sx={{
+                                    fontSize: { xs: '1.5rem', md: '2rem' },
+                                    letterSpacing: '-0.03em',
+                                    lineHeight: 1.15,
+                                }}
+                            >
+                                {t('home.latestListings', 'أحدث الإعلانات')}
+                            </Typography>
+                        </Box>
+                        <Divider
+                            sx={{
+                                flex: 1,
+                                display: { xs: 'none', sm: 'block' },
+                                borderColor: 'divider',
+                                mb: 1.2,
+                                mx: 2,
+                            }}
+                        />
+                        <Button
+                            onClick={() =>
+                                document
+                                    .getElementById('products-section')
+                                    ?.scrollIntoView({ behavior: 'smooth' })
+                            }
+                            variant='outlined'
+                            size='small'
+                            endIcon={
+                                <ArrowForwardRoundedIcon
+                                    sx={{
+                                        transform:
+                                            direction === 'rtl'
+                                                ? 'scaleX(-1)'
+                                                : 'none',
+                                    }}
+                                />
+                            }
+                            sx={{
+                                flexShrink: 0,
+                                borderRadius: '12px',
+                                fontWeight: 700,
+                                borderColor: alpha(BRAND.brown, 0.35),
+                                color: BRAND.brown,
+                                '&:hover': {
+                                    borderColor: BRAND.brown,
+                                    bgcolor: alpha(BRAND.brown, 0.05),
+                                },
+                            }}
+                        >
+                            {t('browse-posts', 'تصفح الإعلانات')}
+                        </Button>
+                    </Stack>
+                </Container>
+
+                {!loading && !error && (
+                    <CategoryBar
+                        categories={categories}
+                        selected={selectedCategory}
+                        onSelect={setSelectedCategory}
+                        total={posts.length}
+                    />
+                )}
+
+                <Suspense fallback={<Loader />}>
+                    <PostsGrid
+                        key={selectedCategory ?? 'all'}
+                        posts={filteredPosts.slice(0, HOME_PREVIEW_LIMIT)}
+                        error={error}
+                        loading={loading}
+                        onRetry={refetch}
+                        canEdit={canEdit}
+                        onSetPostIdToUpdate={setPostIdToUpdate}
+                        onShowUpdateModal={() => setShowUpdateModal(true)}
+                        onOpenDeleteModal={(name) => {
+                            setPostToDelete(name);
+                            setShowDeleteModal(true);
+                        }}
+                        onLikeToggle={handleLikeToggle}
+                    />
+                </Suspense>
 
                 {/* ─── STATS ─── */}
                 <section id='StatsStrip-section'>
@@ -589,133 +695,6 @@ const Home: FunctionComponent = () => {
                         <DiscountsAndOffers />
                     </Suspense>
                 </section>
-
-                {/* ─── LISTINGS — Section header ─── */}
-                <Container maxWidth='lg' sx={{ px: { xs: 1.5, sm: 3, md: 4 } }}>
-                    <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
-                        alignItems={{ xs: 'flex-start', sm: 'flex-end' }}
-                        justifyContent='space-between'
-                        gap={1}
-                        sx={{ pt: { xs: 4, md: 6 }, pb: { xs: 1.5, md: 2 } }}
-                    >
-                        <Box>
-                            <Typography
-                                variant='overline'
-                                component='p'
-                                sx={{
-                                    fontWeight: 800,
-                                    letterSpacing: '0.15em',
-                                    color: BRAND.brown,
-                                    fontSize: '0.68rem',
-                                }}
-                            >
-                                {t('home.listingEyebrow', 'استكشف السوق')}
-                            </Typography>
-                            <Typography
-                                variant='h2'
-                                component='h2'
-                                fontWeight={800}
-                                sx={{
-                                    fontSize: { xs: '1.5rem', md: '2rem' },
-                                    letterSpacing: '-0.03em',
-                                    lineHeight: 1.15,
-                                }}
-                            >
-                                {t('home.latestListings', 'أحدث الإعلانات')}
-                            </Typography>
-                        </Box>
-                        <Divider
-                            sx={{
-                                flex: 1,
-                                display: { xs: 'none', sm: 'block' },
-                                borderColor: 'divider',
-                                mb: 1.2,
-                                mx: 2,
-                            }}
-                        />
-                        {!loading && !error && (
-                            <Chip
-                                label={t('home.totalCount', {
-                                    count: filteredPosts.length,
-                                    defaultValue: '{{count}} إعلان',
-                                })}
-                                size='small'
-                                sx={{
-                                    fontWeight: 700,
-                                    bgcolor: alpha(BRAND.brown, 0.08),
-                                    color: BRAND.brown,
-                                    mb: 0.5,
-                                }}
-                            />
-                        )}
-                    </Stack>
-                </Container>
-
-                {!loading && !error && (
-                    <CategoryBar
-                        categories={categories}
-                        selected={selectedCategory}
-                        onSelect={setSelectedCategory}
-                        total={posts.length}
-                    />
-                )}
-
-                <Suspense fallback={<Loader />}>
-                    <PostsGrid
-                        key={selectedCategory ?? 'all'}
-                        posts={filteredPosts}
-                        error={error}
-                        loading={loading}
-                        onRetry={refetch}
-                        canEdit={canEdit}
-                        onSetPostIdToUpdate={setPostIdToUpdate}
-                        onShowUpdateModal={() => setShowUpdateModal(true)}
-                        onOpenDeleteModal={(name) => {
-                            setPostToDelete(name);
-                            setShowDeleteModal(true);
-                        }}
-                        onLikeToggle={handleLikeToggle}
-                    />
-                </Suspense>
-
-                {/* LOAD MORE */}
-                {!selectedCategory && hasMore && !loading && !error && (
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            justifyContent: 'center',
-                            py: 4,
-                        }}
-                    >
-                        <Button
-                            variant='outlined'
-                            onClick={loadMore}
-                            disabled={loadingMore}
-                            startIcon={
-                                loadingMore ? (
-                                    <CircularProgress size={18} />
-                                ) : undefined
-                            }
-                            sx={{
-                                minWidth: 180,
-                                minHeight: 44,
-                                borderRadius: '14px',
-                                fontWeight: 700,
-                                borderColor: alpha(BRAND.brown, 0.35),
-                                color: BRAND.brown,
-                                '&:hover': {
-                                    borderColor: BRAND.brown,
-                                    bgcolor: alpha(BRAND.brown, 0.05),
-                                },
-                            }}
-                        >
-                            {loadingMore
-                                ? t('common.loading', 'جاري التحميل...')
-                                : t('home.loadMore', 'تحميل المزيد')}
-                        </Button>
-                    </Box>
-                )}
 
                 <Suspense fallback={<Loader />}>
                     <ContactCTA />

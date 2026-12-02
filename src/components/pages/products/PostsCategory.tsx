@@ -39,14 +39,17 @@ import { categoryPathMap } from '../../../interfaces/postsCategoeis';
 const PAGE_SIZE = 12;
 const SITE_URL = 'https://client-qqq1.vercel.app';
 
-// بحث بدون حساسية لحالة الأحرف (baby → /category/Baby)
-const resolveCategoryPath = (category: string): string => {
-    const map = categoryPathMap as Record<string, string>;
-    if (map[category]) return map[category];
-    const key = Object.keys(map).find(
+const resolveCategoryName = (category: string): string => {
+    const key = Object.keys(categoryPathMap).find(
         (k) => k.toLowerCase() === category.toLowerCase(),
     );
-    return key ? map[key] : `/category/${category}`;
+    return key ?? category;
+};
+
+const resolveCategoryPath = (category: string): string => {
+    const categoryName = resolveCategoryName(category);
+    const map = categoryPathMap as Record<string, string>;
+    return map[categoryName] ?? `/category/${category}`;
 };
 
 interface PostsCategoryProps {
@@ -61,9 +64,10 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
 }: PostsCategoryProps) => {
     const [postIdToUpdate, setPostIdToUpdate] = useState<string>('');
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+    const categoryName = resolveCategoryName(category);
 
     const { posts, setPosts, loading, error, refetch } = usePosts(
-        category,
+        categoryName,
         subCategory,
     );
 
@@ -86,7 +90,7 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
     const { pathname } = useLocation();
     const dir = handleRTL();
 
-    const categoryKey = `${category}-${subCategory ?? ''}`;
+    const categoryKey = `${categoryName}-${subCategory ?? ''}`;
 
     // Reset عند تغيير التصنيف (setState أثناء الـ render مسموح لنفس الكومبوننت)
     const [prevKey, setPrevKey] = useState(categoryKey);
@@ -99,7 +103,7 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
 
     /* ---------- canonical path ---------- */
 
-    const basePath = resolveCategoryPath(category);
+    const basePath = resolveCategoryPath(categoryName);
     const canonicalPath = subCategory ? `${basePath}/${subCategory}` : basePath;
     const currentUrl = `${SITE_URL}${canonicalPath}`;
 
@@ -145,10 +149,21 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
         [posts, postToDelete],
     );
 
+    const categoryPosts = useMemo(() => {
+        if (!subCategory) return posts;
+
+        const selectedSubCategory = subCategory.trim().toLowerCase();
+        return posts.filter(
+            (post) =>
+                String(post.subcategory ?? '').trim().toLowerCase() ===
+                selectedSubCategory,
+        );
+    }, [posts, subCategory]);
+
     const filteredProducts = useMemo(() => {
         const searchLower = searchQuery.toLowerCase().trim();
 
-        return [...posts].reverse().filter((post) => {
+        return [...categoryPosts].reverse().filter((post) => {
             const productName = post.product_name || '';
             const productDescription = post.description || '';
             const productBrand = post.brand || '';
@@ -161,7 +176,7 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
                 productPrice.includes(searchLower)
             );
         });
-    }, [posts, searchQuery]);
+    }, [categoryPosts, searchQuery]);
 
     const visibleProducts = useMemo(
         () => filteredProducts.slice(0, visibleCount),
@@ -252,32 +267,44 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
     const isModerator = auth?.role === RoleType.Moderator;
     const canEdit = isAdmin || isModerator;
 
-    // لو في subCategory، دور على ترجمة خاصة فيه أول، وإذا مش موجودة
-    // ارجع لترجمة التصنيف الرئيسي (fallback)
-   const categoryTitle = subCategory
-    ? t(
-          `categories.${category}.subCategoryPages.${subCategory}.heading`,
-          t(`categories.${category}.heading`),
-      )
-    : t(`categories.${category.charAt(0).toUpperCase() + category.slice(1)}.heading`);
+    const categoryHeading = t(
+        `categories.${categoryName}.heading`,
+        categoryName,
+    );
+    const subCategoryHeading = subCategory
+        ? t(
+              `categories.${categoryName}.subCategories.${subCategory}`,
+              subCategory,
+          )
+        : categoryHeading;
+    const categoryTitle = subCategory
+        ? t(
+              `categories.${categoryName}.subCategoryPages.${subCategory}.heading`,
+              subCategoryHeading,
+          )
+        : categoryHeading;
 
-const categoryDescription = subCategory
-    ? t(
-          `categories.${category.charAt(0).toUpperCase() + category.slice(1)}.subCategoryPages.${subCategory}.description`,
-          t(`categories.${category.charAt(0).toUpperCase() + category.slice(1)}.description`),
-      )
-    : t(`categories.${category.charAt(0).toUpperCase() + category.slice(1)}.description`);
+    const categoryDescription = subCategory
+        ? t(
+              `categories.${categoryName}.subCategoryPages.${subCategory}.description`,
+              t(`categories.${categoryName}.description`, ''),
+          )
+        : t(`categories.${categoryName}.description`, '');
 
-const searchPlaceholder = subCategory
-    ? t(
-          `categories.${category.charAt(0).toUpperCase() + category.slice(1)}.subCategoryPages.${subCategory}.label`,
-          t(`categories.${category.charAt(0).toUpperCase() + category.slice(1)}.label`),
-      )
-    : t(`categories.${category.charAt(0).toUpperCase() + category.slice(1)}.label`);
+    const categoryLabel = t(
+        `categories.${categoryName}.label`,
+        categoryName,
+    );
+    const searchPlaceholder = subCategory
+        ? t(
+              `categories.${categoryName}.subCategoryPages.${subCategory}.label`,
+              categoryLabel,
+          )
+        : categoryLabel;
 
     /* ---------- head (React 19 بيرفعها للـ <head> تلقائياً) ---------- */
 
-    const isEmpty = !loading && !error && posts.length === 0;
+    const isEmpty = !loading && !error && categoryPosts.length === 0;
 
     const head = (
         <>
@@ -299,8 +326,10 @@ const searchPlaceholder = subCategory
 
     // الـ structured data بيعكس التصنيف الفرعي الفعلي
     const generateCategory = generateCategoryJsonLd(
-        subCategory ? `${category}/${subCategory}` : category,
-        posts,
+        subCategory
+            ? `${categoryName}/${subCategory}`
+            : categoryName,
+        categoryPosts,
         getAbsolutePostUrl,
         currentUrl,
     );
@@ -428,7 +457,7 @@ const searchPlaceholder = subCategory
                                         openDeleteModal={openDeleteModal}
                                         setLoadedImages={setLoadedImages}
                                         loadedImages={loadedImages}
-                                        category={category}
+                                        category={categoryName}
                                         onLikeToggle={handleToggleLike}
                                         updateProductInList={(updatedPost) => {
                                             setPosts((prev) =>

@@ -68,7 +68,28 @@
     "was-found": "تم العثور على",
     "search": "مثال: mazda 3 | ملابس",
     "callUs": "تواصل معنا",
-    "bestOffers": "أفضل العروض والصفقات في مكان واحد",
+    "bestOffers": "بيع وشراء، فرص عمل، بحث ذكي وعروض مختارة — كلّها في مكان واحد.",
+    "homeServices": {
+        "eyebrow": "خدمات صفقة",
+        "title": "كل ما تحتاجه في مكان واحد",
+        "description": "من التسوق والبحث الذكي إلى فرص العمل والعروض المختارة.",
+        "marketplace": {
+            "title": "السوق الإلكتروني",
+            "description": "تصفّح الإعلانات الجديدة والمستعملة واعرض منتجاتك."
+        },
+        "smartSearch": {
+            "title": "البحث الذكي",
+            "description": "صف ما تبحث عنه واعثر على إعلانات تناسبك."
+        },
+        "jobs": {
+            "title": "الوظائف",
+            "description": "اكتشف فرص العمل أو تواصل مع الباحثين عن عمل."
+        },
+        "offers": {
+            "title": "العروض والتخفيضات",
+            "description": "اغتنم العروض المختارة والأسعار المميزة."
+        }
+    },
     "allRightsReserved": "جميع الحقوق محفوظة.",
     "team": "فريق صفقة",
     "faq": "الأسئلة الشائعة",
@@ -1546,6 +1567,28 @@
             }
         },
 
+        "Services": {
+            "label": "الخدمات",
+            "heading": "الخدمات المهنية",
+            "description": "اكتشف خدمات ومهنيين في مجالات الصيانة والنقل والتقنية وغيرها.",
+            "subCategories": {
+                "maintenance": "صيانة وحرف",
+                "electrical": "كهرباء",
+                "plumbing": "سباكة",
+                "cleaning": "تنظيف",
+                "transportation": "نقل",
+                "moving": "نقل أثاث",
+                "automotive": "خدمات السيارات",
+                "programming": "برمجة",
+                "design": "تصميم",
+                "photography": "تصوير",
+                "marketing": "تسويق",
+                "education": "تعليم",
+                "beauty": "تجميل",
+                "other": "خدمات أخرى"
+            }
+        },
+
         "services": {
             "title": "الخدمات",
             "category": "الفئة",
@@ -1639,6 +1682,7 @@
         "jobs": {
             "title": "وظائف",
             "description": "استكشف فرص العمل، أو تواصل مع أصحاب العمل والباحثين عن عمل.",
+            "browseLabel": "عرض الوظائف والباحثين عن عمل",
             "resultsLabel": "نتيجة",
             "new": "جديد",
             "offerBadge": "وظيفة شاغرة",
@@ -1649,6 +1693,11 @@
             "postedBy": "نشرها",
             "benefits": "المزايا",
             "requirements": "المتطلبات",
+            "preview": {
+                "overview": "نظرة عامة على الوظيفة",
+                "viewFullDetails": "عرض تفاصيل الوظيفة",
+                "selectPrompt": "اختر وظيفة من القائمة لعرض تفاصيلها هنا"
+            },
             "tabs": {
                 "jobs": "وظائف",
                 "seekers": "باحثون عن عمل",
@@ -1657,7 +1706,9 @@
             },
             "rail": {
                 "label": "الأقسام",
-                "all": "كل الأقسام"
+                "all": "كل الأقسام",
+                "scrollLeft": "مرّر الفئات لليسار",
+                "scrollRight": "مرّر الفئات لليمين"
             },
             "actions": {
                 "back": "رجوع",
@@ -3015,6 +3066,45 @@
                 "hebrew": "מחפש אייפון 15 פרו",
                 "samsung": "Samsung S24 256GB"
             }
+        }
+    },
+    "admin": {
+        "dashboard": {
+            "title": "لوحة الإدارة",
+            "description": "تابع نشاط صفقة وأدر المستخدمين والإعلانات من مكان واحد.",
+            "overview": "نظرة عامة",
+            "users": "المستخدمون",
+            "newUsersToday": "مستخدم جديد اليوم",
+            "activeListings": "الإعلانات النشطة",
+            "totalListings": "إجمالي الإعلانات",
+            "pendingPosts": "قيد المراجعة",
+            "pendingPostsDescription": "إعلانات تحتاج إلى مراجعة",
+            "views": "المشاهدات",
+            "averageViewsPerListing": "متوسط مشاهدة لكل إعلان",
+            "quickActions": "إجراءات سريعة",
+            "quickActionsDescription": "انتقل مباشرة إلى المهام الإدارية الأكثر استخدامًا.",
+            "reviewPosts": "مراجعة الإعلانات",
+            "reviewPostsDescription": "راجع الإعلانات التي تنتظر الموافقة.",
+            "manageUsers": "إدارة المستخدمين",
+            "manageUsersDescription": "إدارة الحسابات والصلاحيات.",
+            "reviewReports": "مراجعة البلاغات",
+            "reviewReportsDescription": "تابع البلاغات المرسلة من المستخدمين.",
+            "notifications": "الإشعارات",
+            "notificationsDescription": "أرسل الإشعارات وتابع سجل الإرسال.",
+            "dataUpdateFailed": "تعذر تحديث البيانات",
+            "dataLoading": "جارٍ تحميل البيانات",
+            "dataUpdated": "البيانات محدثة",
+            "lastUpdated": "آخر تحديث",
+            "refresh": "تحديث البيانات",
+            "retry": "إعادة المحاولة",
+            "refreshFailed": "تعذر تحديث البيانات. الأرقام المعروضة من آخر تحديث ناجح.",
+            "loadFailed": "تعذر تحميل بيانات لوحة التحكم.",
+            "productsTrend": "نشاط الإعلانات",
+            "productsTrendDescription": "عدد الإعلانات المنشورة خلال آخر 7 أيام.",
+            "categoryBreakdown": "توزيع الإعلانات",
+            "categoryBreakdownDescription": "الفئات الأكثر نشاطًا على المنصة.",
+            "noData": "ستظهر البيانات هنا بعد نجاح المزامنة.",
+            "noProducts": "لا توجد إعلانات لعرض النشاط بعد."
         }
     }
 }

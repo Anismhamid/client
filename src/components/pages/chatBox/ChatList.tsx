@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useEffect,
     useState,
     useRef,
@@ -47,6 +48,7 @@ interface ChatListProps {
 interface Conversation {
     user: UserMessage;
     lastMessage: { message: string; createdAt: string };
+    unreadCount?: number;
 }
 
 interface ConversationItemProps {
@@ -241,9 +243,31 @@ const ChatList: FunctionComponent<ChatListProps> = ({
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [filter, setFilter] = useState<'all' | 'unread'>('all');
-    const { unreadCounts } = useChat();
+    const { unreadCounts, replaceUnreadCounts } = useChat();
     const { t } = useTranslation();
     const theme = useTheme();
+
+    const syncConversations = useCallback(
+        (raw: Conversation[]) => {
+            const normalized = normalizeConversations(raw);
+            const counts = normalized.reduce<Record<string, number>>(
+                (result, conversation) => {
+                    const userId = conversation.user._id;
+
+                    if (userId) {
+                        result[userId] = conversation.unreadCount ?? 0;
+                    }
+
+                    return result;
+                },
+                {},
+            );
+
+            setConversations(normalized);
+            replaceUnreadCounts(counts);
+        },
+        [replaceUnreadCounts],
+    );
 
     // IDs of conversations already in the list (read inside socket handlers)
     const knownIdsRef = useRef<Set<string>>(new Set());
@@ -261,13 +285,11 @@ const ChatList: FunctionComponent<ChatListProps> = ({
     useEffect(() => {
         let cancelled = false;
 
-        api.get('/messages/conversations')
+        api.get<{ conversations: Conversation[] }>('/messages/conversations')
             .then((res) => {
                 if (cancelled) return;
 
-                setConversations(
-                    normalizeConversations(res.data.conversations ?? []),
-                );
+                syncConversations(res.data.conversations ?? []);
             })
             .catch((err) => {
                 console.error('Failed to load conversations:', err);
@@ -279,7 +301,7 @@ const ChatList: FunctionComponent<ChatListProps> = ({
         return () => {
             cancelled = true;
         };
-    }, [currentUser._id]);
+    }, [currentUser._id, syncConversations]);
 
     // ======================================================
     // LIVE UPDATES: last message preview + online status
@@ -287,12 +309,10 @@ const ChatList: FunctionComponent<ChatListProps> = ({
 
     useEffect(() => {
         const refetch = () => {
-            api.get('/messages/conversations')
-                .then((res) =>
-                    setConversations(
-                        normalizeConversations(res.data.conversations ?? []),
-                    ),
-                )
+            api.get<{ conversations: Conversation[] }>(
+                '/messages/conversations',
+            )
+                .then((res) => syncConversations(res.data.conversations ?? []))
                 .catch((err) =>
                     console.error('Failed to refresh conversations:', err),
                 );
@@ -356,7 +376,7 @@ const ChatList: FunctionComponent<ChatListProps> = ({
             socket.off('message:sent', onSent);
             socket.off('user:statusChanged', onStatus);
         };
-    }, []);
+    }, [syncConversations]);
 
     const filteredConversations = useMemo(() => {
         return conversations

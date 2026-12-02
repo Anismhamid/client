@@ -1,35 +1,48 @@
 import type { ReactNode } from 'react';
 import {
+    Alert,
+    alpha,
     Box,
+    Button,
+    ButtonBase,
     Card,
     CardContent,
     Chip,
+    CircularProgress,
     Grid,
     LinearProgress,
+    Skeleton,
     Stack,
     Typography,
     useTheme,
 } from '@mui/material';
 import {
+    ArrowOutward,
     Campaign,
-    CheckCircle,
+    CheckCircleOutline,
+    ErrorOutline,
     Groups,
     PendingActions,
     Report,
-    TrendingUp,
+    Refresh,
     Visibility,
-    Work,
 } from '@mui/icons-material';
 import { motion } from 'framer-motion';
+import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAdminDashboard } from '../../../hooks/useAdminDashboard';
 import { useUser } from '../../../hooks/useUSer';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+import { path } from '../../../routes/routes';
+import {
+    CHART_COLORS,
+    getCategoryName,
+    type CategoryStats,
+    type ProductByDate,
+} from '../statisticspanel/statisticsUtils';
 
 interface StatisticCard {
     title: string;
-    value: string | number;
+    value: string;
     subtitle: string;
     icon: ReactNode;
     color: string;
@@ -41,214 +54,356 @@ interface QuickAction {
     description: string;
     icon: ReactNode;
     color: string;
+    to: string;
 }
 
-// ─── Motion ───────────────────────────────────────────────────────────────────
-
 const cardVariants = {
-    hidden: { opacity: 0, y: 18 },
+    hidden: { opacity: 0, y: 14 },
     visible: { opacity: 1, y: 0 },
 };
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 const AdminDashboard = () => {
     const theme = useTheme();
-    const { t } = useTranslation();
-
+    const { t, i18n } = useTranslation();
     const { auth } = useUser();
-    const { statistics, loading } = useAdminDashboard(auth?.role || 'Client');
+    const {
+        statistics,
+        loading,
+        refreshing,
+        error,
+        lastUpdated,
+        handleRefresh,
+    } = useAdminDashboard(auth?.role || 'Client');
 
-    // أثناء التحميل بنعرض "—" بدل 0 عشان ما يبان إنه الرقم فعلاً صفر
-    const n = (v?: number) => (loading ? '—' : (v ?? 0).toLocaleString());
-
-    const totalProducts = statistics?.totalProducts ?? 0;
+    const locale = i18n.resolvedLanguage || i18n.language;
+    const hasData = Boolean(lastUpdated);
+    const formatNumber = (value: number, maximumFractionDigits = 0) =>
+        new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
+    const displayNumber = (value: number) =>
+        hasData ? formatNumber(value) : '—';
     const pendingProgress =
-        totalProducts > 0
-            ? ((statistics?.totalPendingPosts ?? 0) / totalProducts) * 100
+        statistics.totalProducts > 0
+            ? Math.min(
+                  (statistics.totalPendingPosts / statistics.totalProducts) *
+                      100,
+                  100,
+              )
             : 0;
-
-    // ─── Stat cards ───────────────────────────────────────────────────────────
 
     const cards: StatisticCard[] = [
         {
             title: t('admin.dashboard.users', 'المستخدمون'),
-            value: n(statistics?.totalUsers),
-            subtitle: t('admin.dashboard.totalUsers', 'إجمالي المستخدمين'),
+            value: displayNumber(statistics.totalUsers),
+            subtitle: `${displayNumber(statistics.newUsersToday)} ${t(
+                'admin.dashboard.newUsersToday',
+                'مستخدم جديد اليوم',
+            )}`,
             icon: <Groups />,
             color: theme.palette.primary.main,
         },
         {
-            title: t('admin.dashboard.posts', 'الإعلانات'),
-            value: n(statistics?.totalProducts),
-            subtitle: t('admin.dashboard.totalPosts', 'إجمالي الإعلانات'),
+            title: t('admin.dashboard.activeListings', 'الإعلانات النشطة'),
+            value: displayNumber(statistics.activeProducts),
+            subtitle: `${displayNumber(statistics.totalProducts)} ${t(
+                'admin.dashboard.totalListings',
+                'إجمالي الإعلانات',
+            )}`,
             icon: <Campaign />,
             color: theme.palette.info.main,
         },
         {
             title: t('admin.dashboard.pendingPosts', 'قيد المراجعة'),
-            value: n(statistics?.totalPendingPosts),
+            value: displayNumber(statistics.totalPendingPosts),
             subtitle: t(
-                'admin.dashboard.postsNeedReview',
+                'admin.dashboard.pendingPostsDescription',
                 'إعلانات تحتاج إلى مراجعة',
             ),
             icon: <PendingActions />,
             color: theme.palette.warning.main,
-            progress: loading ? 0 : pendingProgress,
-        },
-        {
-            title: t('admin.dashboard.reports', 'التقارير'),
-            // TODO: وصّلها بالـ API لما يصير في route للتقارير
-            value: 0,
-            subtitle: t('admin.dashboard.openReports', 'تقارير مفتوحة'),
-            icon: <Report />,
-            color: theme.palette.error.main,
-        },
-        {
-            title: t('admin.dashboard.jobs', 'الوظائف'),
-            // TODO: وصّلها بالـ API تبع الوظائف
-            value: 0,
-            subtitle: t('admin.dashboard.totalJobs', 'إجمالي الوظائف'),
-            icon: <Work />,
-            color: theme.palette.success.main,
+            progress: pendingProgress,
         },
         {
             title: t('admin.dashboard.views', 'المشاهدات'),
-            value: n(statistics?.totalViews),
-            subtitle: t(
-                'admin.dashboard.totalViews',
-                'إجمالي مشاهدات الإعلانات',
-            ),
+            value: displayNumber(statistics.totalViews),
+            subtitle: `${hasData ? formatNumber(statistics.averageViewsPerProduct, 1) : '—'} ${t(
+                'admin.dashboard.averageViewsPerListing',
+                'متوسط مشاهدة لكل إعلان',
+            )}`,
             icon: <Visibility />,
             color: theme.palette.secondary.main,
         },
     ];
-
-    // ─── Quick actions ────────────────────────────────────────────────────────
 
     const quickActions: QuickAction[] = [
         {
             title: t('admin.dashboard.reviewPosts', 'مراجعة الإعلانات'),
             description: t(
                 'admin.dashboard.reviewPostsDescription',
-                'عرض الإعلانات التي تحتاج إلى مراجعة',
+                'راجع الإعلانات التي تنتظر الموافقة.',
             ),
             icon: <PendingActions />,
             color: theme.palette.warning.main,
+            to: path.AdminPosts,
         },
         {
             title: t('admin.dashboard.manageUsers', 'إدارة المستخدمين'),
             description: t(
                 'admin.dashboard.manageUsersDescription',
-                'إدارة الحسابات والصلاحيات',
+                'إدارة الحسابات والصلاحيات.',
             ),
             icon: <Groups />,
             color: theme.palette.primary.main,
+            to: path.AdminUsers,
         },
         {
-            title: t('admin.dashboard.reviewReports', 'مراجعة التقارير'),
+            title: t('admin.dashboard.reviewReports', 'مراجعة البلاغات'),
             description: t(
                 'admin.dashboard.reviewReportsDescription',
-                'متابعة البلاغات والتقارير',
+                'تابع البلاغات المرسلة من المستخدمين.',
             ),
             icon: <Report />,
             color: theme.palette.error.main,
+            to: path.AdminReports,
         },
         {
             title: t('admin.dashboard.notifications', 'الإشعارات'),
             description: t(
                 'admin.dashboard.notificationsDescription',
-                'إرسال ومتابعة إشعارات المستخدمين',
+                'أرسل الإشعارات وتابع سجل الإرسال.',
             ),
-            icon: <TrendingUp />,
-            color: theme.palette.info.main,
+            icon: <Campaign />,
+            color: theme.palette.success.main,
+            to: path.AdminNotifications,
         },
     ];
 
-    const operational = t('admin.dashboard.operational', 'يعمل بشكل طبيعي');
+    const isBusy = loading || refreshing;
+    const statusLabel = error
+        ? t('admin.dashboard.dataUpdateFailed', 'تعذر تحديث البيانات')
+        : isBusy
+          ? t('admin.dashboard.dataLoading', 'جارٍ تحميل البيانات')
+          : t('admin.dashboard.dataUpdated', 'البيانات محدثة');
+    const updatedAt = lastUpdated
+        ? new Intl.DateTimeFormat(locale, {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+          }).format(lastUpdated)
+        : null;
 
     return (
-        <Box sx={{ width: '100%' }}>
-            {/* Page header */}
-            <Stack spacing={0.75} sx={{ mb: 4 }}>
-                <Typography variant='h4' fontWeight={800}>
-                    {t('admin.dashboard.title', 'لوحة التحكم')}
-                </Typography>
-                <Typography color='text.secondary' sx={{ maxWidth: 720 }}>
-                    {t(
-                        'admin.dashboard.description',
-                        'نظرة عامة على نشاط منصة صفقة وإدارة المستخدمين والإعلانات والتقارير.',
-                    )}
-                </Typography>
+        <Box sx={{ width: '100%', maxWidth: 1600, mx: 'auto' }}>
+            <Stack
+                direction={{ xs: 'column', md: 'row' }}
+                alignItems={{ xs: 'stretch', md: 'center' }}
+                justifyContent='space-between'
+                spacing={2.5}
+                sx={{
+                    mb: 3,
+                    p: { xs: 2.5, md: 3.5 },
+                    border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+                    borderRadius: 4,
+                    background: `linear-gradient(120deg, ${alpha(
+                        theme.palette.primary.main,
+                        theme.palette.mode === 'dark' ? 0.16 : 0.08,
+                    )}, ${alpha(theme.palette.info.main, 0.04)})`,
+                }}
+            >
+                <Box>
+                    <Chip
+                        label={t('admin.dashboard.overview', 'نظرة عامة')}
+                        size='small'
+                        variant='outlined'
+                        color='primary'
+                        sx={{ mb: 1.25, fontWeight: 700 }}
+                    />
+                    <Typography
+                        component='h1'
+                        variant='h4'
+                        fontWeight={800}
+                        sx={{ mb: 0.75 }}
+                    >
+                        {t('admin.dashboard.title', 'لوحة الإدارة')}
+                    </Typography>
+                    <Typography
+                        color='text.secondary'
+                        sx={{ maxWidth: 700, lineHeight: 1.7 }}
+                    >
+                        {t(
+                            'admin.dashboard.description',
+                            'تابع نشاط صفقة وأدر المستخدمين والإعلانات من مكان واحد.',
+                        )}
+                    </Typography>
+                </Box>
+
+                <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    alignItems={{ xs: 'stretch', sm: 'center' }}
+                    spacing={1.5}
+                >
+                    <Stack spacing={0.75} alignItems={{ xs: 'flex-start', sm: 'flex-end' }}>
+                        <Chip
+                            icon={
+                                error ? (
+                                    <ErrorOutline />
+                                ) : isBusy ? (
+                                    <CircularProgress size={14} />
+                                ) : (
+                                    <CheckCircleOutline />
+                                )
+                            }
+                            label={statusLabel}
+                            size='small'
+                            color={error ? 'error' : isBusy ? 'default' : 'success'}
+                            variant='outlined'
+                        />
+                        {updatedAt && (
+                            <Typography
+                                variant='caption'
+                                color='text.secondary'
+                                sx={{ whiteSpace: 'nowrap' }}
+                            >
+                                {t('admin.dashboard.lastUpdated', 'آخر تحديث')}:{' '}
+                                {updatedAt}
+                            </Typography>
+                        )}
+                    </Stack>
+                    <Button
+                        variant='contained'
+                        startIcon={
+                            refreshing ? (
+                                <CircularProgress size={17} color='inherit' />
+                            ) : (
+                                <Refresh />
+                            )
+                        }
+                        onClick={() => void handleRefresh()}
+                        disabled={isBusy}
+                        sx={{ minHeight: 42, px: 2.25, whiteSpace: 'nowrap' }}
+                    >
+                        {t('admin.dashboard.refresh', 'تحديث البيانات')}
+                    </Button>
+                </Stack>
             </Stack>
 
-            {/* Statistics */}
-            <Grid container spacing={2} sx={{ mb: 4 }}>
+            {error && (
+                <Alert
+                    severity='error'
+                    sx={{ mb: 3, borderRadius: 2.5 }}
+                    action={
+                        <Button
+                            color='inherit'
+                            size='small'
+                            onClick={() => void handleRefresh()}
+                            disabled={isBusy}
+                        >
+                            {t('admin.dashboard.retry', 'إعادة المحاولة')}
+                        </Button>
+                    }
+                >
+                    {hasData
+                        ? t(
+                              'admin.dashboard.refreshFailed',
+                              'تعذر تحديث البيانات. الأرقام المعروضة من آخر تحديث ناجح.',
+                          )
+                        : t(
+                              'admin.dashboard.loadFailed',
+                              'تعذر تحميل بيانات لوحة التحكم.',
+                          )}
+                </Alert>
+            )}
+
+            <Grid container spacing={2} sx={{ mb: 3.5 }}>
                 {cards.map((card, index) => (
                     <Grid
                         key={card.title}
-                        size={{ xs: 12, sm: 6, lg: 4, xl: 2 }}
+                        size={{ xs: 12, sm: 6, xl: 3 }}
                     >
                         <motion.div
                             variants={cardVariants}
                             initial='hidden'
                             animate='visible'
-                            transition={{ duration: 0.35, delay: index * 0.06 }}
+                            transition={{ duration: 0.3, delay: index * 0.05 }}
                             style={{ height: '100%' }}
                         >
                             <Card
                                 elevation={0}
                                 sx={{
+                                    position: 'relative',
                                     height: '100%',
-                                    border: `1px solid ${theme.palette.divider}`,
-                                    borderRadius: 3,
                                     overflow: 'hidden',
+                                    border: `1px solid ${theme.palette.divider}`,
+                                    borderRadius: 3.5,
+                                    transition:
+                                        'transform .2s ease, box-shadow .2s ease, border-color .2s ease',
+                                    '&:hover': {
+                                        transform: 'translateY(-3px)',
+                                        borderColor: alpha(card.color, 0.55),
+                                        boxShadow: theme.shadows[3],
+                                    },
                                 }}
                             >
-                                <CardContent
+                                <Box
+                                    aria-hidden='true'
                                     sx={{
-                                        p: 2.25,
-                                        '&:last-child': { pb: 2.25 },
+                                        position: 'absolute',
+                                        insetInlineStart: 0,
+                                        top: 0,
+                                        bottom: 0,
+                                        width: 4,
+                                        bgcolor: card.color,
                                     }}
-                                >
+                                />
+                                <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                                     <Stack
                                         direction='row'
                                         alignItems='flex-start'
                                         justifyContent='space-between'
                                         spacing={2}
                                     >
-                                        <Box>
+                                        <Box sx={{ minWidth: 0 }}>
                                             <Typography
                                                 variant='body2'
                                                 color='text.secondary'
-                                                sx={{ mb: 1 }}
+                                                sx={{ mb: 1.25 }}
                                             >
                                                 {card.title}
                                             </Typography>
-                                            <Typography
-                                                variant='h4'
-                                                fontWeight={800}
-                                            >
-                                                {card.value}
-                                            </Typography>
+                                            {loading && !hasData ? (
+                                                <Skeleton
+                                                    variant='text'
+                                                    width={110}
+                                                    height={42}
+                                                />
+                                            ) : (
+                                                <Typography
+                                                    variant='h4'
+                                                    component='div'
+                                                    fontWeight={800}
+                                                    sx={{
+                                                        fontVariantNumeric:
+                                                            'tabular-nums',
+                                                    }}
+                                                >
+                                                    {card.value}
+                                                </Typography>
+                                            )}
                                         </Box>
-
                                         <Box
                                             sx={{
-                                                width: 44,
-                                                height: 44,
-                                                borderRadius: 2,
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
+                                                width: 48,
+                                                height: 48,
+                                                flexShrink: 0,
+                                                borderRadius: 2.5,
+                                                display: 'grid',
+                                                placeItems: 'center',
                                                 color: card.color,
-                                                bgcolor: `${card.color}14`,
+                                                bgcolor: alpha(card.color, 0.12),
+                                                '& svg': { fontSize: 24 },
                                             }}
                                         >
                                             {card.icon}
                                         </Box>
                                     </Stack>
-
                                     <Typography
                                         variant='caption'
                                         color='text.secondary'
@@ -257,7 +412,6 @@ const AdminDashboard = () => {
                                     >
                                         {card.subtitle}
                                     </Typography>
-
                                     {typeof card.progress === 'number' && (
                                         <LinearProgress
                                             variant='determinate'
@@ -277,149 +431,215 @@ const AdminDashboard = () => {
                 ))}
             </Grid>
 
-            {/* Main content */}
+            <Card
+                elevation={0}
+                sx={{
+                    mb: 3.5,
+                    border: `1px solid ${theme.palette.divider}`,
+                    borderRadius: 3.5,
+                }}
+            >
+                <CardContent sx={{ p: { xs: 2, md: 3 }, '&:last-child': { pb: { xs: 2, md: 3 } } }}>
+                    <Stack spacing={0.5} sx={{ mb: 2.5 }}>
+                        <Typography variant='h6' fontWeight={800}>
+                            {t('admin.dashboard.quickActions', 'إجراءات سريعة')}
+                        </Typography>
+                        <Typography variant='body2' color='text.secondary'>
+                            {t(
+                                'admin.dashboard.quickActionsDescription',
+                                'انتقل مباشرة إلى المهام الإدارية الأكثر استخدامًا.',
+                            )}
+                        </Typography>
+                    </Stack>
+                    <Grid container spacing={1.5}>
+                        {quickActions.map((action) => (
+                            <Grid
+                                key={action.to}
+                                size={{ xs: 12, sm: 6, xl: 3 }}
+                            >
+                                <ButtonBase
+                                    component={RouterLink}
+                                    to={action.to}
+                                    sx={{
+                                        width: '100%',
+                                        height: '100%',
+                                        p: 2,
+                                        border: `1px solid ${theme.palette.divider}`,
+                                        borderRadius: 2.75,
+                                        textAlign: 'start',
+                                        transition:
+                                            'transform .2s ease, border-color .2s ease, background-color .2s ease',
+                                        '&:hover': {
+                                            transform: 'translateY(-2px)',
+                                            borderColor: alpha(action.color, 0.6),
+                                            bgcolor: alpha(action.color, 0.04),
+                                        },
+                                        '&:focus-visible': {
+                                            outline: `2px solid ${action.color}`,
+                                            outlineOffset: 2,
+                                        },
+                                    }}
+                                >
+                                    <Stack
+                                        direction='row'
+                                        alignItems='center'
+                                        spacing={1.5}
+                                        sx={{ width: '100%' }}
+                                    >
+                                        <Box
+                                            sx={{
+                                                width: 44,
+                                                height: 44,
+                                                flexShrink: 0,
+                                                borderRadius: 2.25,
+                                                display: 'grid',
+                                                placeItems: 'center',
+                                                color: action.color,
+                                                bgcolor: alpha(action.color, 0.12),
+                                            }}
+                                        >
+                                            {action.icon}
+                                        </Box>
+                                        <Box sx={{ minWidth: 0, flex: 1 }}>
+                                            <Typography fontWeight={700}>
+                                                {action.title}
+                                            </Typography>
+                                            <Typography
+                                                variant='body2'
+                                                color='text.secondary'
+                                                sx={{ mt: 0.4, lineHeight: 1.5 }}
+                                            >
+                                                {action.description}
+                                            </Typography>
+                                        </Box>
+                                        <ArrowOutward
+                                            aria-hidden='true'
+                                            sx={{
+                                                flexShrink: 0,
+                                                fontSize: 18,
+                                                color: 'text.secondary',
+                                            }}
+                                        />
+                                    </Stack>
+                                </ButtonBase>
+                            </Grid>
+                        ))}
+                    </Grid>
+                </CardContent>
+            </Card>
+
             <Grid container spacing={2.5}>
-                {/* Quick actions */}
                 <Grid size={{ xs: 12, lg: 7 }}>
                     <Card
                         elevation={0}
                         sx={{
                             height: '100%',
                             border: `1px solid ${theme.palette.divider}`,
-                            borderRadius: 3,
+                            borderRadius: 3.5,
                         }}
                     >
-                        <CardContent
-                            sx={{ p: 3, '&:last-child': { pb: 3 } }}
-                        >
-                            <Stack spacing={0.5} sx={{ mb: 2.5 }}>
-                                <Typography variant='h6' fontWeight={800}>
-                                    {t(
-                                        'admin.dashboard.quickActions',
-                                        'إجراءات سريعة',
+                        <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+                            <Typography variant='h6' fontWeight={800}>
+                                {t('admin.dashboard.productsTrend', 'نشاط الإعلانات')}
+                            </Typography>
+                            <Typography
+                                variant='body2'
+                                color='text.secondary'
+                                sx={{ mb: 2 }}
+                            >
+                                {t(
+                                    'admin.dashboard.productsTrendDescription',
+                                    'عدد الإعلانات المنشورة خلال آخر 7 أيام.',
+                                )}
+                            </Typography>
+                            {loading && !hasData ? (
+                                <Skeleton
+                                    variant='rounded'
+                                    height={260}
+                                    sx={{ borderRadius: 2 }}
+                                />
+                            ) : !hasData && error ? (
+                                <EmptyChartState
+                                    message={t(
+                                        'admin.dashboard.noData',
+                                        'ستظهر البيانات هنا بعد نجاح المزامنة.',
                                     )}
-                                </Typography>
-                                <Typography
-                                    variant='body2'
-                                    color='text.secondary'
-                                >
-                                    {t(
-                                        'admin.dashboard.quickActionsDescription',
-                                        'الوصول السريع إلى أهم أدوات الإدارة.',
+                                />
+                            ) : statistics.totalProducts > 0 ? (
+                                <ProductsTrendChart
+                                    data={statistics.productsByDate}
+                                    locale={locale}
+                                    formatNumber={formatNumber}
+                                />
+                            ) : (
+                                <EmptyChartState
+                                    message={t(
+                                        'admin.dashboard.noProducts',
+                                        'لا توجد إعلانات لعرض النشاط بعد.',
                                     )}
-                                </Typography>
-                            </Stack>
-
-                            <Grid container spacing={1.5}>
-                                {quickActions.map((action) => (
-                                    <Grid
-                                        key={action.title}
-                                        size={{ xs: 12, sm: 6 }}
-                                    >
-                                        <Box
-                                            sx={{
-                                                p: 2,
-                                                borderRadius: 2.5,
-                                                border: `1px solid ${theme.palette.divider}`,
-                                                transition: 'all .2s ease',
-                                                '&:hover': {
-                                                    borderColor: action.color,
-                                                    transform:
-                                                        'translateY(-2px)',
-                                                },
-                                            }}
-                                        >
-                                            <Stack
-                                                direction='row'
-                                                spacing={1.5}
-                                                alignItems='flex-start'
-                                            >
-                                                <Box
-                                                    sx={{
-                                                        width: 40,
-                                                        height: 40,
-                                                        flexShrink: 0,
-                                                        borderRadius: 2,
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent:
-                                                            'center',
-                                                        color: action.color,
-                                                        bgcolor: `${action.color}14`,
-                                                    }}
-                                                >
-                                                    {action.icon}
-                                                </Box>
-                                                <Box>
-                                                    <Typography fontWeight={700}>
-                                                        {action.title}
-                                                    </Typography>
-                                                    <Typography
-                                                        variant='body2'
-                                                        color='text.secondary'
-                                                        sx={{ mt: 0.5 }}
-                                                    >
-                                                        {action.description}
-                                                    </Typography>
-                                                </Box>
-                                            </Stack>
-                                        </Box>
-                                    </Grid>
-                                ))}
-                            </Grid>
+                                />
+                            )}
                         </CardContent>
                     </Card>
                 </Grid>
-
-                {/* System status */}
                 <Grid size={{ xs: 12, lg: 5 }}>
                     <Card
                         elevation={0}
                         sx={{
                             height: '100%',
                             border: `1px solid ${theme.palette.divider}`,
-                            borderRadius: 3,
+                            borderRadius: 3.5,
                         }}
                     >
-                        <CardContent
-                            sx={{ p: 3, '&:last-child': { pb: 3 } }}
-                        >
-                            <Typography
-                                variant='h6'
-                                fontWeight={800}
-                                sx={{ mb: 2.5 }}
-                            >
-                                {t('admin.dashboard.systemStatus', 'حالة النظام')}
+                        <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+                            <Typography variant='h6' fontWeight={800}>
+                                {t(
+                                    'admin.dashboard.categoryBreakdown',
+                                    'توزيع الإعلانات',
+                                )}
                             </Typography>
-
-                            {/* TODO: حالة ثابتة — اربطها بـ /api/health */}
-                            <Stack spacing={2}>
-                                <SystemStatus
-                                    title={t('admin.dashboard.api', 'API')}
-                                    status={operational}
+                            <Typography
+                                variant='body2'
+                                color='text.secondary'
+                                sx={{ mb: 1 }}
+                            >
+                                {t(
+                                    'admin.dashboard.categoryBreakdownDescription',
+                                    'الفئات الأكثر نشاطًا على المنصة.',
+                                )}
+                            </Typography>
+                            {loading && !hasData ? (
+                                <Skeleton
+                                    variant='rounded'
+                                    height={300}
+                                    sx={{ borderRadius: 2 }}
                                 />
-                                <SystemStatus
-                                    title={t(
-                                        'admin.dashboard.database',
-                                        'قاعدة البيانات',
+                            ) : !hasData && error ? (
+                                <EmptyChartState
+                                    message={t(
+                                        'admin.dashboard.noData',
+                                        'ستظهر البيانات هنا بعد نجاح المزامنة.',
                                     )}
-                                    status={operational}
                                 />
-                                <SystemStatus
-                                    title={t(
-                                        'admin.dashboard.realtime',
-                                        'Socket / Realtime',
+                            ) : statistics.productsByCategory.length > 0 ? (
+                                <CategoryBreakdown
+                                    data={statistics.productsByCategory}
+                                    formatNumber={formatNumber}
+                                    translateCategory={(category) =>
+                                        t(
+                                            `categories.${category}.heading`,
+                                            getCategoryName(category),
+                                        )
+                                    }
+                                />
+                            ) : (
+                                <EmptyChartState
+                                    message={t(
+                                        'admin.dashboard.noProducts',
+                                        'لا توجد إعلانات لعرض النشاط بعد.',
                                     )}
-                                    status={operational}
                                 />
-                                <SystemStatus
-                                    title={t(
-                                        'admin.dashboard.notificationsSystem',
-                                        'Notifications',
-                                    )}
-                                    status={operational}
-                                />
-                            </Stack>
+                            )}
                         </CardContent>
                     </Card>
                 </Grid>
@@ -428,26 +648,173 @@ const AdminDashboard = () => {
     );
 };
 
-// ─── System status row ────────────────────────────────────────────────────────
+const EmptyChartState = ({ message }: { message: string }) => (
+    <Box
+        sx={{
+            minHeight: 260,
+            display: 'grid',
+            placeItems: 'center',
+            px: 2,
+            textAlign: 'center',
+        }}
+    >
+        <Typography color='text.secondary'>{message}</Typography>
+    </Box>
+);
 
-interface SystemStatusProps {
-    title: string;
-    status: string;
+interface ProductsTrendChartProps {
+    data: ProductByDate[];
+    locale: string;
+    formatNumber: (value: number, maximumFractionDigits?: number) => string;
 }
 
-const SystemStatus = ({ title, status }: SystemStatusProps) => (
-    <Stack
-        direction='row'
-        alignItems='center'
-        justifyContent='space-between'
-        spacing={2}
-        sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}
-    >
-        <Stack direction='row' alignItems='center' spacing={1}>
-            <CheckCircle sx={{ fontSize: 20, color: 'success.main' }} />
-            <Typography fontWeight={600}>{title}</Typography>
-        </Stack>
-        <Chip label={status} size='small' color='success' variant='outlined' />
+const ProductsTrendChart = ({
+    data,
+    locale,
+    formatNumber,
+}: ProductsTrendChartProps) => {
+    const theme = useTheme();
+    const { t } = useTranslation();
+    const maxCount = Math.max(...data.map((item) => item.count), 1);
+
+    return (
+        <Box
+            role='group'
+            aria-label={t(
+                'admin.dashboard.productsTrendDescription',
+                'عدد الإعلانات المنشورة خلال آخر 7 أيام.',
+            )}
+            sx={{
+                height: 270,
+                pt: 2,
+                backgroundImage: `linear-gradient(to bottom, transparent calc(25% - 1px), ${theme.palette.divider} 25%, transparent calc(25% + 1px))`,
+                backgroundSize: '100% 25%',
+                backgroundRepeat: 'repeat-y',
+            }}
+        >
+            <Stack
+                direction='row'
+                alignItems='stretch'
+                spacing={{ xs: 0.75, sm: 1.5 }}
+                sx={{ height: '100%' }}
+            >
+                {data.map((item) => {
+                    const date = new Date(`${item.date}T00:00:00`);
+                    const dayLabel = date.toLocaleDateString(locale, {
+                        weekday: 'short',
+                    });
+                    const barHeight = item.count
+                        ? Math.max((item.count / maxCount) * 100, 4)
+                        : 0;
+
+                    return (
+                        <Stack
+                            key={item.date}
+                            alignItems='center'
+                            sx={{ flex: 1, minWidth: 0, height: '100%' }}
+                        >
+                            <Typography
+                                variant='caption'
+                                color='text.secondary'
+                                sx={{ minHeight: 22 }}
+                            >
+                                {formatNumber(item.count)}
+                            </Typography>
+                            <Box
+                                sx={{
+                                    width: '100%',
+                                    flex: 1,
+                                    display: 'flex',
+                                    alignItems: 'flex-end',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Box
+                                    title={`${dayLabel}: ${formatNumber(item.count)}`}
+                                    sx={{
+                                        width: 'min(34px, 72%)',
+                                        height: `${barHeight}%`,
+                                        minHeight: item.count ? 6 : 2,
+                                        borderRadius: '6px 6px 2px 2px',
+                                        bgcolor: 'primary.main',
+                                        opacity: item.count ? 1 : 0.16,
+                                        transition: 'height .25s ease',
+                                    }}
+                                />
+                            </Box>
+                            <Typography
+                                variant='caption'
+                                color='text.secondary'
+                                noWrap
+                                sx={{ minHeight: 22, maxWidth: '100%' }}
+                            >
+                                {dayLabel}
+                            </Typography>
+                        </Stack>
+                    );
+                })}
+            </Stack>
+        </Box>
+    );
+};
+
+interface CategoryBreakdownProps {
+    data: CategoryStats[];
+    formatNumber: (value: number, maximumFractionDigits?: number) => string;
+    translateCategory: (category: string) => string;
+}
+
+const CategoryBreakdown = ({
+    data,
+    formatNumber,
+    translateCategory,
+}: CategoryBreakdownProps) => (
+    <Stack spacing={2.25} sx={{ py: 1, minHeight: 270 }}>
+        {data.slice(0, 5).map((category, index) => {
+            const color = CHART_COLORS[index % CHART_COLORS.length];
+
+            return (
+                <Box key={category.category}>
+                    <Stack
+                        direction='row'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        spacing={1}
+                        sx={{ mb: 0.75 }}
+                    >
+                        <Typography
+                            variant='body2'
+                            fontWeight={700}
+                            noWrap
+                            sx={{ minWidth: 0 }}
+                        >
+                            {translateCategory(category.category)}
+                        </Typography>
+                        <Typography
+                            variant='caption'
+                            color='text.secondary'
+                            sx={{ flexShrink: 0 }}
+                        >
+                            {formatNumber(category.count)} ·{' '}
+                            {formatNumber(category.percentage, 1)}%
+                        </Typography>
+                    </Stack>
+                    <LinearProgress
+                        variant='determinate'
+                        value={category.percentage}
+                        sx={{
+                            height: 8,
+                            borderRadius: 10,
+                            bgcolor: alpha(color, 0.12),
+                            '& .MuiLinearProgress-bar': {
+                                borderRadius: 10,
+                                bgcolor: color,
+                            },
+                        }}
+                    />
+                </Box>
+            );
+        })}
     </Stack>
 );
 

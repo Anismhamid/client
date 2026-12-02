@@ -68,7 +68,28 @@
     "was-found": "Found",
     "search": "Example: mazda 3 | clothes",
     "callUs": "Contact us",
-    "bestOffers": "The best offers and deals in one place",
+    "bestOffers": "Buy and sell, find jobs, search smarter, and discover offers—all in one place.",
+    "homeServices": {
+        "eyebrow": "SAFQA SERVICES",
+        "title": "Everything you need, all in one place",
+        "description": "From shopping and smart search to job opportunities and hand-picked offers.",
+        "marketplace": {
+            "title": "Marketplace",
+            "description": "Browse new and pre-owned listings or post your own."
+        },
+        "smartSearch": {
+            "title": "Smart search",
+            "description": "Describe what you need and find relevant listings."
+        },
+        "jobs": {
+            "title": "Jobs",
+            "description": "Discover jobs or connect with people looking for work."
+        },
+        "offers": {
+            "title": "Offers & deals",
+            "description": "Find selected offers and standout prices."
+        }
+    },
     "allRightsReserved": "All rights reserved.",
     "team": "Safqa team",
     "faq": "Frequently asked questions",
@@ -1527,6 +1548,27 @@
                 }
             }
         },
+        "Services": {
+            "label": "Services",
+            "heading": "Professional Services",
+            "description": "Discover service providers across maintenance, transportation, technology, and more.",
+            "subCategories": {
+                "maintenance": "Maintenance & trades",
+                "electrical": "Electrical",
+                "plumbing": "Plumbing",
+                "cleaning": "Cleaning",
+                "transportation": "Transportation",
+                "moving": "Moving",
+                "automotive": "Automotive services",
+                "programming": "Programming",
+                "design": "Design",
+                "photography": "Photography",
+                "marketing": "Marketing",
+                "education": "Education",
+                "beauty": "Beauty",
+                "other": "Other services"
+            }
+        },
         "services": {
             "title": "Services",
             "category": "Category",
@@ -1617,6 +1659,7 @@
         "jobs": {
             "title": "Jobs",
             "description": "Explore job opportunities and connect with employers and job seekers.",
+            "browseLabel": "Browse jobs and job seekers",
             "resultsLabel": "results",
             "new": "New",
             "offerBadge": "Job opening",
@@ -1627,6 +1670,11 @@
             "postedBy": "Posted by",
             "benefits": "Benefits",
             "requirements": "Requirements",
+            "preview": {
+                "overview": "Job overview",
+                "viewFullDetails": "View full job details",
+                "selectPrompt": "Select a job from the list to see its details here"
+            },
             "tabs": {
                 "jobs": "Jobs",
                 "seekers": "Job seekers",
@@ -1635,7 +1683,9 @@
             },
             "rail": {
                 "label": "Categories",
-                "all": "All categories"
+                "all": "All categories",
+                "scrollLeft": "Scroll categories left",
+                "scrollRight": "Scroll categories right"
             },
             "actions": {
                 "back": "Back",
@@ -2995,6 +3045,45 @@
                 "hebrew": "מחפש אייפון 15 פרו",
                 "samsung": "Samsung S24 256GB"
             }
+        }
+    },
+    "admin": {
+        "dashboard": {
+            "title": "Admin overview",
+            "description": "Monitor Safqa activity and manage users and listings in one place.",
+            "overview": "Overview",
+            "users": "Users",
+            "newUsersToday": "new users today",
+            "activeListings": "Active listings",
+            "totalListings": "total listings",
+            "pendingPosts": "Pending review",
+            "pendingPostsDescription": "Listings waiting for review",
+            "views": "Views",
+            "averageViewsPerListing": "average views per listing",
+            "quickActions": "Quick actions",
+            "quickActionsDescription": "Jump directly to frequently used admin tasks.",
+            "reviewPosts": "Review listings",
+            "reviewPostsDescription": "Review listings waiting for approval.",
+            "manageUsers": "Manage users",
+            "manageUsersDescription": "Manage accounts and permissions.",
+            "reviewReports": "Review reports",
+            "reviewReportsDescription": "Follow up on reports submitted by users.",
+            "notifications": "Notifications",
+            "notificationsDescription": "Send notifications and review delivery history.",
+            "dataUpdateFailed": "Data update failed",
+            "dataLoading": "Loading dashboard data",
+            "dataUpdated": "Data is up to date",
+            "lastUpdated": "Last updated",
+            "refresh": "Refresh data",
+            "retry": "Try again",
+            "refreshFailed": "Could not refresh data. Showing the last successful update.",
+            "loadFailed": "Could not load dashboard data.",
+            "productsTrend": "Listing activity",
+            "productsTrendDescription": "Listings published over the last 7 days.",
+            "categoryBreakdown": "Listing distribution",
+            "categoryBreakdownDescription": "The most active categories on the marketplace.",
+            "noData": "Dashboard data will appear here after a successful sync.",
+            "noProducts": "No listings to display yet."
         }
     }
 }

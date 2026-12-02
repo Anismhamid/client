@@ -39,7 +39,11 @@ export interface ServerNotification {
 
     user?: string;
 
-    type: 'post_approved' | 'post_rejected' | 'post_pending_review';
+    type:
+        | 'post_approved'
+        | 'post_rejected'
+        | 'post_pending_review'
+        | 'post_liked';
 
     title: string;
 
@@ -85,8 +89,6 @@ const useSocketEvents = () => {
     const {
         currentChatId,
         updateMessageStatus,
-        addMessageForUser,
-        setUnreadForUser,
         messages,
     } = useChat();
 
@@ -249,6 +251,10 @@ const useSocketEvents = () => {
                     showInfo(text);
                     break;
 
+                case 'post_liked':
+                    showInfo(text);
+                    break;
+
                 default:
                     showInfo(text);
             }
@@ -296,11 +302,7 @@ const useSocketEvents = () => {
 
             const isCurrentChat = currentChatId === otherUserId;
 
-            addMessageForUser(otherUserId, msg);
-
             if (!isCurrentChat) {
-                setUnreadForUser(otherUserId, (prev) => (prev || 0) + 1);
-
                 playNotificationSound('messageReceived');
 
                 showNotification(
@@ -371,8 +373,6 @@ const useSocketEvents = () => {
         userRole,
         navigate,
         playNotificationSound,
-        addMessageForUser,
-        setUnreadForUser,
         showNotification,
         isLoggedIn,
         isAuthLoading,

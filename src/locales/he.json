@@ -68,7 +68,28 @@
     "was-found": "נמצאו",
     "search": "לדוגמה: מאזדה 3 | בגדים",
     "callUs": "צור קשר",
-    "bestOffers": "המבצעים והעסקאות הטובים ביותר במקום אחד",
+    "bestOffers": "קונים ומוכרים, מוצאים עבודה, מחפשים חכם ומגלים מבצעים — הכול במקום אחד.",
+    "homeServices": {
+        "eyebrow": "השירותים של ספקא",
+        "title": "כל מה שצריך, במקום אחד",
+        "description": "מקניות וחיפוש חכם ועד הזדמנויות עבודה ומבצעים נבחרים.",
+        "marketplace": {
+            "title": "השוק המקוון",
+            "description": "עיינו במודעות חדשות ומשומשות או פרסמו מוצר משלכם."
+        },
+        "smartSearch": {
+            "title": "חיפוש חכם",
+            "description": "תארו מה אתם מחפשים ומצאו מודעות מתאימות."
+        },
+        "jobs": {
+            "title": "משרות",
+            "description": "גלו משרות או צרו קשר עם מחפשי עבודה."
+        },
+        "offers": {
+            "title": "מבצעים והנחות",
+            "description": "גלו מבצעים נבחרים ומחירים משתלמים."
+        }
+    },
     "allRightsReserved": "כל הזכויות שמורות.",
     "team": "צוות ספקא",
     "faq": "שאלות נפוצות",
@@ -1524,6 +1545,27 @@
                 }
             }
         },
+        "Services": {
+            "label": "שירותים",
+            "heading": "שירותים מקצועיים",
+            "description": "גלו נותני שירות בתחומי תחזוקה, הובלה, טכנולוגיה ועוד.",
+            "subCategories": {
+                "maintenance": "תחזוקה ומקצועות",
+                "electrical": "חשמל",
+                "plumbing": "אינסטלציה",
+                "cleaning": "ניקיון",
+                "transportation": "תחבורה",
+                "moving": "הובלות",
+                "automotive": "שירותי רכב",
+                "programming": "תכנות",
+                "design": "עיצוב",
+                "photography": "צילום",
+                "marketing": "שיווק",
+                "education": "הדרכה",
+                "beauty": "יופי",
+                "other": "שירותים אחרים"
+            }
+        },
         "services": {
             "title": "שירותים",
             "category": "קטגוריה",
@@ -1615,6 +1657,7 @@
         "jobs": {
             "title": "דרושים",
             "description": "מצאו משרות והתחברו למעסיקים ולדורשי עבודה.",
+            "browseLabel": "עיון במשרות ובדורשי עבודה",
             "resultsLabel": "תוצאות",
             "new": "חדש",
             "offerBadge": "משרה פנויה",
@@ -1625,6 +1668,11 @@
             "postedBy": "פורסם על ידי",
             "benefits": "הטבות",
             "requirements": "דרישות",
+            "preview": {
+                "overview": "סקירת המשרה",
+                "viewFullDetails": "צפייה בפרטי המשרה",
+                "selectPrompt": "בחרו משרה מהרשימה כדי לראות את פרטיה כאן"
+            },
             "tabs": {
                 "jobs": "משרות",
                 "seekers": "דורשי עבודה",
@@ -1633,7 +1681,9 @@
             },
             "rail": {
                 "label": "קטגוריות",
-                "all": "כל הקטגוריות"
+                "all": "כל הקטגוריות",
+                "scrollLeft": "גלילה שמאלה בקטגוריות",
+                "scrollRight": "גלילה ימינה בקטגוריות"
             },
             "actions": {
                 "back": "חזרה",
@@ -2992,6 +3042,45 @@
                 "hebrew": "מחפש אייפון 15 פרו",
                 "samsung": "Samsung S24 256GB"
             }
+        }
+    },
+    "admin": {
+        "dashboard": {
+            "title": "סקירת ניהול",
+            "description": "מעקב אחר הפעילות בספקה וניהול משתמשים ומודעות במקום אחד.",
+            "overview": "סקירה כללית",
+            "users": "משתמשים",
+            "newUsersToday": "משתמשים חדשים היום",
+            "activeListings": "מודעות פעילות",
+            "totalListings": "סך כל המודעות",
+            "pendingPosts": "ממתינות לבדיקה",
+            "pendingPostsDescription": "מודעות שממתינות לבדיקה",
+            "views": "צפיות",
+            "averageViewsPerListing": "ממוצע צפיות למודעה",
+            "quickActions": "פעולות מהירות",
+            "quickActionsDescription": "גישה ישירה למשימות ניהול נפוצות.",
+            "reviewPosts": "בדיקת מודעות",
+            "reviewPostsDescription": "בדיקת מודעות שממתינות לאישור.",
+            "manageUsers": "ניהול משתמשים",
+            "manageUsersDescription": "ניהול חשבונות והרשאות.",
+            "reviewReports": "בדיקת דיווחים",
+            "reviewReportsDescription": "מעקב אחר דיווחים שנשלחו על ידי משתמשים.",
+            "notifications": "התראות",
+            "notificationsDescription": "שליחת התראות וצפייה בהיסטוריית השליחה.",
+            "dataUpdateFailed": "עדכון הנתונים נכשל",
+            "dataLoading": "נתוני לוח הבקרה נטענים",
+            "dataUpdated": "הנתונים מעודכנים",
+            "lastUpdated": "עודכן לאחרונה",
+            "refresh": "רענון נתונים",
+            "retry": "ניסיון חוזר",
+            "refreshFailed": "לא ניתן לעדכן את הנתונים. מוצגים הנתונים מהעדכון המוצלח האחרון.",
+            "loadFailed": "לא ניתן לטעון את נתוני לוח הבקרה.",
+            "productsTrend": "פעילות המודעות",
+            "productsTrendDescription": "מודעות שפורסמו במהלך 7 הימים האחרונים.",
+            "categoryBreakdown": "התפלגות מודעות",
+            "categoryBreakdownDescription": "הקטגוריות הפעילות ביותר בשוק.",
+            "noData": "נתוני לוח הבקרה יוצגו כאן לאחר סנכרון מוצלח.",
+            "noProducts": "אין עדיין מודעות להצגה."
         }
     }
 }

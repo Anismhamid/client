@@ -81,7 +81,7 @@ const useMessageAuditLogs = () => {
     );
 
     useEffect(() => {
-        void Promise.resolve().then(fetchAuditLogs);
+        void Promise.resolve().then(() => fetchAuditLogs());
     }, [fetchAuditLogs]);
 
     return {

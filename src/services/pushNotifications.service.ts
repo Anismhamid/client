@@ -552,6 +552,8 @@ export function setupNotificationNavigation(navigate: (path: string) => void) {
             );
         } else if (data?.type === 'post' && data?.postId) {
             navigate(`/posts/${data.postId}`);
+        } else if (data?.type === 'post_liked' && data?.productId) {
+            navigate(`/posts/${data.productId}`);
         } else if (data?.type === 'like' && data?.postId) {
             navigate(`/liked/${data.postId}`);
         } else if (data?.type === 'customer' && data?.slug) {

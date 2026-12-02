@@ -224,6 +224,9 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
             case 'post_pending_review':
                 return <ScheduleIcon sx={{ ...sx, color: 'warning.main' }} />;
 
+            case 'post_liked':
+                return <FavoriteIcon sx={{ ...sx, color: 'error.main' }} />;
+
             case 'admin':
                 return (
                     <NotificationsActiveIcon
@@ -262,7 +265,8 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                 return;
             }
 
-            const postId = notification.data?.postId;
+            const postId =
+                notification.data?.postId ?? notification.data?.productId;
 
             if (!postId) {
                 return;
