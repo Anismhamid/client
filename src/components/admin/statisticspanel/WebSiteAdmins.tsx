@@ -173,7 +173,12 @@ const WebSiteAdmins: FunctionComponent = () => {
     // Access guard
     if (auth.role !== RoleType.Admin && auth.role !== RoleType.Moderator) {
         return (
-            <Box component='main' textAlign='center' mt={5}>
+            <Box
+                component='div'
+                className='page-main'
+                textAlign='center'
+                mt={5}
+            >
                 <Typography variant='h4' color='error'>
                     غير مصرح لك بالوصول إلى هذه الصفحة
                 </Typography>
@@ -207,7 +212,7 @@ const WebSiteAdmins: FunctionComponent = () => {
                 name='description'
                 content='لوحة تحكم إدارة منصة بيع وشراء C2C | صفقة'
             />
-            <main>
+            <div className='page-main'>
                 <Container>
                     {/* ── Header ── */}
                     <Grow in timeout={400}>
@@ -845,7 +850,7 @@ const WebSiteAdmins: FunctionComponent = () => {
                         </>
                     )}
                 </Container>
-            </main>
+            </div>
         </>
     );
 };

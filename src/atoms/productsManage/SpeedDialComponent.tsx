@@ -92,7 +92,7 @@ const SpeedDialComponent: FunctionComponent = () => {
         },
         {
             icon: <WorkOutlineIcon />,
-            name: t('pages.jobs.actions.addJob'),
+            name: t('SpeedDial.actions.addJob'),
             addClick: () => navigate(path.createJob),
             show: true,
         },
@@ -110,7 +110,7 @@ const SpeedDialComponent: FunctionComponent = () => {
         <>
             {auth && isLoggedIn && (
                 <SpeedDial
-                    ariaLabel='SpeedDial basic example'
+                    ariaLabel={t('SpeedDial.actions.openActions')}
                     sx={speedDialSx}
                     icon={<SettingsIcon />}
                 >
@@ -132,7 +132,7 @@ const SpeedDialComponent: FunctionComponent = () => {
                         color='primary'
                         onClick={handleClick}
                         size='small'
-                        aria-label='Back to top'
+                        aria-label={t('SpeedDial.actions.backToTop')}
                         sx={{
                             position: 'fixed',
                             bottom: 16,

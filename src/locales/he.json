@@ -1,4 +1,23 @@
 {
+    "accessibility": {
+        "skipToMain": "דלג לתוכן הראשי",
+        "openNavigation": "פתח את תפריט הניווט",
+        "closeNavigation": "סגור את תפריט הניווט",
+        "homeLink": "דף הבית של Safqa",
+        "primaryNavigation": "ניווט ראשי",
+        "toggleTheme": "החלף בין ערכת נושא בהירה לכהה",
+        "readAloud": {
+            "readPage": "הקרא את תוכן העמוד",
+            "stop": "עצור את ההקראה",
+            "started": "הקראת העמוד התחילה",
+            "finished": "הקראת העמוד הסתיימה",
+            "stopped": "ההקראה נעצרה",
+            "unsupported": "הקראה קולית אינה נתמכת בדפדפן זה",
+            "empty": "אין תוכן בעמוד להקראה",
+            "error": "לא ניתן להקריא את העמוד",
+            "voiceUnavailable": "אין קול זמין להקראה בדפדפן או במערכת"
+        }
+    },
     "howItWorks": {
         "title": "איך מתבצעת העסקה?",
         "step1": "פרסם את המודעה שלך",
@@ -552,8 +571,14 @@
     "SpeedDial": {
         "actions": {
             "addProduct": "הוסף מוצר",
+            "addJob": "הוסף משרה",
             "cart": "סל קניות",
-            "backToTop": "חזור למעלה"
+            "backToTop": "חזור למעלה",
+            "openActions": "פתח פעולות מהירות",
+            "manageAccounts": "נהל חשבונות",
+            "reports": "בדוק דיווחים",
+            "messageInvestigation": "חקור הודעות",
+            "messageAuditLogs": "יומני ביקורת הודעות"
         }
     },
     "modals": {

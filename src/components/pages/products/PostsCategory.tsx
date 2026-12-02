@@ -337,7 +337,12 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
     );
 
     return (
-        <Box component='main' sx={{ py: { xs: 2, md: 4 } }} dir={dir}>
+        <Box
+            component='div'
+            className='page-main'
+            sx={{ py: { xs: 2, md: 4 } }}
+            dir={dir}
+        >
             {head}
 
             <JsonLd data={generateCategory} />

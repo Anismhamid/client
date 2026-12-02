@@ -801,7 +801,7 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
                             >
                                 <Typography
                                     variant='h4'
-                                    component='h2'
+                                    component='h1'
                                     align='center'
                                     sx={{
                                         mb: 4,
@@ -1399,7 +1399,7 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
                                 >
                                     <Typography
                                         variant='h3'
-                                        component='h1'
+                                        component='h2'
                                         sx={{
                                             fontWeight: 800,
                                             mb: 2,

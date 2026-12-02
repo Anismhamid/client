@@ -1,4 +1,23 @@
 {
+    "accessibility": {
+        "skipToMain": "انتقل إلى المحتوى الرئيسي",
+        "openNavigation": "فتح قائمة التنقل",
+        "closeNavigation": "إغلاق قائمة التنقل",
+        "homeLink": "صفقة، الصفحة الرئيسية",
+        "primaryNavigation": "التنقل الرئيسي",
+        "toggleTheme": "تبديل المظهر الفاتح والداكن",
+        "readAloud": {
+            "readPage": "قراءة محتوى الصفحة بصوت مسموع",
+            "stop": "إيقاف القراءة الصوتية",
+            "started": "بدأت قراءة الصفحة",
+            "finished": "انتهت قراءة الصفحة",
+            "stopped": "تم إيقاف القراءة",
+            "unsupported": "القراءة الصوتية غير مدعومة في هذا المتصفح",
+            "empty": "لا يوجد محتوى لقراءته في هذه الصفحة",
+            "error": "تعذرت قراءة الصفحة بصوت مسموع",
+            "voiceUnavailable": "لا يتوفر صوت للقراءة في هذا المتصفح أو النظام"
+        }
+    },
     "howItWorks": {
         "title": "كيف تتم الصفقة؟",
         "step1": "انشر إعلانك",
@@ -552,8 +571,14 @@
     "SpeedDial": {
         "actions": {
             "addProduct": "إضافة منتج",
+            "addJob": "إضافة وظيفة",
             "cart": "سلة المشتريات",
-            "backToTop": "العودة للأعلى"
+            "backToTop": "العودة للأعلى",
+            "openActions": "فتح الإجراءات السريعة",
+            "manageAccounts": "إدارة الحسابات",
+            "reports": "إدارة البلاغات",
+            "messageInvestigation": "التحقق من الرسائل",
+            "messageAuditLogs": "سجلات تدقيق الرسائل"
         }
     },
     "modals": {

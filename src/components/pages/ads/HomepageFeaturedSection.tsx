@@ -727,7 +727,7 @@ export default function HomepageFeaturedSection() {
                     <Box>
                         <Typography
                             variant='overline'
-                            component='h1'
+                            component='p'
                             sx={{
                                 // fontWeight: 800,
                                 letterSpacing: '0.18em',

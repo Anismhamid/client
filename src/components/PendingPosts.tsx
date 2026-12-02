@@ -87,7 +87,7 @@ const PendingPosts: FunctionComponent = () => {
 
     if (loading) {
         return (
-            <Box component='main'>
+            <Box component='div' className='page-main'>
                 <Container sx={{ py: 4 }}>
                     <Grid container spacing={1}>
                         {Array.from({ length: 8 }).map((_, i) => (
@@ -103,7 +103,7 @@ const PendingPosts: FunctionComponent = () => {
 
     if (!posts.length) {
         return (
-            <Box component='main'>
+            <Box component='div' className='page-main'>
                 <Container sx={{ py: 4 }}>
                     <Alert severity='info'>
                         لا توجد إعلانات بانتظار المراجعة حاليًا.
@@ -114,7 +114,7 @@ const PendingPosts: FunctionComponent = () => {
     }
 
     return (
-        <Box component='main'>
+        <Box component='div' className='page-main'>
             <Container sx={{ py: 4 }}>
                 {error && (
                     <Alert severity='error' sx={{ mb: 2 }}>

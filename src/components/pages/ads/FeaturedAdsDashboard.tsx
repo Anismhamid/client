@@ -162,7 +162,8 @@ const FeaturedAdsDashboard = () => {
     return (
         <Box
             dir='rtl'
-            component='main'
+            component='div'
+            className='page-main'
             sx={{
                 minHeight: '100vh',
                 fontFamily: "'Cairo', 'Tajawal', sans-serif",

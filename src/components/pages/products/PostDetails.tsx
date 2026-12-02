@@ -663,7 +663,8 @@ const PostDetails: FunctionComponent = () => {
             <meta property='product:price:currency' content='ILS' />
 
             <Box
-                component='main'
+                component='div'
+                className='page-main'
                 dir={dir}
                 sx={{
                     bgcolor: 'background.default',

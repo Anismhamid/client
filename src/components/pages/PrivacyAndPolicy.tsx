@@ -71,7 +71,8 @@ const PrivacyAdnPolicy: FunctionComponent = () => {
             <link rel='canonical' href={currentUrl} />
 
             <Box
-                component='main'
+                component='div'
+                className='page-main'
                 dir={direction}
                 sx={{ minHeight: '100vh', bgcolor: 'background.default' }}
             >

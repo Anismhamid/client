@@ -910,7 +910,8 @@ const MessagingPage: React.FC = () => {
     return (
         <>
             <Box
-                component='main'
+                component='div'
+                className='page-main'
                 sx={{
                     minHeight: '100vh',
                     background: `linear-gradient(135deg, ${theme.palette.background.default} 0%, ${theme.palette.background.paper} 100%)`,

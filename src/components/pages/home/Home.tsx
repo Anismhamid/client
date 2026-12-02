@@ -277,7 +277,7 @@ const Home: FunctionComponent = () => {
                 <HeroSection onAddProduct={() => setShowAddModal(true)} />
             </header>
 
-            <main id='listing-section' dir={direction}>
+            <div id='listing-section' className='page-main' dir={direction}>
                 <HomeServices />
 
                 <section id='ads-section'>
@@ -700,7 +700,7 @@ const Home: FunctionComponent = () => {
                 <Suspense fallback={<Loader />}>
                     <ContactCTA />
                 </Suspense>
-            </main>
+            </div>
 
             {/* ─── BACK TO TOP ─── */}
             <Fade in={showBackToTop}>

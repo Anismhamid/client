@@ -304,6 +304,7 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
     useEffect(() => {
         if (navigationType === 'POP') return;
 
+        document.getElementById('main-content')?.focus({ preventScroll: true });
         window.scrollTo({
             top: 0,
             behavior: shouldReduceMotion ? 'auto' : 'smooth',

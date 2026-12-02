@@ -21,6 +21,7 @@ import { Capacitor } from '@capacitor/core';
 import { useLocation, useNavigate } from 'react-router-dom';
 import NotificationListener from './components/settings/NotificationListener.tsx';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import ChipNavigation, {
     CATEGORY_NAV_COLLAPSED_WIDTH,
     CATEGORY_NAV_WIDTH,
@@ -42,6 +43,7 @@ const getInitialMode = (): PaletteMode => {
 
 function App() {
     const { auth } = useUser();
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { pathname } = useLocation();
 
@@ -187,6 +189,32 @@ function App() {
     return (
         <ThemeProvider theme={theme}>
             <CssBaseline />
+            <Box
+                component='a'
+                href='#main-content'
+                sx={{
+                    position: 'fixed',
+                    top: 1,
+                    insetInlineStart: 1,
+                    zIndex: (currentTheme) => currentTheme.zIndex.tooltip + 1,
+                    transform: 'translateY(calc(-100% - 1rem))',
+                    px: 2,
+                    py: 1.5,
+                    borderRadius: 1,
+                    bgcolor: 'primary.dark',
+                    color: 'common.white',
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                    '&:focus': {
+                        transform: 'translateY(0)',
+                        outline: '3px solid',
+                        outlineColor: 'secondary.main',
+                        outlineOffset: 2,
+                    },
+                }}
+            >
+                {t('accessibility.skipToMain')}
+            </Box>
             <ToastContainer
                 position='top-right'
                 autoClose={3000}
@@ -218,7 +246,9 @@ function App() {
                 }}
             >
                 <Suspense fallback={<Loader />}>
-                    <AppRoutes auth={auth} />
+                    <main id='main-content' tabIndex={-1}>
+                        <AppRoutes auth={auth} />
+                    </main>
                 </Suspense>
                 <Footer />
             </Box>

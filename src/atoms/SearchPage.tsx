@@ -139,7 +139,8 @@ const SearchPage = () => {
 
     return (
         <Box
-            component='main'
+            component='div'
+            className='page-main'
             dir={direction}
             sx={{
                 width: '100%',

@@ -1,4 +1,23 @@
 {
+    "accessibility": {
+        "skipToMain": "Skip to main content",
+        "openNavigation": "Open navigation menu",
+        "closeNavigation": "Close navigation menu",
+        "homeLink": "Safqa home",
+        "primaryNavigation": "Primary navigation",
+        "toggleTheme": "Toggle light and dark theme",
+        "readAloud": {
+            "readPage": "Read page aloud",
+            "stop": "Stop reading aloud",
+            "started": "Page reading started",
+            "finished": "Page reading finished",
+            "stopped": "Reading stopped",
+            "unsupported": "Read aloud is not supported in this browser",
+            "empty": "There is no page content to read",
+            "error": "Unable to read this page aloud",
+            "voiceUnavailable": "No speech voice is available in this browser or system"
+        }
+    },
     "howItWorks": {
         "title": "How Does It Work?",
         "step1": "Post Your Ad",
@@ -552,8 +571,14 @@
     "SpeedDial": {
         "actions": {
             "addProduct": "Add product",
+            "addJob": "Add job",
             "cart": "Shopping cart",
-            "backToTop": "Back to top"
+            "backToTop": "Back to top",
+            "openActions": "Open quick actions",
+            "manageAccounts": "Manage accounts",
+            "reports": "Review reports",
+            "messageInvestigation": "Investigate messages",
+            "messageAuditLogs": "Message audit logs"
         }
     },
     "modals": {

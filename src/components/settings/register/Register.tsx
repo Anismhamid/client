@@ -950,6 +950,7 @@ const Register: FunctionComponent = () => {
 
                                         <Typography
                                             variant='h4'
+                                            component='h1'
                                             sx={{
                                                 fontWeight: 700,
                                                 display: 'flex',

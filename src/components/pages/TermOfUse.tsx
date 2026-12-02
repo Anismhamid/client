@@ -197,7 +197,8 @@ const TermOfUse: FunctionComponent = () => {
                         <PerforatedEdge position='top' />
 
                         <Box
-                            component='main'
+                            component='div'
+                            className='page-main'
                             sx={{
                                 px: { xs: 3, md: 7 },
                                 pt: { xs: 4, md: 5 },

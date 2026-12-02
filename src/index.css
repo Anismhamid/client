@@ -8,11 +8,27 @@
     box-sizing: border-box;
 }
 
+:focus-visible {
+    outline: 3px solid #005fcc;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
 /* #root {
     background-color: #182026 !important;
 } */
 
-main {
+.page-main {
     min-height: 90vh;
     margin: 50px auto;
 }

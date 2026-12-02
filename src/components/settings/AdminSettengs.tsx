@@ -93,7 +93,7 @@ const AdminSettings: FunctionComponent = () => {
             <link rel='canonical' href={currentUrl} />
             <title>{`${businessInfoState.businessName} | صفقة`}</title>
             <meta name='description' content={'تغيير اعدادات الموقع'} />
-            <main style={{ fontFamily: 'Heebo' }}>
+            <div className='page-main' style={{ fontFamily: 'Heebo' }}>
                 <Box
                     style={{
                         width: '100%',
@@ -359,7 +359,7 @@ const AdminSettings: FunctionComponent = () => {
                         </Button>
                     </Box>
                 </Box>
-            </main>
+            </div>
         </>
     );
 };

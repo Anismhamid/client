@@ -9,8 +9,6 @@ import {
     ListItemIcon,
     ListItemText,
     Divider,
-    FormControlLabel,
-    FormGroup,
     PaletteMode,
     useTheme,
     Badge,
@@ -141,7 +139,11 @@ const MobileDrawer: FunctionComponent<MobileDrawerProps> = ({
                     borderBottom: `1px solid ${theme.palette.divider}`,
                 }}
             >
-                <Typography variant='h6' sx={{ fontWeight: 700 }}>
+                <Typography
+                    id='mobile-navigation-title'
+                    variant='h6'
+                    sx={{ fontWeight: 700 }}
+                >
                     {t('navigationMenu') || 'قائمة التنقل'}
                 </Typography>
                 <m.div
@@ -151,7 +153,7 @@ const MobileDrawer: FunctionComponent<MobileDrawerProps> = ({
                 >
                     <IconButton
                         onClick={handleDrawerToggle}
-                        aria-label='إغلاق القائمة'
+                        aria-label={t('accessibility.closeNavigation')}
                         sx={{ color: 'text.primary' }}
                     >
                         <CloseIcon />
@@ -163,7 +165,7 @@ const MobileDrawer: FunctionComponent<MobileDrawerProps> = ({
             <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
                 <List
                     component='nav'
-                    aria-label='القائمة الرئيسية'
+                    aria-label={t('accessibility.primaryNavigation')}
                     sx={{ pt: 0 }}
                 >
                     {/* Search */}
@@ -458,15 +460,18 @@ const MobileDrawer: FunctionComponent<MobileDrawerProps> = ({
                             ) : (
                                 <Brightness7 sx={{ color: '#ffb300' }} />
                             )}
-                            <FormGroup>
-                                <FormControlLabel
-                                    checked={mode === 'dark'}
-                                    onChange={handleThemeChange}
-                                    control={<GradientSwitch sx={{ m: 0 }} />}
-                                    label=''
-                                    aria-label='تبديل وضع السمة'
-                                />
-                            </FormGroup>
+                            <GradientSwitch
+                                checked={mode === 'dark'}
+                                onChange={handleThemeChange}
+                                slotProps={{
+                                    input: {
+                                        'aria-label': t(
+                                            'accessibility.toggleTheme',
+                                        ),
+                                    },
+                                }}
+                                sx={{ m: 0 }}
+                            />
                         </Box>
                     </Grid>
 

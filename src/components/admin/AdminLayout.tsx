@@ -709,7 +709,8 @@ const AdminLayout = () => {
             ================================================== */}
 
             <Box
-                component='main'
+                component='div'
+                className='page-main'
                 sx={{
                     flexGrow: 1,
                     minWidth: 0,

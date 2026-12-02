@@ -188,7 +188,7 @@ const SearchBox: FunctionComponent<SearchBoxProps> = ({
                     <IconButton
                         onClick={handleClear}
                         size='small'
-                        aria-label='Clear search'
+                        aria-label={t('search.clear')}
                         sx={{
                             p: 0.5,
                             color: 'text.secondary',

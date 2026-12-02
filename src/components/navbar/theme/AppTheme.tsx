@@ -74,6 +74,7 @@ import SafqaLogo from '../../../atoms/SafqaLogo';
 import { useChat } from '../../../hooks/useChat';
 import { AppNotifications } from '../../../interfaces/Notification';
 import { useNotifications } from '../../../context/NotificationContext';
+import ReadAloudButton from '../../accessibility/ReadAloudButton';
 
 const AccountMenu = lazy(() => import('../userManage/AccountMenu'));
 const MobileDrawer = lazy(() => import('./MobileDrawer'));
@@ -580,7 +581,7 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                 <Container maxWidth='xl' sx={{ px: { xs: 1, md: 2 } }}>
                     <Toolbar
                         component='nav'
-                        aria-label='قائمة التنقل الرئيسية'
+                        aria-label={t('accessibility.primaryNavigation')}
                         disableGutters
                         sx={{
                             minHeight: { xs: 60, md: 68 },
@@ -590,7 +591,9 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                     >
                         {/* ───── START: menu + logo ───── */}
                         <IconButton
-                            aria-label='فتح القائمة'
+                            aria-label={t('accessibility.openNavigation')}
+                            aria-expanded={mobileOpen}
+                            aria-controls='mobile-navigation-drawer'
                             onClick={handleDrawerToggle}
                             sx={{
                                 ...iconBtnSx,
@@ -610,8 +613,8 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                     textDecoration: 'none',
                                     display: 'block',
                                 }}
-                                title='الرئيسية - موقع صفقة'
-                                aria-label='الرئيسية - موقع صفقة'
+                                title={t('accessibility.homeLink')}
+                                aria-label={t('accessibility.homeLink')}
                             >
                                 <SafqaLogo />
                             </Link>
@@ -749,6 +752,8 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                 </>
                             )}
 
+                            <ReadAloudButton key={pathname} />
+
                             {!isMobile && (
                                 <>
                                     <Tooltip
@@ -766,7 +771,11 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                                         : 'dark',
                                                 )
                                             }
-                                            aria-label='تبديل وضع السمة'
+                                            aria-label={
+                                                mode === 'dark'
+                                                    ? t('lightMode')
+                                                    : t('darkMode')
+                                            }
                                             sx={iconBtnSx}
                                         >
                                             {mode === 'dark' ? (
@@ -917,11 +926,15 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
 
             {/* ───── MOBILE DRAWER ───── */}
             <Drawer
+                id='mobile-navigation-drawer'
                 variant='temporary'
                 anchor={dir === 'rtl' ? 'left' : 'right'}
                 open={mobileOpen}
                 onClose={handleDrawerToggle}
                 ModalProps={{ keepMounted: true }}
+                PaperProps={{
+                    'aria-labelledby': 'mobile-navigation-title',
+                }}
                 sx={{
                     display: { xs: 'block', md: 'none' },
                     '& .MuiDrawer-paper': {

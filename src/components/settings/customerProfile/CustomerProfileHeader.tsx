@@ -242,6 +242,7 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                 >
                                     <Typography
                                         variant='h5'
+                                        component='h1'
                                         fontWeight={800}
                                         sx={{
                                             letterSpacing: '-0.5px',

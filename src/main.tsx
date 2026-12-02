@@ -13,7 +13,7 @@ import { Capacitor } from '@capacitor/core';
 import { useEffect } from 'react';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { ChatWindowProvider } from './context/ChatWindowContext.tsx';
-import { LazyMotion } from 'framer-motion';
+import { LazyMotion, MotionConfig } from 'framer-motion';
 import i18n, { i18nReady } from './locales/i18n.tsx';
 import { NotificationProvider } from './context/NotificationContext.tsx';
 import AppUpdateGate from './components/appupdate/AppUpdateGate.tsx';
@@ -86,15 +86,17 @@ const AppWithProviders = () => {
 
 const render = () => {
     createRoot(document.getElementById('root')!).render(
-        <GoogleOAuthProvider
-            clientId={import.meta.env.VITE_API_GOOGLE_API as string}
-        >
-            <UserProvider>
-                <LazyMotion features={loadMotionFeatures} strict>
-                    <AppWithProviders />
-                </LazyMotion>
-            </UserProvider>
-        </GoogleOAuthProvider>,
+        <MotionConfig reducedMotion='user'>
+            <GoogleOAuthProvider
+                clientId={import.meta.env.VITE_API_GOOGLE_API as string}
+            >
+                <UserProvider>
+                    <LazyMotion features={loadMotionFeatures} strict>
+                        <AppWithProviders />
+                    </LazyMotion>
+                </UserProvider>
+            </GoogleOAuthProvider>
+        </MotionConfig>,
     );
 };
 
