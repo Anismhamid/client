@@ -12,6 +12,7 @@ import { getIn, useFormik } from 'formik';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { path } from '../../../routes/routes';
+import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 
 import {
     registerNewUser,
@@ -811,7 +812,7 @@ const Register: FunctionComponent = () => {
     // SEO
     // =========================================================
 
-    const currentUrl = 'https://client-qqq1.vercel.app/register';
+    const currentUrl = absoluteSiteUrl('/register');
 
     // =========================================================
     // RENDER

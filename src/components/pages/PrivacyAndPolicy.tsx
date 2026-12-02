@@ -14,6 +14,7 @@ import {
 
 import handleRTL from '../../locales/handleRTL';
 import PrivacyPolicyJsonLd from '../../../utils/PrivacyPolicyJsonLd';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 
 const INK = '#12161C';
 const BRAND_GRADIENT = 'linear-gradient(135deg, #B8860B 0%, #8B4513 100%)';
@@ -28,7 +29,7 @@ const PrivacyAdnPolicy: FunctionComponent = () => {
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const [activeId, setActiveId] = useState<string>('intro');
 
-    const currentUrl = 'https://client-qqq1.vercel.app/privacy-and-policy';
+    const currentUrl = absoluteSiteUrl('/privacy-and-policy');
 
     const sections = [
         { id: 'intro', label: t('pages.privacy.intro.title') },

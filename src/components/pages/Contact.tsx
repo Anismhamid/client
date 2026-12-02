@@ -18,6 +18,7 @@ import {
     CardContent,
     useTheme,
 } from '@mui/material';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 import {
     Email,
     Phone,
@@ -64,7 +65,7 @@ const Contact: FunctionComponent = () => {
         { name: t('categories.House.label'), icon: '🏠', color: 'warning' },
         { name: t('categories.Watches.label'), icon: '⌚', color: 'error' },
     ];
-    const currentUrl = `https://client-qqq1.vercel.app/contact`;
+    const currentUrl = absoluteSiteUrl('/contact');
 
     return (
         <>

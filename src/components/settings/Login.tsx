@@ -18,6 +18,7 @@ import {
 import { useUser } from '../../hooks/useUSer';
 import { showError, showSuccess } from '../../atoms/toasts/ReactToast';
 import { GoogleLogin } from '@react-oauth/google';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import {
@@ -603,7 +604,7 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
         loadSavedCredentials();
     }, []);
 
-    const currentUrl = 'https://client-qqq1.vercel.app/login';
+    const currentUrl = absoluteSiteUrl('/login');
 
     const dire = handleRTL();
 

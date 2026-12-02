@@ -2757,6 +2757,7 @@
         "customer": "Visit seller profile",
         "membershipCard": "Membership card · Safqa",
         "memberSince": "Member since",
+        "contactHint": "Contact this seller securely through Safqa messages. Phone numbers are not shown on public profiles.",
         "myPosts": "My listings",
         "myFavorites": "Likes",
         "ratings": "Rating",
@@ -2897,6 +2898,8 @@
         "noPromotedAds": "You don't have any promoted ads yet.",
         "startPromoting": "Purchase your first promotion package today.",
         "showcaseEyebrow": "Sponsored Ads",
+        "featuredAdsSeoTitle": "Featured Ads | Safqa",
+        "featuredAdsSeoDescription": "Browse featured listings on Safqa and discover selected products and offers from local sellers.",
         "common": {
             "selected": "Selected",
             "untitled": "Untitled",

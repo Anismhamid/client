@@ -66,6 +66,7 @@ import { useHomePageAds } from '../../../hooks/ads/useFeaturedAds';
 import { getPlanById } from '../../../interfaces/PlanConfig';
 import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../../../interfaces/categories';
+import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 
 /* ── Category metadata ─────────────────────────────── */
 const CATEGORY_META: Record<
@@ -640,7 +641,12 @@ export default function HomepageFeaturedSection() {
         setSelectedTab(newValue);
     };
 
-    if (!loading && allAds.length === 0) return null;
+    const isEmpty = !loading && allAds.length === 0;
+    const seoTitle = t('ads.featuredAdsSeoTitle', 'الإعلانات المميزة | صفقة');
+    const seoDescription = t(
+        'ads.featuredAdsSeoDescription',
+        'تصفح أحدث الإعلانات المميزة في صفقة، واكتشف منتجات وعروضاً مختارة من البائعين.',
+    );
 
     return (
         <Paper
@@ -669,6 +675,20 @@ export default function HomepageFeaturedSection() {
                 },
             }}
         >
+            <title>{seoTitle}</title>
+            <meta name='description' content={seoDescription} />
+            <link rel='canonical' href={absoluteSiteUrl('/featured-ads')} />
+            <meta property='og:title' content={seoTitle} />
+            <meta property='og:description' content={seoDescription} />
+            <meta
+                property='og:image'
+                content={absoluteSiteUrl('/d3.png')}
+            />
+            <meta
+                property='og:url'
+                content={absoluteSiteUrl('/featured-ads')}
+            />
+            {isEmpty && <meta name='robots' content='noindex,follow' />}
             <Stack
                 direction={{ xs: 'column', sm: 'row' }}
                 justifyContent='space-between'
@@ -707,7 +727,7 @@ export default function HomepageFeaturedSection() {
                     <Box>
                         <Typography
                             variant='overline'
-                            component={'h2'}
+                            component='h1'
                             sx={{
                                 // fontWeight: 800,
                                 letterSpacing: '0.18em',

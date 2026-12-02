@@ -23,6 +23,7 @@ import { BusinessInfoType } from '../../interfaces/businessInfoType';
 import { showSuccess } from '../../atoms/toasts/ReactToast';
 import Loader from '../../atoms/loader/Loader';
 import { useNavigate } from 'react-router-dom';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 
 const AdminSettings: FunctionComponent = () => {
     const [loadingSubmit, setLoadingSubmit] = useState<boolean>(false);
@@ -85,7 +86,7 @@ const AdminSettings: FunctionComponent = () => {
     if (!businessInfoState) {
         return <Loader />;
     }
-    const currentUrl = `https://client-qqq1.vercel.app/help/adminSettings`;
+    const currentUrl = absoluteSiteUrl('/help/adminSettings');
 
     return (
         <>

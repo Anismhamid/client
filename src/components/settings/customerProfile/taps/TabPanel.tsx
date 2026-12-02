@@ -11,8 +11,13 @@ const TabPanel: FunctionComponent<TabPanelProps> = ({ children, value, index }) 
     if (value !== index) return null;
 
     return (
-        <Box role='tabpanel' id={`tabpanel-${index}`} aria-labelledby={`tab-${index}`}>
-            <Box sx={{ py: 3 }}>{children}</Box>
+        <Box
+            role='tabpanel'
+            id={`tabpanel-${index}`}
+            aria-labelledby={`tab-${index}`}
+            tabIndex={0}
+        >
+            <Box sx={{ py: { xs: 1.5, md: 2 } }}>{children}</Box>
         </Box>
     );
 };

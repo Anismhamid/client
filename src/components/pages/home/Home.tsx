@@ -46,6 +46,7 @@ import AdsSection from './AdsSection';
 import HomeServices from './HomeServices';
 
 import Loader from '../../../atoms/loader/Loader';
+import { SITE_URL, absoluteSiteUrl } from '../../../../utils/siteUrl';
 
 const AddProductModal = lazy(
     () =>
@@ -199,7 +200,7 @@ const Home: FunctionComponent = () => {
         }
     }, [setPosts]);
 
-    const currentUrl = window.location.origin;
+    const currentUrl = SITE_URL;
 
     return (
         <>
@@ -219,7 +220,7 @@ const Home: FunctionComponent = () => {
             />
             <meta
                 property='og:image'
-                content='https://client-qqq1.vercel.app/d3.png'
+                content={absoluteSiteUrl('/d3.png')}
             />
             <meta property='og:url' content={currentUrl} />
             <meta property='og:type' content='website' />
@@ -229,20 +230,20 @@ const Home: FunctionComponent = () => {
                     '@graph': [
                         {
                             '@type': 'WebSite',
-                            '@id': 'https://client-qqq1.vercel.app/#website',
+                            '@id': `${SITE_URL}/#website`,
                             name: 'صفقة',
                             alternateName: 'Safqa',
                             url: currentUrl,
                         },
                         {
                             '@type': 'Organization',
-                            '@id': 'https://client-qqq1.vercel.app/#organization',
+                            '@id': `${SITE_URL}/#organization`,
                             name: 'صفقة',
                             alternateName: 'Safqa',
                             url: currentUrl,
                             logo: {
                                 '@type': 'ImageObject',
-                                url: 'https://client-qqq1.vercel.app/d3.png',
+                                url: absoluteSiteUrl('/d3.png'),
                             },
                         },
                     ],

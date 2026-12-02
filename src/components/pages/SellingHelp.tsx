@@ -18,6 +18,7 @@ import {
     Container,
     Theme,
 } from '@mui/material';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 import {
     ArrowBack,
     AddShoppingCart,
@@ -121,7 +122,7 @@ const SellingHelp: FunctionComponent = () => {
         t('pages.help.selling.quickTip3', 'وصف دقيق يقلل الأسئلة'),
         t('pages.help.selling.quickTip4', 'سعر منافس = بيع أسرع'),
     ];
-    const currentUrl = `https://client-qqq1.vercel.app/help/selling`;
+    const currentUrl = absoluteSiteUrl('/help/selling');
     return (
         <>
             <link rel='canonical' href={currentUrl} />

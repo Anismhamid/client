@@ -1,4 +1,5 @@
 import { productsPathes } from '../../../../routes/routes';
+import { SITE_URL } from '../../../../../utils/siteUrl';
 
 
 interface PostUrlInput {
@@ -48,8 +49,6 @@ export const getPostUrl = ({
 /** يستخرج ObjectId من `abc-<24hex>` أو `<24hex>` */
 export const extractPostId = (param = ''): string =>
     /[a-f0-9]{24}$/i.exec(param)?.[0] ?? param;
-
-const SITE_URL = 'https://client-qqq1.vercel.app';
 
 export const getAbsolutePostUrl = (post: PostUrlInput): string =>
     `${SITE_URL}${getPostUrl(post)}`;

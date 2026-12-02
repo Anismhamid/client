@@ -1,7 +1,6 @@
 import {
     alpha,
     Avatar,
-    Badge,
     Box,
     Button,
     Card,
@@ -23,7 +22,6 @@ import {
     Share,
     Phone,
     LocationOn,
-    VerifiedUser,
     Storefront,
     WhatsApp,
     ChatBubble,
@@ -90,7 +88,7 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
         openChat(user);
     };
 
-    const isSelf = auth.slug === user.slug;
+    const isSelf = Boolean(auth?._id && auth._id === user._id);
 
     return (
         <m.div
@@ -101,8 +99,8 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
             <Card
                 elevation={0}
                 sx={{
-                    mb: 4,
-                    borderRadius: 4,
+                    mb: 2,
+                    borderRadius: 3,
                     overflow: 'hidden',
                     border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
                     bgcolor: 'background.paper',
@@ -112,7 +110,7 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                 <Box
                     sx={{
                         position: 'relative',
-                        height: { xs: 120, md: 160 },
+                        height: { xs: 84, md: 108 },
                         background: BRAND_GRADIENT,
                         '&::after': {
                             content: '""',
@@ -165,15 +163,14 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                 {/* === جسم الكارد === */}
                 <CardContent
                     sx={{
-                        px: { xs: 2.5, md: 4 },
-                        pb: { xs: 3, md: 4 },
+                        px: { xs: 2, md: 3.5 },
+                        pb: { xs: 2, md: 2.5 },
                         pt: 0,
-                        '&:last-child': { pb: { xs: 3, md: 4 } },
+                        '&:last-child': { pb: { xs: 2, md: 2.5 } },
                     }}
                 >
                     <Grid container spacing={2}>
-                        {/* الصورة — تتداخل مع الغلاف */}
-                        <Grid size={{ xs: 12, md: 'auto' }}>
+                        <Grid size={{ xs: 4, md: 'auto' }}>
                             <Box
                                 sx={{
                                     display: 'flex',
@@ -181,90 +178,54 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                         xs: 'center',
                                         md: 'flex-start',
                                     },
-                                    mt: { xs: -8, md: -9 },
+                                    mt: { xs: -6, md: -6.5 },
                                 }}
                             >
-                                <Badge
-                                    overlap='circular'
-                                    anchorOrigin={{
-                                        vertical: 'bottom',
-                                        horizontal: isRtl ? 'left' : 'right',
-                                    }}
-                                    badgeContent={
-                                        <Tooltip
-                                            title={t('common.verifiedSeller')}
-                                        >
-                                            <Box
-                                                sx={{
-                                                    width: 34,
-                                                    height: 34,
-                                                    borderRadius: '50%',
-                                                    bgcolor: 'background.paper',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    boxShadow: 2,
-                                                    border: `2px solid ${BRAND_GOLD}`,
-                                                }}
-                                            >
-                                                <VerifiedUser
-                                                    sx={{
-                                                        color: BRAND_GOLD,
-                                                        fontSize: 22,
-                                                    }}
-                                                />
-                                            </Box>
-                                        </Tooltip>
+                                <Avatar
+                                    src={user.image?.url}
+                                    alt={fullName}
+                                    onClick={
+                                        canZoom
+                                            ? () => setZoomOpen(true)
+                                            : undefined
                                     }
+                                    role={canZoom ? 'button' : undefined}
+                                    tabIndex={canZoom ? 0 : undefined}
+                                    sx={{
+                                        border: `3px solid ${theme.palette.background.paper}`,
+                                        width: {                                         xs: 80, md: 112 },
+                                        height: {                                         xs: 80, md: 112 },
+                                        boxShadow: theme.shadows[4],
+                                        background: BRAND_GRADIENT,
+                                        fontSize: '1.75rem',
+                                        fontWeight: 800,
+                                        cursor: canZoom ? 'pointer' : 'default',
+                                        transition: 'transform 0.25s ease',
+                                        '&:hover': {
+                                            transform: canZoom
+                                                ? 'scale(1.03)'
+                                                : 'none',
+                                        },
+                                        '&:focus-visible': {
+                                            outline: `3px solid ${alpha(BRAND_GOLD, 0.6)}`,
+                                            outlineOffset: 3,
+                                        },
+                                    }}
                                 >
-                                    <Avatar
-                                        src={user.image?.url}
-                                        alt={fullName}
-                                        onClick={
-                                            canZoom
-                                                ? () => setZoomOpen(true)
-                                                : undefined
-                                        }
-                                        role={canZoom ? 'button' : undefined}
-                                        tabIndex={canZoom ? 0 : undefined}
-                                        sx={{
-                                            border: `3px solid ${BRAND_GOLD}`,
-                                            width: { xs: 120, md: 150 },
-                                            height: { xs: 120, md: 150 },
-                                            boxShadow: theme.shadows[4],
-                                            background: BRAND_GRADIENT,
-                                            fontSize: '2.25rem',
-                                            fontWeight: 800,
-                                            cursor: canZoom
-                                                ? 'pointer'
-                                                : 'default',
-                                            transition: 'transform 0.3s ease',
-                                            '&:hover': {
-                                                transform: 'scale(1.03)',
-                                            },
-                                            '&:focus-visible': {
-                                                outline: `3px solid ${alpha(BRAND_GOLD, 0.6)}`,
-                                                outlineOffset: 3,
-                                            },
-                                        }}
-                                    >
-                                        {user.name?.first
-                                            ?.charAt(0)
-                                            .toUpperCase()}
-                                        {user.name?.last
-                                            ?.charAt(0)
-                                            .toUpperCase()}
-                                    </Avatar>
-                                </Badge>
+                                    {user.name?.first?.charAt(0).toUpperCase()}
+                                    {user.name?.last?.charAt(0).toUpperCase()}
+                                </Avatar>
                             </Box>
                         </Grid>
 
-                        {/* المعلومات */}
-                        <Grid size={{ xs: 12, md: 6 }} sx={{ minWidth: 0 }}>
+                        <Grid
+                            size={{ xs: 8, md: 6 }}
+                            sx={{ minWidth: 0, flexGrow: 1 }}
+                        >
                             <Box
                                 sx={{
-                                    mt: { xs: 1, md: 2 },
-                                    textAlign: { xs: 'center', md: 'start' },
+                                    mt: { xs: 0.5, md: 1.5 },
+                                    textAlign: 'start',
                                 }}
                             >
                                 <Stack
@@ -272,7 +233,7 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                     flexWrap='wrap'
                                     alignItems='center'
                                     justifyContent={{
-                                        xs: 'center',
+                                        xs: 'flex-start',
                                         md: 'flex-start',
                                     }}
                                     spacing={1}
@@ -280,13 +241,15 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                     sx={{ mb: 0.5 }}
                                 >
                                     <Typography
-                                        variant='h4'
+                                        variant='h5'
                                         fontWeight={800}
                                         sx={{
                                             letterSpacing: '-0.5px',
                                             lineHeight: 1.2,
+                                            display: '-webkit-box',
+                                            WebkitLineClamp: 1,
+                                            WebkitBoxOrient: 'vertical',
                                             overflow: 'hidden',
-                                            textOverflow: 'ellipsis',
                                         }}
                                     >
                                         {fullName}
@@ -309,7 +272,7 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                     direction='row'
                                     alignItems='center'
                                     justifyContent={{
-                                        xs: 'center',
+                                        xs: 'flex-start',
                                         md: 'flex-start',
                                     }}
                                     spacing={1}
@@ -328,57 +291,67 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                     <Typography
                                         variant='body2'
                                         fontWeight={700}
-                                        sx={{ color: BRAND_BROWN }}
+                                        sx={{
+                                            color: BRAND_BROWN,
+                                            overflowWrap: 'anywhere',
+                                        }}
                                     >
                                         {slug}
                                     </Typography>
                                 </Stack>
 
-                                {/* التقييم */}
-                                <Stack
-                                    direction='row'
-                                    alignItems='center'
-                                    justifyContent={{
-                                        xs: 'center',
-                                        md: 'flex-start',
-                                    }}
-                                    spacing={1}
-                                    sx={{ mb: 2 }}
-                                    gap={1}
-                                >
-                                    <Rating
-                                        dir={'ltr'}
-                                        value={stats.rating || 0}
-                                        precision={0.5}
-                                        readOnly
-                                        size='small'
-                                        sx={{ color: BRAND_GOLD }}
-                                    />
+                                {stats.reviewsCount > 0 ? (
+                                    <Stack
+                                        direction='row'
+                                        alignItems='center'
+                                        justifyContent={{
+                                            xs: 'flex-start',
+                                            md: 'flex-start',
+                                        }}
+                                        spacing={1}
+                                        sx={{ mb: 1.5 }}
+                                        gap={1}
+                                    >
+                                        <Rating
+                                            dir='ltr'
+                                            value={stats.rating || 0}
+                                            precision={0.5}
+                                            readOnly
+                                            size='small'
+                                            sx={{ color: BRAND_GOLD }}
+                                        />
+                                        <Typography
+                                            variant='body2'
+                                            color='text.secondary'
+                                            fontWeight={600}
+                                        >
+                                            {stats.rating.toFixed(1)}
+                                        </Typography>
+                                        <Divider
+                                            orientation='vertical'
+                                            flexItem
+                                            sx={{ mx: 0.5 }}
+                                        />
+                                        <Typography
+                                            variant='body2'
+                                            color='text.secondary'
+                                        >
+                                            {t('common.reviewsCount', {
+                                                count: stats.reviewsCount,
+                                            })}
+                                        </Typography>
+                                    </Stack>
+                                ) : (
                                     <Typography
                                         variant='body2'
                                         color='text.secondary'
-                                        fontWeight={600}
+                                        sx={{ mb: 1.5 }}
                                     >
-                                        {stats.rating.toFixed(1)}
+                                        {t('common.noRatingsYet', {
+                                            defaultValue: 'لا توجد تقييمات بعد',
+                                        })}
                                     </Typography>
-                                    {stats.reviewsCount > 0 && (
-                                        <>
-                                            <Divider
-                                                orientation='vertical'
-                                                flexItem
-                                                sx={{ mx: 0.5 }}
-                                            />
-                                            <Typography
-                                                variant='body2'
-                                                color='text.secondary'
-                                            >
-                                                {t('common.reviewsCount', {
-                                                    count: stats.reviewsCount,
-                                                })}
-                                            </Typography>
-                                        </>
-                                    )}
-                                </Stack>
+                                )}
 
                                 {/* معلومات سريعة */}
                                 <Stack
@@ -387,7 +360,7 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                     spacing={1}
                                     useFlexGap
                                     justifyContent={{
-                                        xs: 'center',
+                                        xs: 'flex-start',
                                         md: 'flex-start',
                                     }}
                                 >
@@ -450,7 +423,9 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                                     style={{ fontSize: 16 }}
                                                 />
                                             }
-                                            label={formatDate(user.createdAt)}
+                                            label={`${t('profile.memberSince', {
+                                                defaultValue: 'عضو منذ',
+                                            })} ${formatDate(user.createdAt)}`}
                                             variant='outlined'
                                             size='small'
                                             sx={{
@@ -472,7 +447,6 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                             </Box>
                         </Grid>
 
-                        {/* أزرار التواصل */}
                         {!isSelf && (
                             <Grid size={{ xs: 12, md: 'auto' }}>
                                 <Stack
@@ -506,24 +480,28 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                         {t('common.contactViaPlatform')}
                                     </Button>
 
-                                    <Button
-                                        variant='outlined'
-                                        fullWidth
-                                        color='success'
-                                        startIcon={<WhatsApp />}
-                                        onClick={handleWhatsApp}
-                                        sx={{
-                                            fontWeight: 700,
-                                            borderRadius: 2.5,
-                                            py: 1.1,
-                                            gap: 1,
-                                            textTransform: 'none',
-                                            borderWidth: 1.5,
-                                            '&:hover': { borderWidth: 1.5 },
-                                        }}
-                                    >
-                                        {t('common.whatsapp')}
-                                    </Button>
+                                    {user.phone?.phone_1 && (
+                                        <Button
+                                            variant='outlined'
+                                            fullWidth
+                                            color='success'
+                                            startIcon={<WhatsApp />}
+                                            onClick={handleWhatsApp}
+                                            sx={{
+                                                fontWeight: 700,
+                                                borderRadius: 2.5,
+                                                py: 1.1,
+                                                gap: 1,
+                                                textTransform: 'none',
+                                                borderWidth: 1.5,
+                                                '&:hover': {
+                                                    borderWidth: 1.5,
+                                                },
+                                            }}
+                                        >
+                                            {t('common.whatsapp')}
+                                        </Button>
+                                    )}
                                 </Stack>
                             </Grid>
                         )}

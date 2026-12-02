@@ -6,7 +6,7 @@ import {
     Box,
 } from '@mui/material';
 
-import { useNavigate } from 'react-router-dom';
+import { generatePath, useNavigate } from 'react-router-dom';
 
 
 
@@ -54,7 +54,9 @@ const UserTableRow: FunctionComponent<Props> = ({
                 <Box
                     onClick={() =>
                         navigate(
-                            `${path.CustomerProfile}/${user._id}`,
+                            generatePath(path.CustomerProfile, {
+                                slug: user.slug,
+                            }),
                         )
                     }
                     sx={{

@@ -42,6 +42,7 @@ import { BRAND_GOLD, BRAND_GRADIENT } from './jobsBrand';
 import JobsGrid from '../../jobs/JobsGrid';
 import { LoadErrorState, TicketsSkeleton } from '../../jobs/ticketParts';
 import CategoryRail from './CategoryRail';
+import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 
 type JobsTab = 'jobs' | 'seekers' | 'create' | 'seekerCreate';
 
@@ -131,6 +132,18 @@ const JobsPage: FunctionComponent = () => {
 
     return (
         <Container maxWidth='xl' sx={{ py: { xs: 3, md: 4 } }}>
+            <title>{`${t('pages.jobs.title')} | صفقة`}</title>
+            <meta name='description' content={t('pages.jobs.description')} />
+            <link rel='canonical' href={absoluteSiteUrl('/jobs')} />
+            <meta
+                property='og:title'
+                content={`${t('pages.jobs.title')} | صفقة`}
+            />
+            <meta
+                property='og:description'
+                content={t('pages.jobs.description')}
+            />
+            <meta property='og:url' content={absoluteSiteUrl('/jobs')} />
             {/* Header */}
             <Stack
                 direction={{ xs: 'column', md: 'row' }}

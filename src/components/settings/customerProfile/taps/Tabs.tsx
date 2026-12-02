@@ -28,6 +28,7 @@ const CustomTabs: FunctionComponent<TabsProps> = ({
             onChange={handleTabChange}
             variant='scrollable'
             scrollButtons='auto'
+            aria-label={t('profile.title')}
             sx={{
                 borderBottom: 1,
                 borderColor: 'divider',
@@ -43,18 +44,24 @@ const CustomTabs: FunctionComponent<TabsProps> = ({
             }}
         >
             <Tab
+                id='tab-0'
+                aria-controls='tabpanel-0'
                 label={t('common.tabs.posts')}
                 icon={<Storefront sx={{ color: BRAND_GOLD }} />}
                 iconPosition='end'
                 sx={{ gap: 1 }}
             />
             <Tab
+                id='tab-1'
+                aria-controls='tabpanel-1'
                 label={t('common.tabs.jobs')}
                 icon={<WorkOutlined sx={{ color: BRAND_BROWN }} />}
                 iconPosition='end'
                 sx={{ gap: 1 }}
             />
             <Tab
+                id='tab-2'
+                aria-controls='tabpanel-2'
                 label={t('common.tabs.ratings')}
                 icon={<Star sx={{ color: BRAND_GOLD }} />}
                 iconPosition='end'
@@ -62,6 +69,8 @@ const CustomTabs: FunctionComponent<TabsProps> = ({
             />
 
             <Tab
+                id='tab-3'
+                aria-controls='tabpanel-3'
                 label={t('common.tabs.contact')}
                 icon={<ChatBubbleTwoTone sx={{ color: BRAND_BROWN }} />}
                 iconPosition='end'

@@ -2758,6 +2758,7 @@
         "customer": "בקר בפרופיל המוכר",
         "membershipCard": "כרטיס חבר · ספקא",
         "memberSince": "חבר מאז",
+        "contactHint": "אפשר ליצור קשר עם המוכר בבטחה דרך הודעות ספקא. מספרי טלפון אינם מוצגים בפרופילים ציבוריים.",
         "myPosts": "המודעות שלי",
         "myFavorites": "לייקים",
         "ratings": "דירוג",
@@ -2894,6 +2895,8 @@
         "noPromotedAds": "עדיין אין לך מודעות מקודמות.",
         "startPromoting": "רכוש עכשיו את חבילת הקידום הראשונה שלך.",
         "showcaseEyebrow": "מודעות ממומנות",
+        "featuredAdsSeoTitle": "מודעות ממומנות | Safqa",
+        "featuredAdsSeoDescription": "גלו מודעות מומלצות ב-Safqa ומצאו מוצרים והצעות נבחרות ממוכרים מקומיים.",
         "common": {
             "selected": "נבחר",
             "untitled": "ללא כותרת",

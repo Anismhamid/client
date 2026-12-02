@@ -11,6 +11,7 @@ import { path } from '../../../routes/routes';
 import { usePosts } from '../../../hooks/usePosts';
 import { Posts } from '../../../interfaces/Posts';
 import Loader from '../../../atoms/loader/Loader';
+import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 
 const FavoritesPosts: FunctionComponent = () => {
     const { t } = useTranslation();
@@ -37,7 +38,7 @@ const FavoritesPosts: FunctionComponent = () => {
 
     const direction = handleRTL();
 
-    const currentUrl = 'https://client-qqq1.vercel.app/favorites';
+    const currentUrl = absoluteSiteUrl('/favorites');
 
     const productsList = generateProductsItemListJsonLd(favorites);
 

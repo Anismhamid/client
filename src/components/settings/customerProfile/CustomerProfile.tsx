@@ -28,16 +28,15 @@ import {
 } from '@mui/icons-material';
 import { m, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 
 import { User } from '../../../interfaces/chat/usersMessages';
 import { Posts } from '../../../interfaces/Posts';
 import { getCustomerProfileBySlug } from '../../../services/usersServices';
 import { getCustomerProfilePostsBySlug } from '../../../services/postsServices';
 import { showError, showSuccess } from '../../../atoms/toasts/ReactToast';
-import { path } from '../../../routes/routes';
 import handleRTL from '../../../locales/handleRTL';
 import JsonLd from '../../../../utils/JsonLd';
-import { useUser } from '../../../hooks/useUSer';
 
 import CustomerProfileHeader from './CustomerProfileHeader';
 import CustomTabs from './taps/Tabs';
@@ -79,50 +78,54 @@ const StatCard: FunctionComponent<StatCardProps> = ({
             <Paper
                 elevation={0}
                 sx={{
-                    p: { xs: 2, md: 2.5 },
+                    p: { xs: 1.5, sm: 2 },
                     height: '100%',
-                    textAlign: 'center',
-                    borderRadius: 3,
+                    minHeight: 82,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: { xs: 1.25, sm: 1.75 },
+                    borderRadius: 2.5,
                     border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
                     bgcolor: 'background.paper',
-                    transition: 'all 0.25s ease',
+                    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                     '&:hover': {
-                        transform: 'translateY(-4px)',
-                        boxShadow: `0 12px 28px ${alpha(color, 0.15)}`,
                         borderColor: alpha(color, 0.35),
+                        boxShadow: `0 8px 20px ${alpha(color, 0.1)}`,
                     },
                 }}
             >
                 <Box
                     sx={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: 2.5,
+                        width: 42,
+                        height: 42,
+                        flexShrink: 0,
+                        borderRadius: 2,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        mx: 'auto',
-                        mb: 1.25,
                         bgcolor: alpha(color, 0.1),
                         color,
                     }}
                 >
                     {icon}
                 </Box>
-                <Typography
-                    variant='h5'
-                    fontWeight={800}
-                    sx={{ color, lineHeight: 1.1, mb: 0.5 }}
-                >
-                    {value}
-                </Typography>
-                <Typography
-                    variant='caption'
-                    color='text.secondary'
-                    fontWeight={600}
-                >
-                    {label}
-                </Typography>
+                <Box sx={{ minWidth: 0 }}>
+                    <Typography
+                        variant='h6'
+                        fontWeight={800}
+                        sx={{ color, lineHeight: 1.1, mb: 0.35 }}
+                    >
+                        {value}
+                    </Typography>
+                    <Typography
+                        variant='caption'
+                        color='text.secondary'
+                        fontWeight={600}
+                        noWrap
+                    >
+                        {label}
+                    </Typography>
+                </Box>
             </Paper>
         </m.div>
     );
@@ -131,38 +134,22 @@ const StatCard: FunctionComponent<StatCardProps> = ({
 const CustomerProfile: FunctionComponent = () => {
     const { slug } = useParams<{ slug: string }>();
     const navigate = useNavigate();
-    const { isLoggedIn } = useUser();
     const theme = useTheme();
     const { t } = useTranslation();
 
     const [user, setUser] = useState<User | null>(null);
     const [posts, setPosts] = useState<Posts[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [wishlist, setWishlist] = useState<Set<string>>(new Set());
+    const [resolvedSlug, setResolvedSlug] = useState<string | null>(null);
     const [tabValue, setTabValue] = useState(0);
     const [stats, setStats] = useState<Stats>(initStats);
-    const [jobs, setJobs] = useState<Job[]>([]);
-
-    const toggleWishlist = useCallback(
-        (productId: string) => {
-            if (!isLoggedIn) {
-                navigate(path.Login);
-                return;
-            }
-            setWishlist((prev) => {
-                const next = new Set(prev);
-                if (next.has(productId)) {
-                    next.delete(productId);
-                    showSuccess(t('common.removedFromWishlist'));
-                } else {
-                    next.add(productId);
-                    showSuccess(t('common.addedToWishlist'));
-                }
-                return next;
-            });
-        },
-        [isLoggedIn, navigate, t],
-    );
+    const [jobsResult, setJobsResult] = useState<{
+        userId: string;
+        jobs: Job[];
+    } | null>(null);
+    const jobs =
+        user?._id && jobsResult?.userId === user._id ? jobsResult.jobs : [];
+    const jobsLoading = Boolean(user?._id && jobsResult?.userId !== user._id);
+    const loading = Boolean(slug) && resolvedSlug !== slug;
 
     const handleTabChange = useCallback(
         (_: SyntheticEvent, v: number) => setTabValue(v),
@@ -173,7 +160,6 @@ const CustomerProfile: FunctionComponent = () => {
         if (!slug) return;
 
         const ctrl = new AbortController();
-
         (async () => {
             try {
                 const [profile, productsData] = await Promise.all([
@@ -183,27 +169,15 @@ const CustomerProfile: FunctionComponent = () => {
 
                 if (ctrl.signal.aborted) return;
 
+                if (!profile) {
+                    setUser(null);
+                    setPosts([]);
+                    setStats(initStats);
+                    return;
+                }
+
                 setUser(profile);
                 setPosts(productsData);
-
-                // =========================
-                // Get user's jobs
-                // =========================
-                try {
-                    if (profile._id) {
-                        const userJobs = await getJobsByUserId(profile._id);
-
-                        if (!ctrl.signal.aborted) {
-                            setJobs(userJobs);
-                        }
-                    }
-                } catch (jobError) {
-                    console.error('Failed to load user jobs:', jobError);
-
-                    if (!ctrl.signal.aborted) {
-                        setJobs([]);
-                    }
-                }
 
                 const totalLikes = productsData.reduce(
                     (sum, p) => sum + (p.likes?.length || 0),
@@ -244,11 +218,14 @@ const CustomerProfile: FunctionComponent = () => {
             } catch (e) {
                 if (!ctrl.signal.aborted) {
                     console.error(e);
+                    setUser(null);
+                    setPosts([]);
+                    setStats(initStats);
                     showError(t('common.loadUserError'));
                 }
             } finally {
                 if (!ctrl.signal.aborted) {
-                    setLoading(false);
+                    setResolvedSlug(slug);
                 }
             }
         })();
@@ -256,19 +233,31 @@ const CustomerProfile: FunctionComponent = () => {
         return () => ctrl.abort();
     }, [slug, t]);
 
-    // useEffect(() => {
-    //     getJobsByUserId(Profile._id)
-    //         .then((res) => setJobs(res))
-    //         .catch((err) => console.error(err));
-    // }, [slug]);
+    useEffect(() => {
+        const userId = user?._id;
+        if (!userId) return;
 
-    const SITE_URL: string =
-        import.meta.env.VITE_SITE_URL || 'https://client-qqq1.vercel.app';
+        let active = true;
+        getJobsByUserId(userId)
+            .then((userJobs) => {
+                if (active) setJobsResult({ userId, jobs: userJobs });
+            })
+            .catch((error) => {
+                console.error('Failed to load user jobs:', error);
+                if (active) setJobsResult({ userId, jobs: [] });
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [user?._id]);
 
     const handleShareProfile = useCallback(async () => {
         if (!user || !slug) return;
 
-        const profileUrl = `${SITE_URL}/users/customer/${slug}`;
+        const profileUrl = absoluteSiteUrl(
+            `/users/customer/${encodeURIComponent(slug)}`,
+        );
         const message = t('common.shareProfileText', {
             name: user.name?.first ?? '',
         });
@@ -293,7 +282,7 @@ const CustomerProfile: FunctionComponent = () => {
                 console.error('Share profile error:', e);
             }
         }
-    }, [user, slug, SITE_URL, t]);
+    }, [user, slug, t]);
 
     const handleWhatsApp = useCallback(() => {
         if (!user?.phone?.phone_1) {
@@ -417,7 +406,10 @@ const CustomerProfile: FunctionComponent = () => {
     }
 
     const dir = handleRTL();
-    const currentUrl = `https://client-qqq1.vercel.app/users/customer/${slug}`;
+    const currentUrl = absoluteSiteUrl(
+        `/users/customer/${encodeURIComponent(slug)}`,
+    );
+    const fullName = `${user.name?.first ?? ''} ${user.name?.last ?? ''}`.trim();
 
     return (
         <>
@@ -437,27 +429,27 @@ const CustomerProfile: FunctionComponent = () => {
                     count: posts.length,
                 })}
             />
-            <JsonLd data={{}} />
-            {/* {jobs.length > 0 && (
-                <Box sx={{ mb: 4 }}>
-                    <Typography variant='h5' fontWeight={800} sx={{ mb: 2 }}>
-                        {t('pages.jobs.userJobs', {
-                            defaultValue: 'Jobs',
-                        })}
-                    </Typography>
-
-                    <JobsGrid jobs={jobs} />
-                </Box>
-            )} */}
+            <JsonLd
+                data={{
+                    '@context': 'https://schema.org',
+                    '@type': 'ProfilePage',
+                    url: currentUrl,
+                    mainEntity: {
+                        '@type': 'Person',
+                        name: fullName,
+                        url: currentUrl,
+                        ...(user.image?.url ? { image: user.image.url } : {}),
+                    },
+                }}
+            />
             <Box
                 sx={{
                     minHeight: '100vh',
                     bgcolor: alpha(BRAND_GOLD, 0.025),
-                    py: { xs: 3, md: 5 },
+                    py: { xs: 2, md: 3 },
                 }}
             >
                 <Container dir={dir} maxWidth='lg'>
-                    {/* === الهيدر === */}
                     <CustomerProfileHeader
                         handleShareProfile={handleShareProfile}
                         handleWhatsApp={handleWhatsApp}
@@ -468,8 +460,7 @@ const CustomerProfile: FunctionComponent = () => {
                         dir={dir}
                     />
 
-                    {/* === كروت الإحصائيات === */}
-                    <Grid container spacing={2} sx={{ mb: 4 }}>
+                    <Grid container spacing={1.5} sx={{ mb: 2.5 }}>
                         {statCards.map((s, i) => (
                             <Grid size={{ xs: 6, sm: 3 }} key={i}>
                                 <StatCard {...s} delay={i * 0.06} />
@@ -477,11 +468,10 @@ const CustomerProfile: FunctionComponent = () => {
                         ))}
                     </Grid>
 
-                    {/* === التبويبات === */}
                     <Card
                         elevation={0}
                         sx={{
-                            borderRadius: 4,
+                            borderRadius: 3,
                             overflow: 'hidden',
                             border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
                         }}
@@ -501,10 +491,7 @@ const CustomerProfile: FunctionComponent = () => {
                             >
                                 <TabPanel value={tabValue} index={0}>
                                     <ProductsTab
-                                        toggleWishlist={toggleWishlist}
-                                        wishlist={wishlist}
                                         products={posts}
-                                        tabValue={tabValue}
                                         user={user}
                                     />
                                 </TabPanel>
@@ -512,11 +499,12 @@ const CustomerProfile: FunctionComponent = () => {
                                     <JobsTab
                                         jobs={jobs}
                                         user={user}
+                                        loading={jobsLoading}
                                     />
                                 </TabPanel>
 
                                 <TabPanel value={tabValue} index={2}>
-                                    <RatingsTab stats={stats} user={user} />
+                                    <RatingsTab posts={posts} user={user} />
                                 </TabPanel>
 
                                 <TabPanel value={tabValue} index={3}>

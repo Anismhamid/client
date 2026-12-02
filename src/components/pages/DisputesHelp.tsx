@@ -28,6 +28,7 @@ import {
     Warning,
 } from '@mui/icons-material';
 import { Link as RouterLink } from 'react-router-dom';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 import handleRTL from '../../locales/handleRTL';
 
 interface DisputeStep {
@@ -174,7 +175,7 @@ const DisputesHelp: FunctionComponent = () => {
                 return theme.palette.primary.main;
         }
     };
-    const currentUrl = `https://client-qqq1.vercel.app/help/disputes`;
+    const currentUrl = absoluteSiteUrl('/help/disputes');
     return (
         <>
             <link rel='canonical' href={currentUrl} />

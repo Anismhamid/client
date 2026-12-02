@@ -1,7 +1,6 @@
 import { getAbsolutePostUrl } from '../src/components/pages/products/helpers/postUrl';
 import { Posts } from '../src/interfaces/Posts';
-
-const SITE_URL = 'https://client-qqq1.vercel.app';
+import { SITE_URL, absoluteSiteUrl } from './siteUrl';
 
 export type PostUrlFn = (post: Posts) => string | undefined;
 
@@ -37,7 +36,7 @@ export const generateCategoryJsonLd = (
         description: `إعلانات وخدمات ضمن تصنيف ${categoryName} على صفقة`,
         url:
             pageUrl ??
-            `${SITE_URL}/category/${encodeURIComponent(categoryName)}`,
+            absoluteSiteUrl(`/category/${encodeURIComponent(categoryName)}`),
         mainEntity: {
             '@type': 'ItemList',
             itemListOrder: 'https://schema.org/ItemListOrderAscending',
@@ -71,7 +70,7 @@ export const generateSingleProductJsonLd = (post: Posts, postUrl?: string) => {
         post.description?.trim() ||
         `${post.product_name} - إعلان على منصة صفقة للبيع والشراء بين المستخدمين.`;
 
-    const imageUrl = post.image?.url?.trim() || `${SITE_URL}/d3.png`;
+    const imageUrl = post.image?.url?.trim() || absoluteSiteUrl('/d3.png');
 
     const offer: Record<string, unknown> = {
         '@type': 'Offer',
@@ -95,7 +94,7 @@ export const generateSingleProductJsonLd = (post: Posts, postUrl?: string) => {
             name: sellerName,
             ...(post.seller?.slug
                 ? {
-                      url: `${SITE_URL}/user/customer/${encodeURIComponent(post.seller.slug)}`,
+                      url: `${SITE_URL}/users/customer/${encodeURIComponent(post.seller.slug)}`,
                   }
                 : {}),
         };

@@ -11,15 +11,9 @@ import {
     Rating,
 } from '@mui/material';
 import { FunctionComponent, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { m } from 'framer-motion';
-import {
-    LocalOffer,
-    Share,
-    Storefront,
-    BookmarkBorder,
-    Bookmark,
-} from '@mui/icons-material';
+import { LocalOffer, Share, Storefront } from '@mui/icons-material';
 import { Posts } from '../../../../interfaces/Posts';
 import { User } from '../../../../interfaces/chat/usersMessages';
 import { productsPathes } from '../../../../routes/routes';
@@ -35,11 +29,8 @@ const BRAND_BROWN = '#8B4513';
 const BRAND_GRADIENT = `linear-gradient(90deg, ${BRAND_GOLD}, ${BRAND_BROWN})`;
 
 interface ProductsTabProps {
-    tabValue: number;
     products: Posts[];
     user: User;
-    wishlist: Set<string>;
-    toggleWishlist: (id: string) => void;
 }
 
 // ملاحظة: التبويب (TabPanel) أصبح يُغلَّف مرة واحدة فقط من الأب CustomerProfile،
@@ -47,12 +38,9 @@ interface ProductsTabProps {
 const ProductsTab: FunctionComponent<ProductsTabProps> = ({
     products,
     user,
-    toggleWishlist,
-    wishlist,
 }) => {
     const [items, setItems] = useState<Posts[]>(products);
     const { t } = useTranslation();
-    const navigate = useNavigate();
 
     useEffect(() => {
         void Promise.resolve().then(() => setItems(products));
@@ -65,15 +53,17 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
             );
 
     return (
-        <Box m={4}>
+        <Box sx={{ px: { xs: 1.5, md: 3 }, pb: 2 }}>
             <Box
                 display='flex'
                 justifyContent='space-between'
                 alignItems='center'
-                m={3}
+                mb={2}
+                gap={1.5}
+                flexWrap='wrap'
             >
                 <Typography
-                    variant='h5'
+                    variant='h6'
                     fontWeight='bold'
                     sx={{ position: 'relative' }}
                 >
@@ -104,12 +94,12 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
             </Box>
 
             {products.length > 0 ? (
-                <Grid container spacing={3}>
+                <Grid container spacing={{ xs: 1.5, md: 2 }}>
                     {items.map((product, index) => {
                         const productUrl = `${productsPathes.postsDetails}/${product.category}/${product.brand}/${product._id}`;
                         return (
                             <Grid
-                                size={{ xs: 12, sm: 6, md: 4 }}
+                                size={{ xs: 6, sm: 6, md: 4, lg: 3 }}
                                 key={product._id}
                             >
                                 <m.div
@@ -135,8 +125,8 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
                                             transition: 'all 0.3s ease',
                                             position: 'relative',
                                             '&:hover': {
-                                                transform: 'translateY(-8px)',
-                                                boxShadow: `0 16px 40px rgba(139,69,19,0.18)`,
+                                                transform: 'translateY(-4px)',
+                                                boxShadow: `0 12px 28px rgba(139,69,19,0.14)`,
                                             },
                                         }}
                                     >
@@ -178,14 +168,16 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
 
                                         {/* صورة المنتج */}
                                         <Box
+                                            component={Link}
+                                            to={productUrl}
+                                            aria-label={product.product_name}
                                             sx={{
                                                 position: 'relative',
                                                 overflow: 'hidden',
-                                                height: 200,
+                                                height: { xs: 180, md: 190 },
                                                 bgcolor: 'grey.200',
-                                                cursor: 'pointer',
+                                                display: 'block',
                                             }}
-                                            onClick={() => navigate(productUrl)}
                                         >
                                             {product.image?.url ? (
                                                 <CardMedia
@@ -232,7 +224,9 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
                                             )}
                                         </Box>
 
-                                        <CardContent sx={{ p: 2.5 }}>
+                                        <CardContent
+                                            sx={{ p: { xs: 1.5, md: 2 } }}
+                                        >
                                             {/* اسم المنتج */}
                                             <Typography
                                                 aria-label={
@@ -351,35 +345,28 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
                                                 alignItems='center'
                                             >
                                                 <Box sx={{ flex: 1 }}>
-        <LikeButton
-            product={product}
-            setProduct={updateProduct(product._id)}
-        />
-    </Box>
+                                                    <LikeButton
+                                                        product={product}
+                                                        setProduct={updateProduct(
+                                                            product._id,
+                                                        )}
+                                                    />
+                                                </Box>
                                                 <IconButton
                                                     aria-label={t(
-                                                        'common.addToWishlist',
+                                                        'common.share',
+                                                        {
+                                                            defaultValue:
+                                                                'مشاركة الإعلان',
+                                                        },
                                                     )}
                                                     title={t(
-                                                        'common.addToWishlist',
+                                                        'common.share',
+                                                        {
+                                                            defaultValue:
+                                                                'مشاركة الإعلان',
+                                                        },
                                                     )}
-                                                    data-testid='wishlist-icon-button'
-                                                    size='small'
-                                                    onClick={() =>
-                                                        toggleWishlist(
-                                                            product._id ?? '',
-                                                        )
-                                                    }
-                                                >
-                                                    {wishlist.has(
-                                                        product._id ?? '',
-                                                    ) ? (
-                                                        <Bookmark color='error' />
-                                                    ) : (
-                                                        <BookmarkBorder />
-                                                    )}
-                                                </IconButton>
-                                                <IconButton
                                                     size='small'
                                                     onClick={() => {
                                                         const shareUrl = `${window.location.origin}${productUrl}`;

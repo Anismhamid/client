@@ -1,4 +1,4 @@
-import { Grid, Box, Chip, Typography } from '@mui/material';
+import { Grid, Box, Chip, Skeleton, Typography } from '@mui/material';
 import { FunctionComponent } from 'react';
 import { m } from 'framer-motion';
 import { LocalOffer, WorkOutline } from '@mui/icons-material';
@@ -15,19 +15,26 @@ const BRAND_GRADIENT = `linear-gradient(90deg, ${BRAND_GOLD}, ${BRAND_BROWN})`;
 interface JobsTabProps {
     jobs: Job[];
     user: User;
+    loading: boolean;
 }
 
 // ملاحظة: التبويب (TabPanel) مغلَّف مرة واحدة فقط من الأب CustomerProfile
-const JobsTab: FunctionComponent<JobsTabProps> = ({ jobs, user }) => {
+const JobsTab: FunctionComponent<JobsTabProps> = ({
+    jobs,
+    user,
+    loading,
+}) => {
     const { t } = useTranslation();
 
     return (
-        <Box m={4}>
+        <Box sx={{ px: { xs: 1.5, md: 3 }, pb: 2 }}>
             <Box
                 display='flex'
                 justifyContent='space-between'
                 alignItems='center'
-                m={3}
+                mb={2}
+                gap={1.5}
+                flexWrap='wrap'
             >
                 <Typography
                     aria-label={t('pages.jobs.postedBy', {
@@ -54,7 +61,7 @@ const JobsTab: FunctionComponent<JobsTabProps> = ({ jobs, user }) => {
                     />
                 </Typography>
 
-                <Chip
+                {!loading && <Chip
                     aria-label={t('common.availablePosts', {
                         defaultValue: 'وظائف متاحة',
                     })}
@@ -71,11 +78,26 @@ const JobsTab: FunctionComponent<JobsTabProps> = ({ jobs, user }) => {
                         color: BRAND_BROWN,
                         fontWeight: 700,
                     }}
-                />
+                />}
             </Box>
 
-            {jobs.length > 0 ? (
-                <Grid container spacing={3}>
+            {loading ? (
+                <Grid container spacing={{ xs: 1.5, md: 2 }}>
+                    {[0, 1, 2].map((item) => (
+                        <Grid
+                            size={{ xs: 12, sm: 6, md: 4 }}
+                            key={item}
+                        >
+                            <Skeleton
+                                variant='rounded'
+                                height={250}
+                                sx={{ borderRadius: 3 }}
+                            />
+                        </Grid>
+                    ))}
+                </Grid>
+            ) : jobs.length > 0 ? (
+                <Grid container spacing={{ xs: 1.5, md: 2 }}>
                     {jobs.map((job, index) => (
                         <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job._id}>
                             <m.div
@@ -92,7 +114,7 @@ const JobsTab: FunctionComponent<JobsTabProps> = ({ jobs, user }) => {
                     ))}
                 </Grid>
             ) : (
-                <Box textAlign='center' py={10}>
+                <Box textAlign='center' py={8}>
                     <WorkOutline
                         sx={{
                             fontSize: 80,

@@ -7,7 +7,7 @@ import {
     Container,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router-dom';
+import { generatePath, Link as RouterLink } from 'react-router-dom';
 import { useUser } from '../../hooks/useUSer';
 import { path } from '../../routes/routes';
 
@@ -17,10 +17,16 @@ const Footer: FunctionComponent = () => {
 
     const quickLinks = [
         { label: t('footer.myAccount'), href: '/profile' },
-        {
-            label: t('footer.myListings'),
-            href: `${path.CustomerProfile}/${auth?.slug}`,
-        },
+        ...(auth?.slug
+            ? [
+                  {
+                      label: t('footer.myListings'),
+                      href: generatePath(path.CustomerProfile, {
+                          slug: auth.slug,
+                      }),
+                  },
+              ]
+            : []),
         { label: t('footer.postListing'), href: '/' },
     ];
 

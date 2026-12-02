@@ -1,25 +1,26 @@
 import {FunctionComponent} from "react";
+import { absoluteSiteUrl } from "./siteUrl";
 
 const PrivacyPolicyJsonLd: FunctionComponent = () => {
 	const data = {
 		"@context": "https://schema.org",
 		"@type": "WebPage",
 		name: "سياسة الخصوصية",
-		url: "https://client-qqq1.vercel.app/privacy-and-policy",
+		url: absoluteSiteUrl("/privacy-and-policy"),
 		description:
 			"اطلع على سياسة الخصوصية لمتجر بيع وشراء في أم الفحم. كيف نجمع البيانات، نستخدمها، ونحافظ على سريتها.",
 		inLanguage: ["ar", "he", "en"],
 		isPartOf: {
 			"@type": "WebSite",
 			name: "صفقه",
-			url: "https://client-qqq1.vercel.app",
+			url: absoluteSiteUrl("/"),
 		},
 		publisher: {
 			"@type": "Organization",
 			name: "صفقه",
 			logo: {
 				"@type": "ImageObject",
-				url: "https://client-qqq1.vercel.app/myLogo.png",
+				url: absoluteSiteUrl("/myLogo.png"),
 			},
 		},
 		availableLanguage: ["ar", "he", "en"],

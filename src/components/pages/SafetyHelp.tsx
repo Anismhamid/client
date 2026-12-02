@@ -27,6 +27,7 @@ import {
     LocalPolice,
 } from '@mui/icons-material';
 import handleRTL from '../../locales/handleRTL';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 
 interface SafetyTip {
     icon: JSX.Element;
@@ -150,7 +151,7 @@ const SafetyHelp: FunctionComponent = () => {
                 return theme.palette.primary.main;
         }
     };
-    const currentUrl = `https://client-qqq1.vercel.app/help/safety`;
+    const currentUrl = absoluteSiteUrl('/help/safety');
     return (
         <>
             <link rel='canonical' href={currentUrl} />

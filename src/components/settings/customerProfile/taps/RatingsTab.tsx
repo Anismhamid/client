@@ -6,102 +6,35 @@ import {
     Grid,
     alpha,
     Rating,
-    Skeleton,
     Stack,
 } from '@mui/material';
 import { FunctionComponent, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Stats } from '../types/states';
 import { Star, RateReview, Storefront } from '@mui/icons-material';
 import { m } from 'framer-motion';
-import { usePosts } from '../../../../hooks/usePosts';
-import { getAverageRating } from '../../../pages/products/helpers/helperFunctions';
 import { User } from '../../../../interfaces/chat/usersMessages';
+import { Posts } from '../../../../interfaces/Posts';
+import { getReviewSummary } from '../storefrontShared';
 
 const BRAND_GOLD = '#B8860B';
 const BRAND_BROWN = '#8B4513';
 const BRAND_GRADIENT = `linear-gradient(135deg, ${BRAND_GOLD} 0%, ${BRAND_BROWN} 100%)`;
 
 interface RatingsTabProps {
-    stats: Stats;
+    posts: Posts[];
     user: User;
 }
 
-const RatingsTab: FunctionComponent<RatingsTabProps> = ({ user }) => {
+const RatingsTab: FunctionComponent<RatingsTabProps> = ({ posts, user }) => {
     const { t } = useTranslation();
-    const { posts, loading } = usePosts();
 
-    /* === جميع إعلانات المستخدم === */
-    const myPosts = useMemo(
-        () => (posts ?? []).filter((post) => user._id === post.seller?._id),
-        [posts, user._id],
-    );
-
-    /* === الإعلانات التي لديها تقييمات === */
-    const ratedPosts = useMemo(
-        () => myPosts.filter((post) => getAverageRating(post) > 0),
-        [myPosts],
-    );
-
-    /* === متوسط تقييم المنتجات === */
-    const userPostsRating = useMemo(() => {
-        if (ratedPosts.length === 0) return 0;
-        const total = ratedPosts.reduce(
-            (sum, post) => sum + getAverageRating(post),
-            0,
-        );
-        return Math.round((total / ratedPosts.length) * 10) / 10;
-    }, [ratedPosts]);
-
-    /* === إجمالي عدد التقييمات === */
-    const totalReviews = useMemo(
-        () =>
-            myPosts.reduce((sum, post) => sum + (post.reviews?.length ?? 0), 0),
-        [myPosts],
-    );
-
-    /* === توزيع التقييمات === */
-    const ratingDistribution = useMemo(() => {
-        const dist: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-        myPosts.forEach((post) => {
-            post.reviews?.forEach((review) => {
-                const rating = Number(review.rating);
-                if (rating >= 1 && rating <= 5) dist[rating]++;
-            });
-        });
-        return dist;
-    }, [myPosts]);
-
-    /* === Loading === */
-    if (loading) {
-        return (
-            <Box py={4}>
-                <Grid container spacing={4}>
-                    <Grid size={{ xs: 12, md: 4 }}>
-                        <Skeleton
-                            variant='rounded'
-                            height={320}
-                            sx={{ borderRadius: 4 }}
-                        />
-                    </Grid>
-                    <Grid size={{ xs: 12, md: 8 }}>
-                        <Skeleton variant='text' width={200} height={32} />
-                        {[5, 4, 3, 2, 1].map((s) => (
-                            <Skeleton
-                                key={s}
-                                variant='rounded'
-                                height={28}
-                                sx={{ my: 1, borderRadius: 2 }}
-                            />
-                        ))}
-                    </Grid>
-                </Grid>
-            </Box>
-        );
-    }
+    const myPosts = posts;
+    const summary = useMemo(() => getReviewSummary(myPosts), [myPosts]);
+    const userPostsRating = summary.average;
+    const totalReviews = summary.count;
 
     /* === Empty === */
-    if (totalReviews === 0 && myPosts.length === 0) {
+    if (totalReviews === 0) {
         return (
             <Box sx={{ textAlign: 'center', py: 10 }}>
                 <Box
@@ -120,13 +53,13 @@ const RatingsTab: FunctionComponent<RatingsTabProps> = ({ user }) => {
                     <RateReview sx={{ fontSize: 48, color: BRAND_GOLD }} />
                 </Box>
                 <Typography variant='h6' fontWeight={700} gutterBottom>
-                    {t('common.noProductsForRatings')}
-                </Typography>
-                <Typography variant='body2' color='text.secondary'>
                     {t('common.noRatingsYet', {
                         name: user.name?.first,
                         defaultValue: 'لا توجد تقييمات بعد',
                     })}
+                </Typography>
+                <Typography variant='body2' color='text.secondary'>
+                    {t('common.basedOnCustomerFeedback')}
                 </Typography>
             </Box>
         );
@@ -282,7 +215,7 @@ const RatingsTab: FunctionComponent<RatingsTabProps> = ({ user }) => {
                                 <Stack spacing={1.5}>
                                     {[5, 4, 3, 2, 1].map((star) => {
                                         const count =
-                                            ratingDistribution[star] ?? 0;
+                                            summary.distribution[star - 1] ?? 0;
                                         const pct =
                                             totalReviews > 0
                                                 ? (count / totalReviews) * 100

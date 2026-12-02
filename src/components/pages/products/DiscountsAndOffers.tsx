@@ -36,6 +36,7 @@ import JsonLd from '../../../../utils/JsonLd';
 import { formatPrice } from '../../../helpers/dateAndPriceFormat';
 import { generateDiscountsJsonLd } from '../../../../utils/structuredData';
 import { path } from '../../../routes/routes';
+import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 import { Posts } from '../../../interfaces/Posts';
 import handleRTL from '../../../locales/handleRTL';
 import { getAbsolutePostUrl, getPostUrl } from './helpers/postUrl';
@@ -368,7 +369,7 @@ const DiscountsAndOffers: FunctionComponent = () => {
         postsInDiscount,
         getAbsolutePostUrl,
     );
-    const currentUrl = 'https://client-qqq1.vercel.app/discounts-and-offers';
+    const currentUrl = absoluteSiteUrl('/discounts-and-offers');
     const titleKey =
         'categories.discountsAndOffers.categories.discountsAndOffers.title';
     const descKey =

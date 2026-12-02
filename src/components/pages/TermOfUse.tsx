@@ -13,6 +13,7 @@ import {
 import { ArrowBack, Block, VerifiedRounded } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import handleRTL from '../../locales/handleRTL';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 
 const INK = '#12161C';
 const GOLD = '#B8860B';
@@ -22,7 +23,7 @@ const BRAND_GRADIENT = `linear-gradient(135deg, ${GOLD} 0%, ${BROWN} 100%)`;
 const PARCHMENT = '#FAF7F0';
 
 const LAST_UPDATED = '30/08/2026';
-const CURRENT_URL = 'https://client-qqq1.vercel.app/term-of-use';
+const CURRENT_URL = absoluteSiteUrl('/term-of-use');
 
 /** A circular "wax seal" badge — the page's signature element */
 const Seal: FunctionComponent<{ size?: number; children: ReactNode }> = ({

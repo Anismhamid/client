@@ -23,6 +23,7 @@ import {
     ThumbUp as ThumbUpIcon,
 } from '@mui/icons-material';
 import { m } from 'framer-motion';
+import { absoluteSiteUrl } from '../../../utils/siteUrl';
 
 const About: FunctionComponent = () => {
     const navigate = useNavigate();
@@ -113,7 +114,7 @@ const About: FunctionComponent = () => {
         },
     ];
 
-    const currentUrl = `${window.location.origin}/about`;
+    const currentUrl = absoluteSiteUrl('/about');
     return (
         <>
             <link rel='canonical' href={currentUrl} />

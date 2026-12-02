@@ -35,9 +35,9 @@ import { usePosts } from '../../../hooks/usePosts';
 import handleRTL from '../../../locales/handleRTL';
 import { getAbsolutePostUrl } from './helpers/postUrl';
 import { categoryPathMap } from '../../../interfaces/postsCategoeis';
+import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 
 const PAGE_SIZE = 12;
-const SITE_URL = 'https://client-qqq1.vercel.app';
 
 const resolveCategoryName = (category: string): string => {
     const key = Object.keys(categoryPathMap).find(
@@ -105,7 +105,7 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
 
     const basePath = resolveCategoryPath(categoryName);
     const canonicalPath = subCategory ? `${basePath}/${subCategory}` : basePath;
-    const currentUrl = `${SITE_URL}${canonicalPath}`;
+    const currentUrl = absoluteSiteUrl(canonicalPath);
 
     // لو الرابط وصل بحالة أحرف مختلفة (/category/baby) حوّله للصحيح
     useEffect(() => {
@@ -311,6 +311,8 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
             <title>{`${categoryTitle} | صفقة`}</title>
             <link rel='canonical' href={currentUrl} />
             <meta name='description' content={categoryDescription} />
+            <meta property='og:title' content={`${categoryTitle} | صفقة`} />
+            <meta property='og:description' content={categoryDescription} />
             <meta property='og:url' content={currentUrl} />
             {isEmpty && <meta name='robots' content='noindex,follow' />}
         </>

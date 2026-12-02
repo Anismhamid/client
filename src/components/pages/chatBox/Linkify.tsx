@@ -1,6 +1,7 @@
 import { Fragment, FunctionComponent, MouseEvent } from 'react';
 import { Link as MuiLink } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { SITE_URL } from '../../../../utils/siteUrl';
 
 interface LinkifyProps {
     text: string;
@@ -15,7 +16,7 @@ interface LinkifyProps {
  * Links to these open INSIDE the app (React Router) instead of the browser.
  * Add your custom domain here when you have one (e.g. 'safqa.com').
  */
-const INTERNAL_HOSTS = ['client-qqq1.vercel.app'];
+const INTERNAL_HOSTS = [new URL(SITE_URL).hostname, 'client-qqq1.vercel.app'];
 
 const URL_REGEX = /(https?:\/\/[^\s<>"']+)/g;
 

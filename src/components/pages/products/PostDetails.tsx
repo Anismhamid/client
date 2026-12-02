@@ -93,8 +93,7 @@ import {
     getAbsolutePostUrl,
     getPostUrl,
 } from './helpers/postUrl';
-
-const SITE_URL = 'https://client-qqq1.vercel.app';
+import { SITE_URL } from '../../../../utils/siteUrl';
 
 /* ========================= BRAND ========================= */
 

@@ -2,6 +2,7 @@ import {
     Routes,
     Route,
     Navigate,
+    generatePath,
     useLocation,
     useNavigationType,
 } from 'react-router-dom';
@@ -258,6 +259,31 @@ const AdminGuard: FunctionComponent<AdminGuardProps> = ({ children }) => {
     return <>{children}</>;
 };
 
+const CustomerProfileIndexRedirect: FunctionComponent = () => {
+    const { auth, isAuthLoading } = useUser();
+
+    if (isAuthLoading) {
+        return <Loader />;
+    }
+
+    if (!auth?._id) {
+        return <Navigate to={path.Login} replace />;
+    }
+
+    if (!auth.slug) {
+        return <Navigate to={path.Profile} replace />;
+    }
+
+    return (
+        <Navigate
+            to={generatePath(path.CustomerProfile, {
+                slug: auth.slug,
+            })}
+            replace
+        />
+    );
+};
+
 /* =========================================================
  * ROUTES PROPS
  * ========================================================= */
@@ -323,6 +349,10 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
 
             <Route path={`${path.Profile}/:id`} element={<Profile />} />
 
+            <Route
+                path='/users/customer'
+                element={<CustomerProfileIndexRedirect />}
+            />
             <Route path={path.CustomerProfile} element={<CustomerProfile />} />
 
             <Route path={path.Favorite} element={<Favorite />} />
