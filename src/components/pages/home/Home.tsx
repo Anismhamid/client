@@ -38,7 +38,7 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import SparkleRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 import { m, useScroll, useSpring } from 'framer-motion';
 
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 
 import HeroSection from './HeroSection';
 import StatsStrip from './StatsStrip';
@@ -72,7 +72,6 @@ import { showInfo } from '../../../atoms/toasts/ReactToast';
 const DiscountsAndOffers = lazy(() => import('../products/DiscountsAndOffers'));
 const ContactCTA = lazy(() => import('./ContactCTA'));
 const PostsGrid = lazy(() => import('./PostsGrid'));
-const HOME_PREVIEW_LIMIT = 8;
 
 const QUICK_HELP_LINKS = [
     {
@@ -112,6 +111,7 @@ const QUICK_HELP_LINKS = [
 const Home: FunctionComponent = () => {
     const { auth } = useUser();
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const direction = handleRTL();
     const theme = useTheme();
 
@@ -274,7 +274,11 @@ const Home: FunctionComponent = () => {
                 <section id='ads-section'>
                     <AdsSection />
                 </section>
-
+                <section id='Discounts-and-offers'>
+                    <Suspense fallback={<Loader />}>
+                        <DiscountsAndOffers />
+                    </Suspense>
+                </section>
                 {/* ─── LISTINGS ─── */}
                 <Container maxWidth='lg' sx={{ px: { xs: 1.5, sm: 3, md: 4 } }}>
                     <Stack
@@ -362,18 +366,24 @@ const Home: FunctionComponent = () => {
                         total={posts.length}
                     />
                 )}
-                <section id='Discounts-and-offers'>
-                    <Suspense fallback={<Loader />}>
-                        <DiscountsAndOffers />
-                    </Suspense>
-                </section>
+
                 <Suspense fallback={<Loader />}>
                     <PostsGrid
                         key={selectedCategory ?? 'all'}
-                        posts={filteredPosts.slice(0, HOME_PREVIEW_LIMIT)}
+                        posts={filteredPosts}
                         error={error}
                         loading={loading}
                         onRetry={refetch}
+                        onCreatePost={() => {
+                            if (auth?._id) {
+                                setShowAddModal(true);
+                                return;
+                            }
+
+                            navigate(path.Login, {
+                                state: { from: path.Home },
+                            });
+                        }}
                         canEdit={canEdit}
                         onSetPostIdToUpdate={setPostIdToUpdate}
                         onShowUpdateModal={() => setShowUpdateModal(true)}

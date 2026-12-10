@@ -3034,6 +3034,19 @@
         "outOfStockError": "מוצר זה אינו זמין כרגע",
         "viewDetails": "הצג פרטים"
     },
+    "marketplaceGrid": {
+        "sortBy": "מיון לפי",
+        "newest": "החדשות ביותר",
+        "priceLow": "מחיר: מהנמוך לגבוה",
+        "priceHigh": "מחיר: מהגבוה לנמוך",
+        "location": "עיר או מיקום",
+        "emptyTitle": "עדיין אין מודעות",
+        "emptyDescription": "היו הראשונים להוסיף מודעה ולהתחיל עסקה חדשה.",
+        "createFirst": "פרסום המודעה הראשונה",
+        "noLocationResults": "אין מודעות במיקום הזה",
+        "noLocationResultsDescription": "נסו מיקום אחר או נקו את הסינון.",
+        "clearLocation": "ניקוי המיקום"
+    },
     "searchPage": {
         "title": "תוצאות חיפוש",
         "searchFor": "חיפוש:",

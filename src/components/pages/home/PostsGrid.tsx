@@ -15,12 +15,18 @@ import {
     CircularProgress,
     Container,
     Grid,
+    InputAdornment,
+    MenuItem,
     Skeleton,
+    Stack,
+    TextField,
     Typography,
 } from '@mui/material';
 
 import CloudOffRoundedIcon from '@mui/icons-material/CloudOffRounded';
+import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import SearchOffIcon from '@mui/icons-material/SearchOff';
+import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 
 import { m, AnimatePresence } from 'framer-motion';
 
@@ -42,6 +48,7 @@ interface PostGridProps {
     error: string | null;
     loading: boolean;
     onRetry: () => void;
+    onCreatePost: () => void;
     canEdit: boolean;
     featured?: boolean;
 
@@ -51,14 +58,26 @@ interface PostGridProps {
     onLikeToggle: (id: string, liked?: boolean) => void;
 }
 
-const INITIAL_VISIBLE = 16;
+const INITIAL_VISIBLE = 8;
 const LOAD_MORE_STEP = 12;
+
+const getCreatedAtTimestamp = (value?: Date | string) => {
+    const timestamp =
+        value instanceof Date
+            ? value.getTime()
+            : value
+              ? new Date(value).getTime()
+              : 0;
+
+    return Number.isFinite(timestamp) ? timestamp : 0;
+};
 
 const PostGrid: FunctionComponent<PostGridProps> = ({
     posts,
     error,
     loading,
     onRetry,
+    onCreatePost,
     canEdit,
     onSetPostIdToUpdate,
     onShowUpdateModal,
@@ -68,6 +87,10 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
     const { t } = useTranslation();
 
     const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE);
+    const [sortBy, setSortBy] = useState<
+        'newest' | 'priceAsc' | 'priceDesc'
+    >('newest');
+    const [locationFilter, setLocationFilter] = useState('');
 
     const observerRef = useRef<HTMLDivElement | null>(null);
 
@@ -80,20 +103,44 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
         );
     }, [posts]);
 
+    const sortedPosts = useMemo(() => {
+        const normalizedLocation = locationFilter.trim().toLocaleLowerCase();
+        const matchesLocation = safePosts.filter(
+            (post) =>
+                !normalizedLocation ||
+                String(post.location ?? '')
+                    .toLocaleLowerCase()
+                    .includes(normalizedLocation),
+        );
+
+        return matchesLocation.sort((a, b) => {
+            if (sortBy === 'priceAsc') return a.price - b.price;
+            if (sortBy === 'priceDesc') return b.price - a.price;
+
+            return (
+                getCreatedAtTimestamp(b.createdAt) -
+                getCreatedAtTimestamp(a.createdAt)
+            );
+        });
+    }, [locationFilter, safePosts, sortBy]);
+
     const visibleProducts = useMemo(
-        () => safePosts.slice(0, visibleCount),
-        [safePosts, visibleCount],
+        () => sortedPosts.slice(0, visibleCount),
+        [sortedPosts, visibleCount],
     );
 
     /* LOAD MORE */
-    const hasMore = visibleCount < safePosts.length;
+    const hasMore = visibleCount < sortedPosts.length;
 
     const handleLoadMore = useCallback(() => {
         setVisibleCount((previousCount) => {
-            if (previousCount >= safePosts.length) return previousCount;
-            return Math.min(previousCount + LOAD_MORE_STEP, safePosts.length);
+            if (previousCount >= sortedPosts.length) return previousCount;
+            return Math.min(
+                previousCount + LOAD_MORE_STEP,
+                sortedPosts.length,
+            );
         });
-    }, [safePosts.length]);
+    }, [sortedPosts.length]);
 
     /* INFINITE SCROLL */
     useEffect(() => {
@@ -114,6 +161,7 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
     }, [handleLoadMore, hasMore]);
 
     const isEmpty = safePosts.length === 0;
+    const hasNoMatches = !isEmpty && sortedPosts.length === 0;
 
     return (
         <>
@@ -131,15 +179,15 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                 sx={{ py: { xs: 3, md: 5 }, px: { xs: 1.5, sm: 2 } }}
                 id='products-section'
             >
-                {!isEmpty && (
+                {!isEmpty && !loading && !error && (
                     <Box
                         sx={{
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             flexWrap: 'wrap',
-                            gap: 1,
-                            mb: 3,
+                            gap: 1.5,
+                            mb: 2,
                         }}
                     >
                         <Typography
@@ -156,10 +204,58 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                             }}
                         >
                             {t('post', {
-                                count: safePosts.length,
+                                count: sortedPosts.length,
                                 defaultValue: '{{count}} منشور',
                             })}
                         </Typography>
+                        <Stack
+                            direction={{ xs: 'column', sm: 'row' }}
+                            spacing={1}
+                            sx={{ width: { xs: '100%', sm: 'auto' } }}
+                        >
+                            <TextField
+                                select
+                                size='small'
+                                label={t('marketplaceGrid.sortBy')}
+                                value={sortBy}
+                                onChange={(event) => {
+                                    const value = event.target.value;
+                                    setSortBy(
+                                        value === 'priceAsc' ||
+                                            value === 'priceDesc'
+                                            ? value
+                                            : 'newest',
+                                    );
+                                }}
+                                sx={{ minWidth: { xs: '100%', sm: 185 } }}
+                            >
+                                <MenuItem value='newest'>
+                                    {t('marketplaceGrid.newest')}
+                                </MenuItem>
+                                <MenuItem value='priceAsc'>
+                                    {t('marketplaceGrid.priceLow')}
+                                </MenuItem>
+                                <MenuItem value='priceDesc'>
+                                    {t('marketplaceGrid.priceHigh')}
+                                </MenuItem>
+                            </TextField>
+                            <TextField
+                                size='small'
+                                label={t('marketplaceGrid.location')}
+                                value={locationFilter}
+                                onChange={(event) =>
+                                    setLocationFilter(event.target.value)
+                                }
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position='start'>
+                                            <LocationOnOutlinedIcon fontSize='small' />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                                sx={{ width: { xs: '100%', sm: 220 } }}
+                            />
+                        </Stack>
                     </Box>
                 )}
 
@@ -257,7 +353,7 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                                 {t('categories.retry')}
                             </Button>
                         </Box>
-                    ) : !isEmpty ? (
+                    ) : !isEmpty && !hasNoMatches ? (
                         <Grid container spacing={{ xs: 1.5, md: 2.5 }}>
                             {visibleProducts.map((post, index) => {
                                 const discountedPrice = post.sale
@@ -358,7 +454,15 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                                         rotate={0}
                                         tone='outline'
                                     >
-                                        <SearchOffIcon sx={{ fontSize: 24 }} />
+                                        {isEmpty ? (
+                                            <StorefrontRoundedIcon
+                                                sx={{ fontSize: 24 }}
+                                            />
+                                        ) : (
+                                            <SearchOffIcon
+                                                sx={{ fontSize: 24 }}
+                                            />
+                                        )}
                                     </SealBadge>
                                 </Box>
 
@@ -368,7 +472,11 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                                     fontWeight={700}
                                     sx={{ position: 'relative' }}
                                 >
-                                    {t('search.noResults', 'لا توجد نتائج')}
+                                    {t(
+                                        isEmpty
+                                            ? 'marketplaceGrid.emptyTitle'
+                                            : 'marketplaceGrid.noLocationResults',
+                                    )}
                                 </Typography>
 
                                 <Typography
@@ -377,10 +485,39 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                                     sx={{ mt: 1, position: 'relative' }}
                                 >
                                     {t(
-                                        'search.tryAnother',
-                                        'جرّب البحث باستخدام كلمات أخرى',
+                                        isEmpty
+                                            ? 'marketplaceGrid.emptyDescription'
+                                            : 'marketplaceGrid.noLocationResultsDescription',
                                     )}
                                 </Typography>
+                                <Button
+                                    onClick={() =>
+                                        isEmpty
+                                            ? onCreatePost()
+                                            : setLocationFilter('')
+                                    }
+                                    variant={isEmpty ? 'contained' : 'outlined'}
+                                    sx={{
+                                        mt: 2.5,
+                                        px: 3,
+                                        borderRadius: 2.5,
+                                        fontWeight: 700,
+                                        ...(isEmpty && {
+                                            color: '#fff',
+                                            background: BRAND.gradient,
+                                            '&:hover': {
+                                                background: BRAND.gradient,
+                                                filter: 'brightness(1.05)',
+                                            },
+                                        }),
+                                    }}
+                                >
+                                    {t(
+                                        isEmpty
+                                            ? 'marketplaceGrid.createFirst'
+                                            : 'marketplaceGrid.clearLocation',
+                                    )}
+                                </Button>
                             </Box>
                         </m.div>
                     )}

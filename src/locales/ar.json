@@ -3058,6 +3058,19 @@
         "outOfStockError": "هذا المنتج غير متوفر حالياً",
         "viewDetails": "عرض التفاصيل"
     },
+    "marketplaceGrid": {
+        "sortBy": "ترتيب حسب",
+        "newest": "الأحدث",
+        "priceLow": "السعر: الأقل أولًا",
+        "priceHigh": "السعر: الأعلى أولًا",
+        "location": "المدينة أو الموقع",
+        "emptyTitle": "لا توجد إعلانات بعد",
+        "emptyDescription": "كن أول من يضيف إعلانًا إلى السوق ويبدأ صفقة جديدة.",
+        "createFirst": "انشر أول إعلان",
+        "noLocationResults": "لا توجد إعلانات في هذا الموقع",
+        "noLocationResultsDescription": "جرّب موقعًا آخر أو امسح التصفية.",
+        "clearLocation": "مسح الموقع"
+    },
     "searchPage": {
         "title": "نتائج البحث",
         "searchFor": "البحث عن:",

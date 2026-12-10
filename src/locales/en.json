@@ -3037,6 +3037,19 @@
         "outOfStockError": "This product is currently unavailable",
         "viewDetails": "View details"
     },
+    "marketplaceGrid": {
+        "sortBy": "Sort by",
+        "newest": "Newest",
+        "priceLow": "Price: low to high",
+        "priceHigh": "Price: high to low",
+        "location": "City or location",
+        "emptyTitle": "No listings yet",
+        "emptyDescription": "Be the first to add a listing and start a new deal.",
+        "createFirst": "Post the first listing",
+        "noLocationResults": "No listings in this location",
+        "noLocationResultsDescription": "Try another location or clear the filter.",
+        "clearLocation": "Clear location"
+    },
     "searchPage": {
         "title": "Search results",
         "searchFor": "Search for:",
