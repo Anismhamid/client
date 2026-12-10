@@ -31,15 +31,15 @@ const FloatingToggle = ({
 
     return (
         <IconButton
+            dir={direction}
             onClick={() => setOpen((prev) => !prev)}
             aria-label={open ? t('common.close') : t('categories.title')}
             aria-expanded={open}
             sx={{
                 position: 'fixed',
-                top: { xs: 'auto', md: '8%' },
-                bottom: {
-                    xs: 'calc(84px + env(safe-area-inset-bottom))',
-                    md: 'auto',
+                top: {
+                    xs: 'calc(60px + env(safe-area-inset-top, 0px) + 12px)',
+                    md: '8%',
                 },
                 insetInlineEnd: {
                     xs: 16,

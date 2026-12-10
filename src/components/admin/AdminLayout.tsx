@@ -628,7 +628,10 @@ const AdminLayout = () => {
         </Box>
     );
 
-    const NAVBAR_HEIGHT = 77;
+    const NAVBAR_HEIGHT = {
+        xs: 60,
+        md: 68,
+    };
 
     // ========================================================
     // Render
@@ -663,7 +666,10 @@ const AdminLayout = () => {
                                 ? COLLAPSED_DRAWER_WIDTH
                                 : DRAWER_WIDTH,
                             top: NAVBAR_HEIGHT,
-                            height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+                            height: {
+                                xs: `calc(100dvh - ${NAVBAR_HEIGHT.xs}px)`,
+                                md: `calc(100dvh - ${NAVBAR_HEIGHT.md}px)`,
+                            },
                             boxSizing: 'border-box',
                             border: 0,
                             borderInlineEnd: isRTL
@@ -710,11 +716,11 @@ const AdminLayout = () => {
 
             <Box
                 component='div'
-                className='page-main'
                 sx={{
                     flexGrow: 1,
                     minWidth: 0,
                     minHeight: '100vh',
+                    width: '100%',
                     display: 'flex',
                     flexDirection: 'column',
                 }}
@@ -860,6 +866,7 @@ const AdminLayout = () => {
                 <Box
                     sx={{
                         flex: 1,
+                        width: '100%',
                         px: {
                             xs: 2,
                             sm: 3,
@@ -870,7 +877,7 @@ const AdminLayout = () => {
                             sm: 3,
                             md: 4,
                         },
-                        overflow: 'hidden',
+                        overflow: 'visible',
                     }}
                 >
                     <AnimatePresence mode='wait'>

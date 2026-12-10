@@ -232,7 +232,7 @@ function App() {
 
             <Suspense fallback={null}>
                 {!isAdminRoute && <SpeedDialComponent />}
-                <FloatingChats />
+                {!isAdminRoute && <FloatingChats />}
             </Suspense>
 
             <Box
@@ -250,7 +250,7 @@ function App() {
                         <AppRoutes auth={auth} />
                     </main>
                 </Suspense>
-                <Footer />
+                {!isAdminRoute && <Footer />}
             </Box>
 
             {!isAdminRoute && (

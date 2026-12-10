@@ -19,6 +19,7 @@ import {
     ArticleOutlined,
     NotificationsActiveOutlined,
     Search,
+    StorefrontRounded,
     WorkOutlineOutlined,
 } from '@mui/icons-material';
 import { Link as RouterLink } from 'react-router-dom';
@@ -109,16 +110,17 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                 position: 'relative',
                 overflow: 'hidden',
                 borderBottom: '1px solid',
-                borderColor: 'divider',
-                background: (theme) =>
-                    `radial-gradient(ellipse at ${rtl ? 'right' : 'left'} top, ${alpha(BRAND.gold, 0.12)} 0%, transparent 52%), ${theme.palette.background.paper}`,
-                py: { xs: 4, sm: 6, md: 9 },
+                borderColor: alpha('#fff', 0.12),
+                background: (theme) => `
+                    radial-gradient(ellipse at ${rtl ? '82% 0%' : '18% 0%'}, ${alpha(BRAND.gold, theme.palette.mode === 'dark' ? 0.22 : 0.28)} 0%, transparent 38%),
+                    radial-gradient(ellipse at ${rtl ? '12% 100%' : '88% 100%'}, rgba(62,123,106,0.16) 0%, transparent 34%),
+                    linear-gradient(125deg, #15191c 0%, #211b13 58%, #382516 100%)
+                `,
+                py: { xs: 2.5, sm: 5, md: 7 },
                 px: { xs: 1.5, sm: 2, md: 4 },
             }}
         >
-            <Box position={'relative'}>
-                <HeroFloatingChips />
-            </Box>
+            <HeroFloatingChips />
             {/* ── Background layers ─────────────────────────────── */}
 
             {/* Ledger texture */}
@@ -223,9 +225,9 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                     display: 'grid',
                     gridTemplateColumns: {
                         xs: 'minmax(0, 1fr)',
-                        md: 'minmax(0, 1.1fr) minmax(0, 0.9fr)',
+                        lg: 'minmax(0, 1.1fr) minmax(0, 0.9fr)',
                     },
-                    gap: { xs: 3.5, md: 6 },
+                    gap: { xs: 2, sm: 3.5, lg: 6 },
                     alignItems: 'center',
                 }}
             >
@@ -233,7 +235,7 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                 <Box
                     sx={{
                         minWidth: 0,
-                        textAlign: { xs: 'center', md: rtl ? 'right' : 'left' },
+                        textAlign: { xs: 'center', lg: rtl ? 'right' : 'left' },
                     }}
                 >
                     {/* Eyebrow badge */}
@@ -249,11 +251,10 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                                 gap: 1,
                                 px: 1.5,
                                 py: 0.75,
-                                mb: 3,
-                                border: '1px solid',
-                                borderColor: alpha(BRAND.brown, 0.3),
+                                mb: { xs: 2, sm: 3 },
+                                border: '1px solid rgba(255,255,255,0.2)',
                                 borderRadius: '999px',
-                                bgcolor: alpha(BRAND.brown, 0.06),
+                                bgcolor: 'rgba(255,255,255,0.08)',
                                 backdropFilter: 'blur(6px)',
                             }}
                         >
@@ -263,7 +264,7 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                             <Typography
                                 variant='caption'
                                 sx={{
-                                    color: BRAND.brown,
+                                    color: '#f5d48a',
                                     fontWeight: 700,
                                     letterSpacing: 0.5,
                                     fontSize: '0.72rem',
@@ -284,25 +285,42 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                             component='h1'
                             sx={{
                                 fontWeight: 900,
-                                fontSize: { xs: '2.35rem', sm: '2.8rem', md: '3.6rem' },
+                                fontSize: {
+                                    xs: '2.65rem',
+                                    sm: '3.2rem',
+                                    md: 'clamp(3.6rem, 5vw, 4.5rem)',
+                                },
                                 lineHeight: 1.05,
                                 letterSpacing: '-0.03em',
-                                mb: 2,
+                                mb: { xs: 1.5, sm: 2 },
+                                color: 'common.white',
                             }}
                         >
                             <Box
                                 component='span'
                                 sx={{
-                                    display: 'inline-block',
-                                    marginInlineEnd: 1.5,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    verticalAlign: 'middle',
+                                    width: { xs: 42, md: 54 },
+                                    height: { xs: 42, md: 54 },
+                                    marginInlineEnd: 1.25,
+                                    borderRadius: { xs: 1.5, md: 2 },
+                                    color: '#f5d48a',
+                                    bgcolor: 'rgba(255,255,255,0.09)',
+                                    border: '1px solid rgba(255,255,255,0.18)',
                                 }}
                             >
-                                🛒
+                                <StorefrontRounded
+                                    sx={{ fontSize: { xs: 25, md: 32 } }}
+                                />
                             </Box>
                             <Box
                                 component='span'
                                 sx={{
-                                    background: BRAND.gradient,
+                                    background:
+                                        'linear-gradient(135deg, #ffe9aa 0%, #d89c2b 75%, #f7d888 100%)',
                                     backgroundClip: 'text',
                                     WebkitBackgroundClip: 'text',
                                     WebkitTextFillColor: 'transparent',
@@ -323,12 +341,12 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                         <Typography
                             variant='body1'
                             sx={{
-                                color: 'text.secondary',
+                                color: 'rgba(255,255,255,0.76)',
                                 fontSize: { xs: '1rem', md: '1.15rem' },
                                 lineHeight: 1.75,
-                                mb: 3.5,
+                                mb: { xs: 2, sm: 3.5 },
                                 maxWidth: 520,
-                                mx: { xs: 'auto', md: 0 },
+                                mx: { xs: 'auto', lg: 0 },
                             }}
                         >
                             {t('bestOffers')}
@@ -346,9 +364,9 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                             spacing={1.5}
                             justifyContent={{
                                 xs: 'center',
-                                md: rtl ? 'flex-start' : 'flex-start',
+                                lg: 'flex-start',
                             }}
-                            sx={{ mb: 3 }}
+                            sx={{ mb: { xs: 1.5, sm: 3 } }}
                         >
                             <m.div
                                 whileHover={{ scale: 1.03 }}
@@ -407,13 +425,13 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                                         fontWeight: 600,
                                         fontSize: '0.95rem',
                                         borderWidth: '1.5px',
-                                        borderColor: alpha(BRAND.brown, 0.5),
-                                        color: 'text.primary',
+                                        borderColor: 'rgba(255,255,255,0.38)',
+                                        color: 'common.white',
                                         '&:hover': {
                                             borderWidth: '1.5px',
-                                            borderColor: BRAND.brown,
-                                            color: BRAND.brown,
-                                            bgcolor: alpha(BRAND.brown, 0.04),
+                                            borderColor: '#f5d48a',
+                                            color: '#ffe9aa',
+                                            bgcolor: 'rgba(255,255,255,0.08)',
                                         },
                                     }}
                                     onClick={() =>
@@ -441,11 +459,15 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                         sx={{
                             minWidth: 0,
                             position: 'relative',
-                            borderRadius: '22px',
-                            p: { xs: 2.5, md: 3 },
-                            bgcolor: 'background.paper',
-                            border: `1px solid ${alpha(BRAND.brown, 0.18)}`,
-                            boxShadow: `0 30px 70px -30px ${alpha(BRAND.brown, 0.35)}`,
+                            borderRadius: { xs: '20px', md: '26px' },
+                            p: { xs: 2, md: 3 },
+                            bgcolor: (theme) =>
+                                theme.palette.mode === 'dark'
+                                    ? '#1b1a17'
+                                    : '#fffdf8',
+                            border: '1px solid rgba(255,255,255,0.55)',
+                            boxShadow:
+                                '0 28px 80px -30px rgba(0,0,0,0.58), 0 0 0 1px rgba(255,255,255,0.08)',
                             overflow: 'hidden',
                             '&::before': {
                                 content: '""',
@@ -453,8 +475,9 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                                 top: 0,
                                 insetInlineStart: 0,
                                 insetInlineEnd: 0,
-                                height: 4,
-                                background: BRAND.gradient,
+                                height: 5,
+                                background:
+                                    'linear-gradient(90deg, #f3cb70 0%, #b8860b 46%, #8b4513 100%)',
                             },
                         }}
                     >
@@ -526,7 +549,7 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                                     display: 'grid',
                                     gridTemplateColumns: {
                                         xs: 'repeat(2, minmax(0, 1fr))',
-                                        sm: 'repeat(3, minmax(0, 1fr))',
+                                        lg: 'repeat(3, minmax(0, 1fr))',
                                     },
                                     gap: 1.25,
                                 }}
@@ -567,7 +590,12 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                                                         xs: to === '/saved-searches'
                                                             ? '1 / -1'
                                                             : 'auto',
-                                                        sm: 'auto',
+                                                        sm:
+                                                            to ===
+                                                            '/saved-searches'
+                                                                ? '1 / -1'
+                                                                : 'auto',
+                                                        lg: 'auto',
                                                     },
                                                     justifyContent:
                                                         'flex-start',

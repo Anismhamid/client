@@ -9,14 +9,17 @@ import {
 } from 'react';
 
 import {
+    alpha,
     Box,
     Button,
     CircularProgress,
     Container,
     Grid,
+    Skeleton,
     Typography,
 } from '@mui/material';
 
+import CloudOffRoundedIcon from '@mui/icons-material/CloudOffRounded';
 import SearchOffIcon from '@mui/icons-material/SearchOff';
 
 import { m, AnimatePresence } from 'framer-motion';
@@ -113,7 +116,7 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
     const isEmpty = safePosts.length === 0;
 
     return (
-        <Container>
+        <>
             {/* SEO */}
             <JsonLd
                 data={generateProductsItemListJsonLd(
@@ -123,7 +126,11 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
             />
 
             {/* PRODUCTS */}
-            <Container maxWidth='lg' sx={{ py: 4 }} id='products-section'>
+            <Container
+                maxWidth='lg'
+                sx={{ py: { xs: 3, md: 5 }, px: { xs: 1.5, sm: 2 } }}
+                id='products-section'
+            >
                 {!isEmpty && (
                     <Box
                         sx={{
@@ -158,42 +165,100 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
 
                 <AnimatePresence mode='wait'>
                     {loading ? (
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                justifyContent: 'center',
-                                py: 8,
-                            }}
+                        <Grid
+                            container
+                            spacing={{ xs: 1.5, md: 2.5 }}
+                            role='status'
+                            aria-label={t('common.loading', 'جاري التحميل')}
                         >
-                            <CircularProgress
-                                aria-label={t('common.loading', 'جاري التحميل')}
-                            />
-                        </Box>
+                            {Array.from({ length: 8 }, (_, index) => (
+                                <Grid
+                                    key={index}
+                                    size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
+                                >
+                                    <Box
+                                        sx={{
+                                            p: 1.5,
+                                            border: '1px solid',
+                                            borderColor: 'divider',
+                                            borderRadius: 3,
+                                            bgcolor: 'background.paper',
+                                        }}
+                                    >
+                                        <Skeleton
+                                            variant='rounded'
+                                            height={190}
+                                            sx={{ borderRadius: 2 }}
+                                        />
+                                        <Skeleton
+                                            width='42%'
+                                            sx={{ mt: 1.5 }}
+                                        />
+                                        <Skeleton width='82%' />
+                                        <Skeleton width='58%' height={32} />
+                                    </Box>
+                                </Grid>
+                            ))}
+                        </Grid>
                     ) : error ? (
                         <Box
                             role='alert'
                             sx={{
                                 textAlign: 'center',
-                                py: 6,
-                                px: 3,
+                                py: { xs: 5, md: 7 },
+                                px: { xs: 2, md: 3 },
                                 border: '1px solid',
-                                borderColor: 'divider',
-                                borderRadius: 3,
+                                borderColor: (theme) =>
+                                    alpha(BRAND.gold, theme.palette.mode === 'dark' ? 0.3 : 0.2),
+                                borderRadius: 4,
+                                bgcolor: 'background.paper',
+                                boxShadow: '0 18px 50px -38px rgba(30,24,16,0.35)',
                             }}
                         >
-                            <Typography variant='h6' fontWeight={700}>
+                            <Box
+                                sx={{
+                                    width: 58,
+                                    height: 58,
+                                    mx: 'auto',
+                                    mb: 2,
+                                    display: 'grid',
+                                    placeItems: 'center',
+                                    borderRadius: '18px',
+                                    color: BRAND.brown,
+                                    bgcolor: alpha(BRAND.gold, 0.1),
+                                }}
+                            >
+                                <CloudOffRoundedIcon sx={{ fontSize: 28 }} />
+                            </Box>
+                            <Typography variant='h6' fontWeight={800}>
                                 {t('categories.loadError')}
+                            </Typography>
+                            <Typography
+                                variant='body2'
+                                color='text.secondary'
+                                sx={{ mt: 0.75 }}
+                            >
+                                {t(
+                                    'common.tryAgain',
+                                    'يرجى المحاولة مرة أخرى بعد قليل.',
+                                )}
                             </Typography>
                             <Button
                                 onClick={onRetry}
                                 variant='contained'
-                                sx={{ mt: 2 }}
+                                sx={{
+                                    mt: 2.5,
+                                    px: 3,
+                                    borderRadius: 2.5,
+                                    fontWeight: 700,
+                                    background: BRAND.gradient,
+                                }}
                             >
                                 {t('categories.retry')}
                             </Button>
                         </Box>
                     ) : !isEmpty ? (
-                        <Grid container spacing={2.5}>
+                        <Grid container spacing={{ xs: 1.5, md: 2.5 }}>
                             {visibleProducts.map((post, index) => {
                                 const discountedPrice = post.sale
                                     ? post.price -
@@ -340,7 +405,7 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                     </Box>
                 )}
             </Container>
-        </Container>
+        </>
     );
 };
 

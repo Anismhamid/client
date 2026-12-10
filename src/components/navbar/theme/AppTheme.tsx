@@ -74,7 +74,6 @@ import SafqaLogo from '../../../atoms/SafqaLogo';
 import { useChat } from '../../../hooks/useChat';
 import { AppNotifications } from '../../../interfaces/Notification';
 import { useNotifications } from '../../../context/NotificationContext';
-import ReadAloudButton from '../../accessibility/ReadAloudButton';
 
 const AccountMenu = lazy(() => import('../userManage/AccountMenu'));
 const MobileDrawer = lazy(() => import('./MobileDrawer'));
@@ -751,8 +750,6 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                     </Tooltip>
                                 </>
                             )}
-
-                            <ReadAloudButton key={pathname} />
 
                             {!isMobile && (
                                 <>

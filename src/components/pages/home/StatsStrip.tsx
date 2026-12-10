@@ -40,7 +40,7 @@ const AnimatedStatNumber = ({ value, active }: { value: string; active: boolean 
         return () => cancelAnimationFrame(frame);
     }, [active, target]);
 
-    if (target === null) return <>{value}</>;
+    if (target === null || !active) return <>{value}</>;
     return (
         <>
             {display}

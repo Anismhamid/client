@@ -67,7 +67,6 @@ import { path } from '../../../routes/routes';
 import AlertDialogs from '../../../atoms/toasts/Sweetalert';
 import { BRAND } from '../../navbar/theme/brand';
 import CategoryBar from './Categorybar';
-import HowItWorks from './Howitworks';
 import { showInfo } from '../../../atoms/toasts/ReactToast';
 
 const DiscountsAndOffers = lazy(() => import('../products/DiscountsAndOffers'));
@@ -117,13 +116,7 @@ const Home: FunctionComponent = () => {
     const theme = useTheme();
 
     // Paginated posts hook providing data, pagination state, and refetch handler
-    const {
-        posts,
-        setPosts,
-        refetch,
-        loading,
-        error,
-    } = usePosts();
+    const { posts, setPosts, refetch, loading, error } = usePosts();
 
     const [showAddModal, setShowAddModal] = useState(false);
     const [showUpdateModal, setShowUpdateModal] = useState(false);
@@ -189,16 +182,19 @@ const Home: FunctionComponent = () => {
     const isModerator = auth?.role === RoleType.Moderator;
     const canEdit = isAdmin || isModerator;
 
-    const handleDelete = useCallback(async (postId: string) => {
-        try {
-            await deletePost(postId);
-            setPosts((prev) => prev.filter((p) => p._id !== postId));
-            setPostToDelete('');
-        } catch (err) {
-            console.error(err);
-            throw err;
-        }
-    }, [setPosts]);
+    const handleDelete = useCallback(
+        async (postId: string) => {
+            try {
+                await deletePost(postId);
+                setPosts((prev) => prev.filter((p) => p._id !== postId));
+                setPostToDelete('');
+            } catch (err) {
+                console.error(err);
+                throw err;
+            }
+        },
+        [setPosts],
+    );
 
     const currentUrl = SITE_URL;
 
@@ -218,10 +214,7 @@ const Home: FunctionComponent = () => {
                 property='og:description'
                 content='بيع وشراء المنتجات بسهولة وأمان'
             />
-            <meta
-                property='og:image'
-                content={absoluteSiteUrl('/d3.png')}
-            />
+            <meta property='og:image' content={absoluteSiteUrl('/d3.png')} />
             <meta property='og:url' content={currentUrl} />
             <meta property='og:type' content='website' />
             <JsonLd
@@ -277,9 +270,7 @@ const Home: FunctionComponent = () => {
                 <HeroSection onAddProduct={() => setShowAddModal(true)} />
             </header>
 
-            <div id='listing-section' className='page-main' dir={direction}>
-                <HomeServices />
-
+            <div id='listing-section' dir={direction}>
                 <section id='ads-section'>
                     <AdsSection />
                 </section>
@@ -371,7 +362,11 @@ const Home: FunctionComponent = () => {
                         total={posts.length}
                     />
                 )}
-
+                <section id='Discounts-and-offers'>
+                    <Suspense fallback={<Loader />}>
+                        <DiscountsAndOffers />
+                    </Suspense>
+                </section>
                 <Suspense fallback={<Loader />}>
                     <PostsGrid
                         key={selectedCategory ?? 'all'}
@@ -389,6 +384,8 @@ const Home: FunctionComponent = () => {
                         onLikeToggle={handleLikeToggle}
                     />
                 </Suspense>
+
+                <HomeServices />
 
                 {/* ─── STATS ─── */}
                 <section id='StatsStrip-section'>
@@ -690,12 +687,7 @@ const Home: FunctionComponent = () => {
                     </Container>
                 </section>
 
-                <HowItWorks />
-                <section id='Discounts-and-offers'>
-                    <Suspense fallback={<Loader />}>
-                        <DiscountsAndOffers />
-                    </Suspense>
-                </section>
+                {/* <HowItWorks /> */}
 
                 <Suspense fallback={<Loader />}>
                     <ContactCTA />
