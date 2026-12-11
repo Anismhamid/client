@@ -364,7 +364,7 @@ const CustomerProfile: FunctionComponent = () => {
     }
 
     /* === Not Found === */
-    if (!user) {
+    if (!user || !slug) {
         return (
             <Container maxWidth='sm' sx={{ py: 10, textAlign: 'center' }}>
                 <Card

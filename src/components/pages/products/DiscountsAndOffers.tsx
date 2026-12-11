@@ -51,6 +51,10 @@ interface ProductCardProps {
     viewLabel: string;
 }
 
+interface DiscountsAndOffersProps {
+    includeSeoMetadata?: boolean;
+}
+
 const ProductCard = memo(({ product, viewLabel }: ProductCardProps) => {
     const [imgLoaded, setImgLoaded] = useState(false);
 
@@ -303,7 +307,9 @@ const SkeletonCard = () => (
 
 /* ------------------------------- Component -------------------------------- */
 
-const DiscountsAndOffers: FunctionComponent = () => {
+const DiscountsAndOffers: FunctionComponent<DiscountsAndOffersProps> = ({
+    includeSeoMetadata = true,
+}) => {
     const { t } = useTranslation();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -394,9 +400,13 @@ const DiscountsAndOffers: FunctionComponent = () => {
     return (
         <>
             <JsonLd data={productsList} />
-            <link rel='canonical' href={currentUrl} />
-            <title>{`${t(titleKey)} | صفقة`}</title>
-            <meta name='description' content={t(descKey)} />
+            {includeSeoMetadata && (
+                <>
+                    <link rel='canonical' href={currentUrl} />
+                    <title>{`${t(titleKey)} | صفقة`}</title>
+                    <meta name='description' content={t(descKey)} />
+                </>
+            )}
 
             <Box
                 component='section'

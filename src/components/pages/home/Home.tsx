@@ -276,7 +276,7 @@ const Home: FunctionComponent = () => {
                 </section>
                 <section id='Discounts-and-offers'>
                     <Suspense fallback={<Loader />}>
-                        <DiscountsAndOffers />
+                        <DiscountsAndOffers includeSeoMetadata={false} />
                     </Suspense>
                 </section>
                 {/* ─── LISTINGS ─── */}
