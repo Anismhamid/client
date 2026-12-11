@@ -18,6 +18,11 @@
             "voiceUnavailable": "No speech voice is available in this browser or system"
         }
     },
+    "hero": {
+    "title": "Buy and sell with confidence. Close your deal fast.",
+    "searchTitle": "What are you looking for?",
+    "smartSearch": "Smart search"
+},
     "howItWorks": {
         "title": "How Does It Work?",
         "step1": "Post Your Ad",
