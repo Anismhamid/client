@@ -79,7 +79,7 @@ const AccountMenu = lazy(() => import('../userManage/AccountMenu'));
 const MobileDrawer = lazy(() => import('./MobileDrawer'));
 
 const GRADIENT = 'linear-gradient(135deg, #B8860B 0%, #8B4513 100%)';
-const AMBER = '#f59f0b';
+const AMBER = '#B8860B';
 
 /* ========================= STYLED ========================= */
 
@@ -93,7 +93,7 @@ const StyledNavLink = styled(NavLink)(({ theme }) => ({
     borderRadius: 10,
     textDecoration: 'none',
     // FIX: Darkened text color to ensure contrast on white/grey background
-    color: theme.palette.mode === 'dark' ? '#e2e8f0' : '#33415a',
+    color: theme.palette.mode === 'dark' ? '#FFF8EA' : '#3C3A38',
     transition: 'background-color .2s, color .2s',
 
     '&:hover': {
@@ -101,12 +101,12 @@ const StyledNavLink = styled(NavLink)(({ theme }) => ({
             theme.palette.mode === 'dark'
                 ? 'rgba(255,255,255,0.08)'
                 : 'rgba(0,0,0,0.05)',
-        color: theme.palette.mode === 'dark' ? '#fff' : '#1A1E22',
+        color: theme.palette.mode === 'dark' ? '#fff' : '#2E2A26',
     },
 
     '&.active': {
         // FIX: Changed from AMBER to a dark color for text to pass contrast check
-        color: theme.palette.mode === 'dark' ? '#fff' : '#1A1E22',
+        color: theme.palette.mode === 'dark' ? '#fff' : '#2E2A26',
         fontWeight: 700,
         backgroundColor: alpha(AMBER, 0.15),
         '&::after': {
@@ -185,11 +185,11 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
 
     // FIX: Ensure icon buttons have sufficient contrast
     const iconBtnSx = {
-        color: mode === 'dark' ? '#e2e8f0' : '#33415a',
+        color: mode === 'dark' ? '#FFF8EA' : '#3C3A38',
         borderRadius: '10px',
         '&:hover': {
             backgroundColor: alpha(AMBER, 0.15),
-            color: mode === 'dark' ? '#fff' : '#1A1E22',
+            color: mode === 'dark' ? '#fff' : '#2E2A26',
         },
     } as const;
 
@@ -556,8 +556,14 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                     zIndex: 1100,
                     overflow: 'hidden',
                     color: 'text.primary',
-                    background: mode === 'dark' ? '#151B1E' : '#ffffff',
-                    boxShadow: '0 1px 10px rgba(0,0,0,0.25)',
+                    background:
+                        mode === 'dark'
+                            ? 'rgba(33, 29, 25, 0.94)'
+                            : 'rgba(255, 251, 243, 0.94)',
+                    backdropFilter: 'blur(16px) saturate(1.15)',
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    boxShadow: '0 14px 38px -28px rgba(92,58,18,0.55)',
 
                     '&::after': {
                         content: '""',
@@ -566,7 +572,7 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                         borderRadius: '21px',
                         pointerEvents: 'none',
                         borderBottom: '3px solid transparent',
-                        background: `radial-gradient(180px circle at calc(var(--mx, -999px) - 10px) calc(var(--my, -999px) - 10px), rgb(255,167,38), transparent 60%) border-box`,
+                        background: `radial-gradient(180px circle at calc(var(--mx, -999px) - 10px) calc(var(--my, -999px) - 10px), rgb(184,134,11), transparent 60%) border-box`,
                         WebkitMask:
                             'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
                         WebkitMaskComposite: 'xor',
@@ -779,7 +785,7 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                                 <Brightness4Icon />
                                             ) : (
                                                 <Brightness7Icon
-                                                    sx={{ color: '#ffb300' }}
+                                                    sx={{ color: '#B8860B' }}
                                                 />
                                             )}
                                         </IconButton>
@@ -811,12 +817,12 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                             sx={{
                                                 borderRadius: '30px',
                                                 fontWeight: 'bold',
-                                                backgroundColor: '#FBBC05',
-                                                color: '#1A1E22', // Excellent contrast
+                                                background: 'linear-gradient(135deg, #B8860B 0%, #8B4513 100%)',
+                                                color: '#2E2A26', // Excellent contrast
                                                 px: { xs: 2, sm: 3 },
                                                 whiteSpace: 'nowrap',
                                                 '&:hover': {
-                                                    backgroundColor: '#fb9905',
+                                                    background: 'linear-gradient(135deg, #C89412 0%, #9A4F16 100%)',
                                                 },
                                             }}
                                         >

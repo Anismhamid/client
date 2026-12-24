@@ -107,7 +107,10 @@ const MessagesPage = () => {
                     sx={{
                         height: '100%',
                         display: 'flex',
-                        borderRadius: isMobile ? 0 : 3,
+                        borderRadius: isMobile ? 0 : '26px',
+                        border: isMobile ? 'none' : '1px solid',
+                        borderColor: 'divider',
+                        boxShadow: isMobile ? 'none' : '0 24px 60px -34px rgba(92,58,18,0.45)',
                         overflow: 'hidden',
                         bgcolor: 'background.paper',
                         transition: 'all 0.3s ease',

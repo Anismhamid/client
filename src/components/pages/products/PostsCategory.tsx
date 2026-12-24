@@ -16,6 +16,7 @@ import RoleType from '../../../interfaces/UserType';
 import {
     Box,
     Button,
+    ButtonBase,
     Container,
     Grid,
     Typography,
@@ -36,6 +37,8 @@ import handleRTL from '../../../locales/handleRTL';
 import { getAbsolutePostUrl } from './helpers/postUrl';
 import { categoryPathMap } from '../../../interfaces/postsCategoeis';
 import { absoluteSiteUrl } from '../../../../utils/siteUrl';
+import { productsAndCategories } from '../../navbar/navCategoryies';
+import { BRAND } from '../../navbar/theme/brand';
 
 const PAGE_SIZE = 12;
 
@@ -302,6 +305,13 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
           )
         : categoryLabel;
 
+    const categoryDefinition = productsAndCategories.find(
+        (item) => item.value.toLowerCase() === categoryName.toLowerCase(),
+    );
+    const allCategoriesLabel = t('categories.allCategories', {
+        defaultValue: 'كل الفئات',
+    });
+
     /* ---------- head (React 19 بيرفعها للـ <head> تلقائياً) ---------- */
 
     const isEmpty = !loading && !error && categoryPosts.length === 0;
@@ -396,6 +406,48 @@ const PostsCategory: FunctionComponent<PostsCategoryProps> = ({
                         setSearchQuery={handleSearchChange}
                         text={searchPlaceholder}
                     />
+                </Box>
+                <Box
+                    role='group'
+                    aria-label={allCategoriesLabel}
+                    sx={{
+                        mt: 2,
+                        p: { xs: 1.25, sm: 1.5 },
+                        borderRadius: '22px',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        bgcolor: 'background.paper',
+                        boxShadow: '0 18px 45px -30px rgba(92,58,18,0.45)',
+                    }}
+                >
+                    <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 0.75, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+                        <ButtonBase type='button' aria-pressed={false} onClick={() => navigate('/')} sx={{ flex: '0 0 auto', minHeight: 46, px: 2, borderRadius: '999px', border: '1px solid', borderColor: BRAND.gold, color: BRAND.saddle, fontWeight: 850, whiteSpace: 'nowrap', bgcolor: 'rgba(184,134,11,0.10)' }}>
+                            {allCategoriesLabel}
+                        </ButtonBase>
+                        {productsAndCategories.map((item) => {
+                            const active = item.value.toLowerCase() === categoryName.toLowerCase() && !subCategory;
+                            return (
+                                <ButtonBase key={item.value} type='button' aria-pressed={active} onClick={() => navigate(item.path)} sx={{ flex: '0 0 auto', minHeight: 46, px: 2, borderRadius: '999px', border: '1px solid', borderColor: active ? BRAND.brown : 'divider', color: active ? '#fff' : 'text.primary', background: active ? BRAND.gradient : 'background.default', fontWeight: active ? 850 : 700, whiteSpace: 'nowrap', '&:hover': { borderColor: BRAND.gold } }}>
+                                    {t(item.labelKey, { defaultValue: item.value })}
+                                </ButtonBase>
+                            );
+                        })}
+                    </Box>
+                    {categoryDefinition && categoryDefinition.subCategories.length > 0 && (
+                        <Box sx={{ display: 'flex', flexWrap: { xs: 'nowrap', sm: 'wrap' }, gap: 1, overflowX: { xs: 'auto', sm: 'visible' }, pt: 1, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+                            <ButtonBase type='button' aria-pressed={!subCategory} onClick={() => navigate(categoryDefinition.path)} sx={{ flex: '0 0 auto', minHeight: 44, px: 2, borderRadius: '999px', color: !subCategory ? '#fff' : 'text.primary', background: !subCategory ? BRAND.gradient : 'background.default', border: '1px solid', borderColor: !subCategory ? BRAND.brown : 'divider', fontWeight: 850, whiteSpace: 'nowrap' }}>
+                                {t('categories.all', { defaultValue: 'الكل' })} · {categoryLabel}
+                            </ButtonBase>
+                            {categoryDefinition.subCategories.map((sub) => {
+                                const active = subCategory?.toLowerCase() === sub.value.toLowerCase();
+                                return (
+                                    <ButtonBase key={sub.value} type='button' aria-pressed={active} onClick={() => navigate(sub.path)} sx={{ flex: '0 0 auto', minHeight: 44, px: 2, borderRadius: '999px', color: active ? '#fff' : 'text.primary', background: active ? BRAND.gradient : 'background.default', border: '1px solid', borderColor: active ? BRAND.brown : 'divider', fontWeight: active ? 850 : 700, whiteSpace: 'nowrap', '&:hover': { borderColor: BRAND.gold } }}>
+                                        {t(sub.labelKey, { defaultValue: sub.value })}
+                                    </ButtonBase>
+                                );
+                            })}
+                        </Box>
+                    )}
                 </Box>
             </Container>
 

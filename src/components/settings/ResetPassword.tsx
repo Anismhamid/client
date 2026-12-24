@@ -124,7 +124,7 @@ const ResetPassword: FunctionComponent<ResetPasswordProps> = ({ mode }) => {
                                         right: 0,
                                         height: '6px',
                                         background:
-                                            'linear-gradient(90deg, #4FC3F7 0%, #29B6F6 50%, #0288D1 100%)',
+                                            'linear-gradient(90deg, #F5D48A 0%, #B8860B 50%, #8B4513 100%)',
                                         borderRadius: '4px 4px 0 0',
                                     },
                                 }}
@@ -301,8 +301,8 @@ const ResetPassword: FunctionComponent<ResetPasswordProps> = ({ mode }) => {
                                                     fontWeight: 600,
                                                     background:
                                                         mode === 'dark'
-                                                            ? 'linear-gradient(45deg, #29B6F6 30%, #0288D1 90%)'
-                                                            : 'linear-gradient(45deg, #0288D1 30%, #0277BD 90%)',
+                                                            ? 'linear-gradient(45deg, #B8860B 30%, #8B4513 90%)'
+                                                            : 'linear-gradient(45deg, #8B4513 30%, #6F3A10 90%)',
                                                 }}
                                             >
                                                 {isPending
@@ -323,8 +323,8 @@ const ResetPassword: FunctionComponent<ResetPasswordProps> = ({ mode }) => {
                                             textDecoration: 'none',
                                             color:
                                                 mode === 'dark'
-                                                    ? '#90caf9'
-                                                    : '#1976d2',
+                                                    ? '#F5D48A'
+                                                    : '#8B4513',
                                             fontSize: '0.9rem',
                                             fontWeight: 500,
                                         }}

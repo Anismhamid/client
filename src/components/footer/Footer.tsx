@@ -43,12 +43,17 @@ const Footer: FunctionComponent = () => {
         <Box
             component='footer'
             sx={{
-                borderTop: 2,
-                borderColor: 'primary.main',
+                borderTop: '1px solid',
+                borderColor: 'divider',
+                background:
+                    'linear-gradient(180deg, rgba(184,134,11,0.08) 0%, rgba(139,69,19,0.05) 100%)',
                 backgroundColor: 'background.paper',
+                borderStartStartRadius: { xs: 24, md: 32 },
+                borderStartEndRadius: { xs: 24, md: 32 },
+                boxShadow: '0 -18px 45px -34px rgba(92,58,18,0.45)',
                 mt: 'auto',
-                pt: 5,
-                pb: 2,
+                pt: { xs: 4, md: 6 },
+                pb: { xs: 3, md: 2 },
             }}
         >
             <Container maxWidth='lg'>
@@ -59,7 +64,7 @@ const Footer: FunctionComponent = () => {
                             variant='h6'
                             gutterBottom
                             color='primary.main'
-                            fontWeight={600}
+                            fontWeight={800}
                         >
                             {t('footer.quickLinks')}
                         </Typography>
@@ -72,6 +77,9 @@ const Footer: FunctionComponent = () => {
                                 color='text.secondary'
                                 sx={{
                                     fontSize: '0.95rem',
+                                    minHeight: 44,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
                                     transition: 'color 0.2s',
                                     '&:hover': {
                                         color: 'primary.main',
@@ -90,6 +98,9 @@ const Footer: FunctionComponent = () => {
                                         color='text.secondary'
                                         sx={{
                                             fontSize: '0.95rem',
+                                    minHeight: 44,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
                                             transition: 'color 0.2s',
                                             '&:hover': {
                                                 color: 'primary.main',
@@ -110,7 +121,7 @@ const Footer: FunctionComponent = () => {
                             variant='h6'
                             gutterBottom
                             color='primary.main'
-                            fontWeight={600}
+                            fontWeight={800}
                         >
                             {t('footer.siteName')}
                         </Typography>
@@ -156,7 +167,7 @@ const Footer: FunctionComponent = () => {
                             variant='h6'
                             gutterBottom
                             color='primary.main'
-                            fontWeight={600}
+                            fontWeight={800}
                         >
                             {t('footer.followUs')}
                         </Typography>
@@ -171,6 +182,9 @@ const Footer: FunctionComponent = () => {
                                     underline='hover'
                                     sx={{
                                         fontSize: '0.95rem',
+                                    minHeight: 44,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
                                         transition: 'color 0.2s',
                                         '&:hover': {
                                             color: 'primary.main',

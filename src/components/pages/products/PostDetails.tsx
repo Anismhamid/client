@@ -1756,7 +1756,7 @@ const PostDetails: FunctionComponent = () => {
                                                             color: 'info.dark',
                                                             '&:hover': {
                                                                 bgcolor: alpha(
-                                                                    '#0288D1',
+                                                                    '#8B4513',
                                                                     0.04,
                                                                 ),
                                                             },

@@ -9,7 +9,7 @@
 }
 
 :focus-visible {
-    outline: 3px solid #005fcc;
+    outline: 3px solid rgba(184, 134, 11, 0.75);
     outline-offset: 3px;
 }
 
@@ -172,4 +172,274 @@
     50% {
         transform: translateY(-20px);
     }
+}
+
+/* Safqa modern identity — global surfaces shared by every route */
+:root {
+    --safqa-gold: #b8860b;
+    --safqa-saddle: #8b4513;
+    --safqa-brown: #3c3a38;
+    --safqa-cream: #fbf6ec;
+    --safqa-border: rgba(139, 69, 19, 0.16);
+    --safqa-shadow: 0 18px 45px -24px rgba(92, 58, 18, 0.35);
+    --bs-primary: #b8860b;
+    --bs-primary-rgb: 184, 134, 11;
+    --bs-link-color: #8b4513;
+    --bs-link-hover-color: #b8860b;
+    --bs-body-bg: #fbf6ec;
+    --bs-body-color: #2e2a26;
+    --bs-border-color: rgba(139, 69, 19, 0.16);
+    --bs-border-radius: 1rem;
+    --bs-border-radius-lg: 1.25rem;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-width: 0;
+    overflow-x: hidden;
+    background:
+        radial-gradient(circle at 8% -10%, rgba(184, 134, 11, 0.13), transparent 34rem),
+        radial-gradient(circle at 96% 12%, rgba(139, 69, 19, 0.08), transparent 30rem),
+        var(--safqa-cream);
+    color: #2e2a26;
+    font-family: Cairo, 'IBM Plex Sans Hebrew', 'Segoe UI', Arial, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+}
+
+a {
+    color: var(--safqa-saddle);
+}
+
+a:hover {
+    color: var(--safqa-gold);
+}
+
+:focus-visible {
+    outline-color: rgba(184, 134, 11, 0.75);
+    border-radius: 0.75rem;
+}
+
+::selection {
+    background: rgba(184, 134, 11, 0.28);
+}
+
+.page-main {
+    width: min(100%, 1320px);
+    min-height: 90vh;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.card,
+.modal-content,
+.dropdown-menu,
+.offcanvas,
+.list-group-item {
+    border-color: var(--safqa-border);
+}
+
+.card,
+.modal-content,
+.dropdown-menu {
+    border-radius: 1.25rem;
+    box-shadow: var(--safqa-shadow);
+}
+
+.btn {
+    min-height: 44px;
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+.btn-primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, #b8860b 0%, #8b4513 100%);
+    box-shadow: 0 12px 28px -14px rgba(139, 69, 19, 0.75);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    border-color: transparent;
+    background: linear-gradient(135deg, #c89412 0%, #9a4f16 100%);
+}
+
+.form-control,
+.form-select {
+    min-height: 52px;
+    border-color: var(--safqa-border);
+    border-radius: 1rem;
+    background-color: #fff9ef;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--safqa-gold);
+    box-shadow: 0 0 0 0.25rem rgba(184, 134, 11, 0.16);
+}
+
+.nav-link:hover {
+    color: #f5d48a !important;
+}
+
+.MuiBadge-badge {
+    background-color: var(--safqa-gold) !important;
+    color: #fff !important;
+}
+
+.Toastify__toast {
+    border: 1px solid var(--safqa-border);
+    border-radius: 1rem;
+    box-shadow: var(--safqa-shadow);
+    font-family: inherit;
+    font-weight: 650;
+}
+
+.Toastify__progress-bar--success {
+    background: linear-gradient(90deg, #b8860b, #3b6d11);
+}
+
+.swal2-popup {
+    border: 1px solid var(--safqa-border);
+    border-radius: 1.625rem !important;
+    box-shadow: var(--safqa-shadow);
+    font-family: inherit;
+}
+
+.swal2-confirm {
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #b8860b 0%, #8b4513 100%) !important;
+}
+
+.scroll-container {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(184, 134, 11, 0.55) transparent;
+}
+
+@media (max-width: 600px) {
+    .page-main {
+        margin-block: 1.5rem;
+        padding-inline: 1rem;
+    }
+
+    .btn,
+    .nav-link {
+        min-height: 44px;
+    }
+}
+
+/* Wow layer — depth, motion and polish without heavy assets */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(38rem 24rem at 8% -8%, rgba(245, 212, 138, 0.34), transparent 68%),
+        radial-gradient(34rem 22rem at 96% 8%, rgba(184, 134, 11, 0.18), transparent 70%),
+        radial-gradient(30rem 20rem at 52% 108%, rgba(139, 69, 19, 0.12), transparent 72%);
+}
+
+main {
+    animation: safqa-page-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes safqa-page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.MuiCard-root,
+.card {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+
+@media (hover: hover) {
+    .MuiCard-root:hover,
+    .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(184, 134, 11, 0.38) !important;
+        box-shadow: 0 28px 60px -28px rgba(92, 58, 18, 0.48) !important;
+    }
+}
+
+.MuiButton-containedPrimary,
+.btn-primary {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.MuiButton-containedPrimary::after,
+.btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.34) 48%, transparent 68%);
+    transform: translateX(-130%);
+    transition: transform 650ms ease;
+}
+
+.MuiButton-containedPrimary:hover::after,
+.btn-primary:hover::after {
+    transform: translateX(130%);
+}
+
+[dir='rtl'] .MuiButton-containedPrimary::after,
+[dir='rtl'] .btn-primary::after {
+    transform: translateX(130%);
+}
+
+[dir='rtl'] .MuiButton-containedPrimary:hover::after,
+[dir='rtl'] .btn-primary:hover::after {
+    transform: translateX(-130%);
+}
+
+.page-main h1,
+main h1 {
+    text-wrap: balance;
+}
+
+.MuiChip-root {
+    backdrop-filter: blur(8px);
+}
+
+.MuiDialog-paper,
+.MuiMenu-paper,
+.MuiPopover-paper {
+    backdrop-filter: blur(18px) saturate(1.12);
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(139, 69, 19, 0.06);
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #b8860b, #8b4513);
+    background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main { animation: none; }
+    .MuiCard-root:hover, .card:hover { transform: none; }
 }

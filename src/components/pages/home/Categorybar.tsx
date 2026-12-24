@@ -18,10 +18,34 @@ import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import AppsRoundedIcon from '@mui/icons-material/AppsRounded';
+import ChildCareOutlinedIcon from '@mui/icons-material/ChildCareOutlined';
+import CleaningServicesOutlinedIcon from '@mui/icons-material/CleaningServicesOutlined';
+import DirectionsBikeOutlinedIcon from '@mui/icons-material/DirectionsBikeOutlined';
+import ElectricCarOutlinedIcon from '@mui/icons-material/ElectricCarOutlined';
+import FitnessCenterOutlinedIcon from '@mui/icons-material/FitnessCenterOutlined';
+import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
+import MusicNoteOutlinedIcon from '@mui/icons-material/MusicNoteOutlined';
+import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
+import PetsOutlinedIcon from '@mui/icons-material/PetsOutlined';
+import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
+import CheckroomOutlinedIcon from '@mui/icons-material/CheckroomOutlined';
+import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
+import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined';
+import TwoWheelerOutlinedIcon from '@mui/icons-material/TwoWheelerOutlined';
+import WatchOutlinedIcon from '@mui/icons-material/WatchOutlined';
+import YardOutlinedIcon from '@mui/icons-material/YardOutlined';
+import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
+import PrecisionManufacturingOutlinedIcon from '@mui/icons-material/PrecisionManufacturingOutlined';
+import ConstructionOutlinedIcon from '@mui/icons-material/ConstructionOutlined';
+import BusinessCenterOutlinedIcon from '@mui/icons-material/BusinessCenterOutlined';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import SealBadge from './SealBadge';
 import { BRAND } from '../../navbar/theme/brand';
+import { CATEGORIES } from '../../../interfaces/categories';
+import { productsAndCategories } from '../../navbar/navCategoryies';
 
 export interface CategoryItem {
     name: string;
@@ -42,14 +66,50 @@ interface CategoryChip {
 }
 
 const CATEGORY_ICONS: Record<string, typeof CategoryOutlinedIcon> = {
-    Cars: DirectionsCarOutlinedIcon,
-    RealEstate: ApartmentOutlinedIcon,
-    Electronics: PhoneIphoneOutlinedIcon,
-    Furniture: ChairOutlinedIcon,
-    Services: HandymanOutlinedIcon,
     House: HomeOutlinedIcon,
+    Garden: YardOutlinedIcon,
+    Electronics: PhoneIphoneOutlinedIcon,
+    Kids: ChildCareOutlinedIcon,
+    Baby: ChildCareOutlinedIcon,
+    Beauty: SpaOutlinedIcon,
+    Cleaning: CleaningServicesOutlinedIcon,
+    Health: FitnessCenterOutlinedIcon,
+    Watches: WatchOutlinedIcon,
+    MenClothes: CheckroomOutlinedIcon,
+    WomenClothes: CheckroomOutlinedIcon,
+    WomenBags: StorefrontOutlinedIcon,
+    Cars: DirectionsCarOutlinedIcon,
+    Motorcycles: TwoWheelerOutlinedIcon,
+    Trucks: LocalShippingOutlinedIcon,
+    Bikes: DirectionsBikeOutlinedIcon,
+    ElectricVehicles: ElectricCarOutlinedIcon,
+    Art: PaletteOutlinedIcon,
+    Gaming: SportsEsportsOutlinedIcon,
+    RealEstate: ApartmentOutlinedIcon,
+    Pets: PetsOutlinedIcon,
+    Furniture: ChairOutlinedIcon,
+    Cameras: PhotoCameraOutlinedIcon,
+    Books: MenuBookOutlinedIcon,
+    MusicalInstruments: MusicNoteOutlinedIcon,
+    ConstructionEquipment: ConstructionOutlinedIcon,
+    IndustrialEquipment: PrecisionManufacturingOutlinedIcon,
+    WeldingEquipment: HandymanOutlinedIcon,
+    OfficeEquipment: BusinessCenterOutlinedIcon,
+    Services: HandymanOutlinedIcon,
     Jobs: WorkOutlineOutlinedIcon,
     Business: StorefrontOutlinedIcon,
+};
+
+const CATEGORY_COLORS: Record<string, string> = {
+    House: '#8A4B1F', Garden: '#3F6B3A', Electronics: '#38677D', Kids: '#A15C7A',
+    Baby: '#B06A8A', Beauty: '#9A5B8F', Cleaning: '#2F6B5C', Health: '#4C7A4C',
+    Watches: '#7A5C2E', MenClothes: '#5B6570', WomenClothes: '#9A5B6B', WomenBags: '#8B4513',
+    Cars: '#8A6508', Motorcycles: '#6B5B73', Trucks: '#6F655B', Bikes: '#3E7B6A',
+    ElectricVehicles: '#2E7D6B', Art: '#8A5A9E', Gaming: '#5B5F97', RealEstate: '#3F6B3A',
+    Pets: '#A66A2C', Furniture: '#8A4B1F', Cameras: '#4A6572', Books: '#7A4E2D',
+    MusicalInstruments: '#7A5C8E', ConstructionEquipment: '#B26A00',
+    IndustrialEquipment: '#5F6B73', WeldingEquipment: '#A15C2E',
+    OfficeEquipment: '#38677D', Services: '#2F6B5C', Jobs: '#8B4513', Business: '#B8860B',
 };
 
 const CategoryBar = ({
@@ -60,6 +120,7 @@ const CategoryBar = ({
 }: CategoryBarProps) => {
     const { t, i18n } = useTranslation();
     const theme = useTheme();
+    const navigate = useNavigate();
     const isRTL = theme.direction === 'rtl';
 
     const numberFormatter = useMemo(
@@ -71,22 +132,31 @@ const CategoryBar = ({
         [i18n.language, i18n.resolvedLanguage],
     );
 
-    const chips = useMemo<CategoryChip[]>(
-        () => [
-            {
-                key: null,
-                label: t('categories.all', { defaultValue: 'الكل' }),
-                count: total,
-            },
-            ...categories.map((category) => ({
-                key: category.name,
-                label: t(`categories.${category.name}.label`, {
-                    defaultValue: category.name,
-                }),
-                count: category.count,
+    const chips = useMemo<CategoryChip[]>(() => {
+        const counts = new Map(categories.map((c) => [c.name, c.count]));
+        const defined = Object.values(CATEGORIES);
+        const extras = categories
+            .map((c) => c.name)
+            .filter((name) => !(defined as readonly string[]).includes(name));
+        const allLabel =
+            i18n.language?.startsWith('he')
+                ? 'כל הקטגוריות'
+                : i18n.language?.startsWith('en')
+                  ? 'All categories'
+                  : 'كل الفئات';
+        return [
+            { key: null, label: allLabel, count: total },
+            ...[...defined, ...extras].map((name) => ({
+                key: name,
+                label: t(`categories.${name}.label`, { defaultValue: name }),
+                count: counts.get(name) ?? 0,
             })),
-        ],
-        [categories, total, t],
+        ];
+    }, [categories, total, t, i18n.language]);
+
+    const selectedDefinition = useMemo(
+        () => productsAndCategories.find((c) => c.value === selected),
+        [selected],
     );
 
     // ───────── Scroller logic ─────────
@@ -276,9 +346,9 @@ const CategoryBar = ({
                         display: 'flex',
                         flexDirection: 'row',
                         alignItems: 'center',
-                        flexWrap: 'nowrap',
+                        flexWrap: { xs: 'nowrap', md: 'wrap' },
                         gap: { xs: 0.85, sm: 1.1 },
-                        overflowX: 'auto',
+                        overflowX: { xs: 'auto', md: 'visible' },
                         overflowY: 'hidden',
                         py: 0.75,
                         px: 0.25,
@@ -288,7 +358,7 @@ const CategoryBar = ({
                         overscrollBehaviorX: 'contain',
                         scrollbarWidth: 'none',
                         '&::-webkit-scrollbar': { display: 'none' },
-                        cursor: { md: 'grab' },
+                        cursor: { xs: 'grab', md: 'default' },
                         '&:active': { cursor: { md: 'grabbing' } },
                         userSelect: 'none',
                     }}
@@ -348,7 +418,7 @@ const CategoryBar = ({
                                 }}
                             >
                                 {(() => {
-                                    const Icon = key ? CATEGORY_ICONS[key] ?? CategoryOutlinedIcon : CategoryOutlinedIcon;
+                                    const Icon = key ? CATEGORY_ICONS[key] ?? CategoryOutlinedIcon : AppsRoundedIcon;
                                     return (
                                         <Box
                                             component='span'
@@ -361,7 +431,7 @@ const CategoryBar = ({
                                                 height: 34,
                                                 flexShrink: 0,
                                                 borderRadius: '50%',
-                                                color: active ? '#fff' : BRAND.gold,
+                                                color: active ? '#fff' : (key ? (CATEGORY_COLORS[key] ?? BRAND.gold) : BRAND.saddle),
                                                 backgroundColor: active ? 'rgba(255,255,255,0.18)' : 'rgba(184,134,11,0.12)',
                                             }}
                                         >
@@ -408,6 +478,52 @@ const CategoryBar = ({
                     })}
                 </Box>
             </Box>
+            {selectedDefinition && selectedDefinition.subCategories.length > 0 && (
+                <Box
+                    role='group'
+                    aria-label={t('categories.subCategories', { defaultValue: 'الفئات الفرعية' })}
+                    sx={{
+                        mt: 1.25,
+                        p: { xs: 1.25, sm: 1.5 },
+                        borderRadius: '20px',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        bgcolor: 'background.paper',
+                        boxShadow: '0 18px 45px -30px rgba(92,58,18,0.45)',
+                    }}
+                >
+                    <Typography variant='subtitle2' fontWeight={850} sx={{ mb: 1 }}>
+                        {t(selectedDefinition.labelKey)} · {t('categories.subCategories', { defaultValue: 'الفئات الفرعية' })}
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexWrap: { xs: 'nowrap', sm: 'wrap' }, gap: 1, overflowX: { xs: 'auto', sm: 'visible' }, pb: { xs: 0.5, sm: 0 }, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+                        <ButtonBase
+                            type='button'
+                            aria-pressed={true}
+                            onClick={() => navigate(selectedDefinition.path)}
+                            sx={{ flex: '0 0 auto', minHeight: 44, px: 2, borderRadius: '999px', color: '#fff', background: BRAND.gradient, fontWeight: 850, whiteSpace: 'nowrap' }}
+                        >
+                            {i18n.language?.startsWith('en') ? 'All' : i18n.language?.startsWith('he') ? 'הכול' : 'الكل'} · {t(selectedDefinition.labelKey)}
+                        </ButtonBase>
+                        {selectedDefinition.subCategories.map((sub) => (
+                            <ButtonBase
+                                key={sub.value}
+                                type='button'
+                                aria-pressed={false}
+                                onClick={() => navigate(sub.path)}
+                                sx={{
+                                    flex: '0 0 auto', minHeight: 44, px: 2, borderRadius: '999px',
+                                    border: '1px solid', borderColor: 'divider', bgcolor: 'background.default',
+                                    color: 'text.primary', fontWeight: 700, whiteSpace: 'nowrap',
+                                    '&:hover': { borderColor: BRAND.gold, bgcolor: 'rgba(184,134,11,0.10)' },
+                                    '&.Mui-focusVisible': { outline: `3px solid ${BRAND.gold}`, outlineOffset: 2 },
+                                }}
+                            >
+                                {t(sub.labelKey, { defaultValue: sub.value })}
+                            </ButtonBase>
+                        ))}
+                    </Box>
+                </Box>
+            )}
         </Container>
     );
 };

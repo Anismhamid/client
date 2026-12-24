@@ -307,8 +307,10 @@ const FloatingChats = () => {
 
                                     flexDirection: 'column',
 
-                                    borderRadius: 1,
-
+                                    borderRadius: { xs: 0, sm: '24px' },
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    boxShadow: '0 28px 70px -34px rgba(92,58,18,0.55)',
                                     overflow: 'hidden',
 
                                     width: {
@@ -353,8 +355,8 @@ const FloatingChats = () => {
 
                                         px: 1.5,
 
-                                        bgcolor: 'background.paper',
-
+                                        background: 'linear-gradient(135deg, rgba(184,134,11,0.14), rgba(139,69,19,0.06))',
+                                        backgroundColor: 'background.paper',
                                         borderBottom: 1,
 
                                         borderColor: 'divider',

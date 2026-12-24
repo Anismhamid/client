@@ -1251,7 +1251,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                                 <Paper
                                     elevation={0}
                                     sx={{
-                                        p: '10px 14px',
+                                        p: { xs: '11px 14px', sm: '12px 16px' },
 
                                         minWidth: '80px',
 
@@ -1268,8 +1268,8 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                                         wordBreak: 'break-word',
 
                                         borderRadius: isMe
-                                            ? '18px 18px 4px 18px'
-                                            : '18px 18px 18px 4px',
+                                            ? '22px 22px 6px 22px'
+                                            : '22px 22px 22px 6px',
 
                                         background: isMe
                                             ? (theme) =>
@@ -1722,7 +1722,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
 
                                 py: 0.75,
 
-                                borderRadius: '18px 18px 18px 4px',
+                                borderRadius: '22px 22px 22px 6px',
 
                                 maxWidth: 'fit-content',
 
@@ -1748,7 +1748,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                                             width: 6,
                                             height: 6,
                                             borderRadius: '50%',
-                                            bgcolor: 'text.secondary',
+                                            bgcolor: 'primary.main',
                                             animation:
                                                 'typingBounce 1.2s infinite',
                                             animationDelay: `${i * 0.15}s`,
@@ -1814,9 +1814,9 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
 
                             boxShadow: 4,
 
-                            width: 38,
+                            width: 44,
 
-                            height: 38,
+                            height: 44,
 
                             transition: 'transform 0.15s',
 
@@ -1837,7 +1837,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
             <Box
                 sx={{
                     p: { xs: 1, sm: 1.5 },
-
+                    pb: { xs: 'max(8px, env(safe-area-inset-bottom))', sm: 1.5 },
                     bgcolor: 'background.paper',
 
                     borderTop: '1px solid',
@@ -1866,9 +1866,10 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
 
                         p: 0.75,
 
-                        borderRadius: 3,
+                        borderRadius: '26px',
 
-                        bgcolor: 'action.hover',
+                        bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(245,212,138,0.07)' : '#FFF9EF',
+                        boxShadow: '0 14px 34px -26px rgba(92,58,18,0.55)',
 
                         border: '1px solid',
 
@@ -1962,9 +1963,14 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
 
                                             color: 'primary.contrastText',
 
-                                            width: 34,
+                                            width: 44,
 
-                                            height: 34,
+                                            height: 44,
+                                            minWidth: 44,
+                                            minHeight: 44,
+                                            borderRadius: '50%',
+                                            background: 'linear-gradient(135deg, #B8860B 0%, #8B4513 100%)',
+                                            boxShadow: '0 12px 26px -14px rgba(139,69,19,0.8)',
 
                                             ml: 0.5,
 
@@ -1972,7 +1978,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                                                 'transform 0.15s, opacity 0.15s, background-color 0.15s',
 
                                             '&:hover': {
-                                                bgcolor: 'primary.dark',
+                                                background: 'linear-gradient(135deg, #C89412 0%, #9A4F16 100%)',
                                             },
 
                                             '&.Mui-disabled': {

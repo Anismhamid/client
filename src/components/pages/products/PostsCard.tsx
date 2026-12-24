@@ -70,7 +70,7 @@ export interface ChatUser {
 }
 
 const GRADIENT = 'linear-gradient(135deg, #B8860B 0%, #8B4513 100%)';
-const INK = '#12161C';
+const INK = '#2E2A26';
 
 const glassBtn = {
     width: 32,

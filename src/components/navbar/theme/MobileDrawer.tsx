@@ -91,21 +91,22 @@ const MobileDrawer: FunctionComponent<MobileDrawerProps> = ({
 
     // دالة موحدة لتنسيق روابط التنقل (تحل مشكلة التباين وتنظم الكود)
     const getNavItemStyle = (isDestructive = false) => ({
-        borderRadius: '8px',
+        borderRadius: '14px',
+        minHeight: 50,
         mb: 0.5,
         color: isDestructive
             ? 'error.main'
             : mode === 'dark'
-              ? '#e2e8f0'
-              : '#33415a',
+              ? '#FFF8EA'
+              : '#3C3A38',
         '& .MuiListItemIcon-root': {
             color: 'inherit',
             minWidth: 36,
         },
         '&.active': {
-            backgroundColor: alpha('#f59f0b', 0.15),
+            backgroundColor: alpha('#B8860B', 0.15),
             // إصلاح التباين: نص داكن على خلفية برتقالية شفافة
-            color: mode === 'dark' ? '#ffffff' : '#1A1E22',
+            color: mode === 'dark' ? '#ffffff' : '#2E2A26',
             fontWeight: 700,
         },
         '&:hover': {
@@ -458,7 +459,7 @@ const MobileDrawer: FunctionComponent<MobileDrawerProps> = ({
                             {mode === 'dark' ? (
                                 <Brightness4 sx={{ color: 'text.primary' }} />
                             ) : (
-                                <Brightness7 sx={{ color: '#ffb300' }} />
+                                <Brightness7 sx={{ color: '#B8860B' }} />
                             )}
                             <GradientSwitch
                                 checked={mode === 'dark'}

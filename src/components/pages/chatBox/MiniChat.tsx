@@ -64,10 +64,10 @@ const MiniChat = ({ user, onOpen, unreadCount }: Props) => {
 
                 py: 1,
                 cursor: 'pointer',
-                borderRadius: 2.5,
-                overflow: 'visible',
+                borderRadius: '22px',
                 border: '1px solid',
                 borderColor: 'divider',
+                overflow: 'visible',
                 bgcolor: 'background.paper',
                 boxShadow: 3,
                 transition:
@@ -106,7 +106,7 @@ const MiniChat = ({ user, onOpen, unreadCount }: Props) => {
                     sx={{
                         width: 40,
                         height: 40,
-                        bgcolor: 'primary.main',
+                        background: 'linear-gradient(135deg, #B8860B 0%, #8B4513 100%)',
                         fontSize: '0.9rem',
                         fontWeight: 600,
                         transition: 'transform 0.2s ease',

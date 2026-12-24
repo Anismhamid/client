@@ -30,7 +30,7 @@ import { getPlanById, PLANS } from '../../../interfaces/PlanConfig';
 
 /* ── design tokens ──────────────────────────────────────────── */
 const GOLD_GRADIENT = 'linear-gradient(135deg, #B8860B 0%, #8B4513 100%)';
-const AMBER = '#f59f0b';
+const AMBER = '#B8860B';
 
 /* ── Stat pill ──────────────────────────────────────────────── */
 function StatPill({

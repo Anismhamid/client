@@ -97,7 +97,8 @@ const ConversationItem = memo(
                         py: 1.75,
                         px: 2.5,
                         gap: 1.75,
-                        borderRadius: '14px',
+                        borderRadius: '18px',
+                        minHeight: 76,
                         mx: 1,
                         mb: 0.5,
                         transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -486,7 +487,7 @@ const ChatList: FunctionComponent<ChatListProps> = ({
                             </InputAdornment>
                         ) : undefined,
                         sx: {
-                            borderRadius: '12px',
+                            borderRadius: '20px',
                             bgcolor: alpha(theme.palette.action.hover, 0.06),
                             border: `1px solid ${alpha(theme.palette.divider, 0.08)}`,
                             fontSize: '0.85rem',
@@ -594,7 +595,7 @@ const ChatList: FunctionComponent<ChatListProps> = ({
                             sx={{
                                 width: 56,
                                 height: 56,
-                                borderRadius: '16px',
+                                borderRadius: '20px',
                                 bgcolor: alpha(
                                     theme.palette.primary.main,
                                     0.08,

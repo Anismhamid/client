@@ -1,7 +1,6 @@
 // Logo component with variants
 import { useState } from 'react';
 import {
-    alpha,
     Box,
     CardMedia,
     Typography,
@@ -22,7 +21,7 @@ const SafqaLogo = ({ onClick }: SafqaLogoProps) => {
     return (
         <Box
             component={m.div}
-            whileHover={{ scale: 1.1 }}
+            whileHover={{ scale: 1.045, y: -1 }}
             whileTap={{ scale: 0.98 }}
             onHoverStart={() => setIsHovered(true)}
             onHoverEnd={() => setIsHovered(false)}
@@ -40,7 +39,7 @@ const SafqaLogo = ({ onClick }: SafqaLogoProps) => {
                 component={m.div}
                 animate={{
                     rotate: isHovered ? [0, -5, 5, 0] : 0,
-                    borderRadius: isHovered ? '16px' : '12px',
+                    borderRadius: isHovered ? '20px' : '16px',
                 }}
                 transition={{ duration: 0.3 }}
                 sx={{
@@ -51,8 +50,11 @@ const SafqaLogo = ({ onClick }: SafqaLogoProps) => {
                     justifyContent: 'center',
                     textDecoration: 'none',
                     filter: isHovered
-                        ? `drop-shadow(5px 1px 2px ${alpha(theme.palette.common.black, 0.6)})`
-                        : `drop-shadow(5px 1px 2px ${alpha(theme.palette.common.black, 0.25)})`,
+                        ? 'drop-shadow(0 14px 22px rgba(139,69,19,0.38))'
+                        : 'drop-shadow(0 8px 16px rgba(139,69,19,0.24))',
+                    background: 'linear-gradient(145deg, rgba(245,212,138,0.34), rgba(255,255,255,0.08))',
+                    border: '1px solid rgba(184,134,11,0.22)',
+                    overflow: 'hidden',
                     transition: 'filter 0.3s ease',
                 }}
             >
@@ -70,7 +72,9 @@ const SafqaLogo = ({ onClick }: SafqaLogoProps) => {
                     <Typography
                         variant='h6'
                         sx={{
-                            fontWeight: 800,
+                            fontWeight: 900,
+                            fontSize: '1.45rem',
+                            letterSpacing: '-0.03em',
                             lineHeight: 1.2,
                             background: `linear-gradient(135deg, ${theme.palette.text.primary}, ${theme.palette.primary.main})`,
                             backgroundClip: 'text',

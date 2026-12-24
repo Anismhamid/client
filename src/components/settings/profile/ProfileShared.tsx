@@ -8,7 +8,7 @@ import { Posts } from '../../../interfaces/Posts';
 
 export const INK = '#12161C';
 export const INK_RAISED = '#1A212B';
-export const AMBER = '#f59f0b';
+export const AMBER = '#B8860B';
 export const AMBER_DEEP = '#9a6700';
 export const SUCCESS = '#22c55e';
 export const DANGER = '#ef4444';
