@@ -1,24 +1,29 @@
 // components/home/HeroSection.tsx
-import { Box, Button, Stack, Typography, alpha } from '@mui/material';
+import { Box, Button, ButtonBase, Stack, Typography, alpha, useTheme } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import VerifiedIcon from '@mui/icons-material/Verified';
-import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
-import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
+import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import {
-    ArticleOutlined,
-    NotificationsActiveOutlined,
-    Search,
-    WorkOutlineOutlined,
-} from '@mui/icons-material';
+import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined';
+import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
+import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
+import HandymanOutlinedIcon from '@mui/icons-material/HandymanOutlined';
+import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
+import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
+import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
+import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import PhoneIphoneOutlinedIcon from '@mui/icons-material/PhoneIphoneOutlined';
+import SearchIcon from '@mui/icons-material/Search';
+import StarOutlineRoundedIcon from '@mui/icons-material/StarOutlineRounded';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
+import { ArticleOutlined } from '@mui/icons-material';
 import { m } from 'framer-motion';
 import { useLocation, useNavigate, Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { useUser } from '../../../hooks/useUSer';
 import handleRTL from '../../../locales/handleRTL';
-import { path } from '../../../routes/routes';
-import SealBadge from './SealBadge';
+import { path, productsPathes } from '../../../routes/routes';
 import AISearch from '../../../atoms/AISearch';
 import { BRAND } from '../../navbar/theme/brand';
 
@@ -26,54 +31,38 @@ interface HeroSectionProps {
     onAddProduct: () => void;
 }
 
-const GOLD_LIGHT = '#f5d48a';
-
-const TRUST_ITEMS = [
-    {
-        icon: SupportAgentOutlinedIcon,
-        key: 'common.trust.support',
-        fallback: 'دعم ٢٤/٧',
-    },
-    {
-        icon: HandshakeOutlinedIcon,
-        key: 'common.trust.verifiedDeals',
-        fallback: 'صفقات موثوقة',
-    },
-];
-
-const QUICK_LINKS = [
-    {
-        to: '/jobs',
-        icon: WorkOutlineOutlined,
-        key: 'common.tabs.jobs',
-        fallback: 'الوظائف',
-    },
-    {
-        to: '/blog',
-        icon: ArticleOutlined,
-        key: 'common.tabs.blog',
-        fallback: 'مقالات',
-    },
-    {
-        to: '/saved-searches',
-        icon: NotificationsActiveOutlined,
-        key: 'common.tabs.mySmartSearch',
-        requiresLogin: true,
-        fallback: 'تنبيهاتي',
-    },
-];
-
 const fadeUp = (delay = 0) => ({
     initial: { opacity: 0, y: 14 },
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.5, delay },
 });
 
+const CATEGORY_SHORTCUTS = [
+    { to: productsPathes.cars, icon: DirectionsCarOutlinedIcon, key: 'categories.Cars.label', fallback: 'سيارات', bg: '#f7e7bd', color: '#8a6508' },
+    { to: productsPathes.realEstate, icon: ApartmentOutlinedIcon, key: 'categories.RealEstate.label', fallback: 'عقارات', bg: '#dcead8', color: '#3f6b3a' },
+    { to: '/category/Electronics/smartphones', icon: PhoneIphoneOutlinedIcon, key: 'hero.modern.phones', fallback: 'هواتف', bg: '#e4ddf5', color: '#5b4a8a' },
+    { to: productsPathes.furniture, icon: ChairOutlinedIcon, key: 'categories.Furniture.label', fallback: 'أثاث', bg: '#f6ddc8', color: '#8a4b1f' },
+    { to: path.jobs, icon: WorkOutlineOutlinedIcon, key: 'common.tabs.jobs', fallback: 'وظائف', bg: '#d9e8f5', color: '#315f86' },
+    // No dedicated public shops route exists yet; featured ads is where
+    // businesses promote their listings, so the shops tile lands there.
+    { to: path.FeaturedAds, icon: StorefrontOutlinedIcon, key: 'hero.modern.shops', fallback: 'محلات', bg: '#f8d9dc', color: '#8a3a44' },
+    { to: productsPathes.Services, icon: HandymanOutlinedIcon, key: 'categories.Services.label', fallback: 'خدمات', bg: '#d8eee7', color: '#2f6b5c' },
+    { to: path.DiscountsAndOffers, icon: LocalOfferOutlinedIcon, key: 'hero.modern.offers', fallback: 'عروض', bg: '#fbe7b8', color: '#8a6508' },
+];
+
+const FLOATING_CARDS = [
+    { to: productsPathes.cars, icon: DirectionsCarOutlinedIcon, key: 'categories.Cars.label', fallback: 'سيارات', top: '6%', insetInlineStart: '0%' },
+    { to: productsPathes.realEstate, icon: ApartmentOutlinedIcon, key: 'categories.RealEstate.label', fallback: 'عقارات', top: '34%', insetInlineEnd: '0%' },
+    { to: path.jobs, icon: WorkOutlineOutlinedIcon, key: 'common.tabs.jobs', fallback: 'وظائف', bottom: '8%', insetInlineStart: '4%' },
+];
+
 const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
     const { isLoggedIn } = useUser();
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { pathname } = useLocation();
+    const theme = useTheme();
+    const dark = theme.palette.mode === 'dark';
     const direction = handleRTL();
     const rtl = direction === 'rtl';
 
@@ -86,10 +75,44 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
         else navigate(path.Login, { state: { from: path.Home } });
     };
 
-    const arrowSx = {
-        fontSize: 16,
-        transform: rtl ? 'scaleX(-1)' : 'none',
+    const goProtected = (to: string) => {
+        if (isLoggedIn) navigate(to);
+        else navigate(path.Login, { state: { from: to } });
     };
+
+    const scrollToListings = () =>
+        document.getElementById('products-section')?.scrollIntoView({ behavior: 'smooth' });
+
+    const arrowSx = { fontSize: 16, transform: rtl ? 'scaleX(-1)' : 'none' };
+    const ink = dark ? '#fff8ea' : BRAND.brown;
+    const muted = dark ? 'rgba(255,248,234,0.76)' : 'rgba(60,58,56,0.72)';
+
+    const features = [
+        {
+            icon: CampaignOutlinedIcon,
+            title: t('hero.modern.featureFree', { defaultValue: 'نشر مجاني' }),
+            text: t('hero.modern.featureFreeText', { defaultValue: 'انشر إعلانك بدون أي تكلفة' }),
+            onClick: handleAddClick,
+        },
+        {
+            icon: ChatBubbleOutlineRoundedIcon,
+            title: t('hero.modern.featureChat', { defaultValue: 'شات فوري' }),
+            text: t('hero.modern.featureChatText', { defaultValue: 'تواصل مباشر مع المشترين والبائعين' }),
+            onClick: () => goProtected(path.Messages),
+        },
+        {
+            icon: NotificationsActiveOutlinedIcon,
+            title: t('hero.modern.featureAlerts', { defaultValue: 'تنبيهات بحث' }),
+            text: t('hero.modern.featureAlertsText', { defaultValue: 'احصل على إشعار عند توفر ما تبحث عنه' }),
+            onClick: () => goProtected(path.smartSearch),
+        },
+        {
+            icon: StarOutlineRoundedIcon,
+            title: t('hero.modern.featureRatings', { defaultValue: 'تقييمات بائعين' }),
+            text: t('hero.modern.featureRatingsText', { defaultValue: 'تسوّق بثقة مع تقييمات حقيقية' }),
+            onClick: scrollToListings,
+        },
+    ];
 
     return (
         <Box
@@ -98,360 +121,276 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
             sx={{
                 position: 'relative',
                 overflow: 'hidden',
-                borderBottom: '1px solid',
-                borderColor: alpha('#fff', 0.12),
-                background: (theme) => `
-                    radial-gradient(ellipse at ${rtl ? '82% 0%' : '18% 0%'}, ${alpha(BRAND.gold, theme.palette.mode === 'dark' ? 0.22 : 0.28)} 0%, transparent 38%),
-                    linear-gradient(125deg, #15191c 0%, #211b13 58%, #382516 100%)
-                `,
-                py: { xs: 4, sm: 6, md: 8 },
-                px: { xs: 2, sm: 3, md: 4 },
+                px: { xs: 1.5, sm: 3, md: 4 },
+                pt: { xs: 2.5, sm: 4, md: 6 },
+                pb: { xs: 3, md: 5 },
+                background: dark
+                    ? `radial-gradient(ellipse at ${rtl ? '85% 0%' : '15% 0%'}, ${alpha(BRAND.gold, 0.24)} 0%, transparent 42%), linear-gradient(140deg, #171310 0%, #241a10 60%, #33200f 100%)`
+                    : `radial-gradient(ellipse at ${rtl ? '85% 0%' : '15% 0%'}, ${alpha(BRAND.gold, 0.2)} 0%, transparent 42%), radial-gradient(ellipse at ${rtl ? '5% 90%' : '95% 90%'}, ${alpha('#8B4513', 0.12)} 0%, transparent 45%), linear-gradient(140deg, #fffaf0 0%, #fdf1dc 58%, #f9e7c8 100%)`,
             }}
         >
-            {/* Ledger texture */}
-            <Box
-                sx={{
-                    position: 'absolute',
-                    inset: 0,
-                    backgroundImage: BRAND.ledgerLines(0.05, 30),
-                    maskImage:
-                        'radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 85%)',
-                    WebkitMaskImage:
-                        'radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 85%)',
-                    pointerEvents: 'none',
-                }}
-            />
-
-            {/* Single warm glow on the title side */}
-            <Box
-                sx={{
-                    position: 'absolute',
-                    top: { xs: '5%', md: '15%' },
-                    [rtl ? 'right' : 'left']: { xs: '-25%', md: '-5%' },
-                    width: { xs: 340, md: 560 },
-                    height: { xs: 340, md: 560 },
-                    borderRadius: '50%',
-                    background:
-                        'radial-gradient(circle, rgba(184,134,11,0.18) 0%, transparent 65%)',
-                    filter: 'blur(30px)',
-                    pointerEvents: 'none',
-                }}
-            />
-
-            {/* ── Main split grid ──────────────────────────────── */}
-            <Box
-                sx={{
-                    position: 'relative',
-                    zIndex: 1,
-                    maxWidth: 1160,
-                    mx: 'auto',
-                    display: 'grid',
-                    gridTemplateColumns: {
-                        xs: 'minmax(0, 1fr)',
-                        lg: 'minmax(0, 1.1fr) minmax(0, 0.9fr)',
-                    },
-                    gap: { xs: 3.5, sm: 4.5, lg: 7 },
-                    alignItems: 'center',
-                }}
-            >
-                {/* ── Copy column ─────────────────────────────── */}
+            <Box sx={{ position: 'relative', zIndex: 1, maxWidth: 1180, mx: 'auto', minWidth: 0 }}>
                 <Box
                     sx={{
-                        minWidth: 0,
-                        textAlign: { xs: 'center', lg: rtl ? 'right' : 'left' },
+                        display: 'grid',
+                        gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.08fr) minmax(0,0.92fr)' },
+                        gap: { xs: 2.5, lg: 5 },
+                        alignItems: 'center',
                     }}
                 >
-                    {/* Eyebrow: site name */}
-                    <m.div {...fadeUp(0)}>
-                        <Box
-                            sx={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 1,
-                                px: 1.5,
-                                py: 0.75,
-                                mb: { xs: 2, sm: 3 },
-                                border: '1px solid rgba(255,255,255,0.2)',
-                                borderRadius: '999px',
-                                bgcolor: 'rgba(255,255,255,0.08)',
-                                backdropFilter: 'blur(6px)',
-                            }}
-                        >
-                            <SealBadge size={20} rotate={-8}>
-                                <VerifiedIcon sx={{ fontSize: 12 }} />
-                            </SealBadge>
+                    {/* Copy + search */}
+                    <Box sx={{ minWidth: 0, textAlign: { xs: 'center', lg: rtl ? 'right' : 'left' } }}>
+                        <m.div {...fadeUp(0)}>
+                            <Box
+                                sx={{
+                                    display: 'inline-flex', alignItems: 'center', gap: 0.75,
+                                    px: 1.75, py: 0.8, mb: { xs: 1.75, md: 2.5 },
+                                    borderRadius: '999px',
+                                    border: `1px solid ${alpha(BRAND.gold, dark ? 0.55 : 0.4)}`,
+                                    bgcolor: dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.72)',
+                                    color: ink,
+                                }}
+                            >
+                                <LocationOnRoundedIcon sx={{ fontSize: 17, color: BRAND.gold }} />
+                                <Typography variant='caption' sx={{ fontWeight: 800, fontSize: '0.8rem' }}>
+                                    {t('hero.modern.locationBadge', { defaultValue: 'أم الفحم والمنطقة | بيع، اشتري، واعثر على كل ما تحتاجه' })}
+                                </Typography>
+                            </Box>
+                        </m.div>
+
+                        <m.div {...fadeUp(0.06)}>
                             <Typography
-                                variant='caption'
+                                component='h1'
                                 sx={{
-                                    color: GOLD_LIGHT,
-                                    fontWeight: 700,
-                                    letterSpacing: 0.5,
-                                    fontSize: '0.78rem',
+                                    fontWeight: 900, lineHeight: 1.18, color: ink,
+                                    fontSize: { xs: '2.15rem', sm: '2.9rem', md: 'clamp(3.1rem, 4.6vw, 4.1rem)' },
+                                    mb: 1.5,
                                 }}
                             >
-                                {t('webPageName')} ·{' '}
-                                {t('TrustedOnlineMarketplace')}
+                                {t('hero.modern.titleLine1', { defaultValue: 'صفقتك القريبة' })}
+                                <Box component='span' sx={{ display: 'block', color: BRAND.gold }}>
+                                    {t('hero.modern.titleLine2', { defaultValue: 'تبدأ من هنا' })}
+                                </Box>
                             </Typography>
-                        </Box>
-                    </m.div>
+                        </m.div>
 
-                    {/* Value headline */}
-                    <m.div {...fadeUp(0.08)}>
-                        <Typography
-                            component='h1'
-                            sx={{
-                                fontWeight: 900,
-                                fontSize: {
-                                    xs: '2.2rem',
-                                    sm: '2.8rem',
-                                    md: 'clamp(3rem, 4.4vw, 3.9rem)',
-                                },
-                                lineHeight: 1.2,
-                                mb: { xs: 1.5, sm: 2 },
-                                color: 'common.white',
-                                maxWidth: 640,
-                                mx: { xs: 'auto', lg: 0 },
-                            }}
-                        >
-                            {t(
-                                'hero.title',
-                                'بيع واشتري بثقة، وخلّص صفقتك بسرعة',
-                            )}
-                        </Typography>
-                    </m.div>
+                        <m.div {...fadeUp(0.12)}>
+                            <Typography sx={{ color: muted, fontSize: { xs: '1rem', md: '1.12rem' }, lineHeight: 1.85, maxWidth: 560, mx: { xs: 'auto', lg: 0 }, mb: { xs: 2.25, md: 3 } }}>
+                                {t('hero.modern.subtitle', { defaultValue: 'انشر إعلانك مجانًا 100٪، تحكّم ببوستاتك، وتواصل مع المشترين عن طريق صفقة.' })}
+                            </Typography>
+                        </m.div>
 
-                    {/* Description */}
-                    <m.div {...fadeUp(0.14)}>
-                        <Typography
-                            variant='body1'
-                            sx={{
-                                color: 'rgba(255,255,255,0.76)',
-                                fontSize: { xs: '1rem', md: '1.1rem' },
-                                lineHeight: 1.8,
-                                mb: { xs: 3, sm: 4 },
-                                maxWidth: 500,
-                                mx: { xs: 'auto', lg: 0 },
-                            }}
-                        >
-                            {t('bestOffers')}
-                        </Typography>
-                    </m.div>
-
-                    {/* CTAs: one primary, one secondary */}
-                    <m.div {...fadeUp(0.2)}>
-                        <Stack
-                            direction={{ xs: 'column', sm: 'row' }}
-                            spacing={1.5}
-                            justifyContent={{ xs: 'center', lg: 'flex-start' }}
-                            sx={{ mb: { xs: 3, sm: 3.5 } }}
-                        >
-                            <Button
-                                variant='contained'
-                                size='large'
-                                aria-label={t('create-post')}
-                                title={t('create-post')}
-                                startIcon={<AddIcon />}
-                                onClick={handleAddClick}
+                        {/* Prominent search card */}
+                        <m.div {...fadeUp(0.18)}>
+                            <Box
                                 sx={{
-                                    px: 3.5,
-                                    py: 1.4,
-                                    borderRadius: '12px',
-                                    fontWeight: 700,
-                                    fontSize: '0.95rem',
-                                    background: BRAND.gradient,
-                                    boxShadow: `0 12px 28px -12px ${BRAND.ledger(0.6)}`,
-                                    '&:hover': {
-                                        boxShadow: `0 16px 32px -12px ${BRAND.ledger(0.7)}`,
-                                        background: BRAND.gradient,
-                                        filter: 'brightness(1.06)',
-                                    },
+                                    borderRadius: '22px',
+                                    p: { xs: 1.25, sm: 1.75 },
+                                    bgcolor: dark ? 'rgba(27,24,20,0.92)' : 'rgba(255,255,255,0.94)',
+                                    border: `1px solid ${alpha(BRAND.gold, dark ? 0.35 : 0.28)}`,
+                                    boxShadow: `0 24px 55px -28px ${alpha('#8B4513', dark ? 0.8 : 0.45)}`,
+                                    textAlign: rtl ? 'right' : 'left',
                                 }}
                             >
-                                {t('create-post')}
-                            </Button>
-                            <Button
-                                variant='outlined'
-                                size='large'
-                                aria-label={t('browse-posts') || 'تصفح المنتجات'}
-                                title={t('browse-posts') || 'تصفح المنتجات'}
-                                endIcon={<ArrowForwardRoundedIcon sx={arrowSx} />}
-                                onClick={() =>
-                                    document
-                                        .getElementById('products-section')
-                                        ?.scrollIntoView({ behavior: 'smooth' })
-                                }
-                                sx={{
-                                    px: 3.5,
-                                    py: 1.4,
-                                    borderRadius: '12px',
-                                    fontWeight: 600,
-                                    fontSize: '0.95rem',
-                                    borderWidth: '1.5px',
-                                    borderColor: 'rgba(255,255,255,0.38)',
-                                    color: 'common.white',
-                                    '&:hover': {
-                                        borderWidth: '1.5px',
-                                        borderColor: GOLD_LIGHT,
-                                        color: '#ffe9aa',
-                                        bgcolor: 'rgba(255,255,255,0.08)',
-                                    },
-                                }}
-                            >
-                                {t('browse-posts') || 'تصفح المنتجات'}
-                            </Button>
-                        </Stack>
-                    </m.div>
+                                <Typography sx={{ fontWeight: 800, color: ink, px: 1, pt: 0.5, fontSize: { xs: '0.98rem', md: '1.05rem' } }}>
+                                    {t('hero.searchTitle', { defaultValue: 'شو بدك تدور عليه؟' })}
+                                </Typography>
+                                <AISearch />
+                                <Stack direction='row' flexWrap='wrap' alignItems='center' gap={0.5} sx={{ px: 1, pb: 0.5 }}>
+                                    <Button
+                                        component={RouterLink}
+                                        to={path.smartSearch}
+                                        size='small'
+                                        startIcon={<SearchIcon sx={{ fontSize: 17 }} />}
+                                        endIcon={<ArrowForwardRoundedIcon sx={arrowSx} />}
+                                        sx={{ fontWeight: 800, color: BRAND.gold, minHeight: 40, '&:hover': { bgcolor: alpha(BRAND.gold, 0.09) } }}
+                                    >
+                                        {t('hero.smartSearch', { defaultValue: 'البحث الذكي' })}
+                                    </Button>
+                                    <Button component={RouterLink} to={path.jobs} size='small' startIcon={<WorkOutlineOutlinedIcon sx={{ fontSize: 17 }} />} sx={{ fontWeight: 700, color: muted, minHeight: 40 }}>
+                                        {t('common.tabs.jobs', { defaultValue: 'الوظائف' })}
+                                    </Button>
+                                    <Button component={RouterLink} to='/blog' size='small' startIcon={<ArticleOutlined sx={{ fontSize: 17 }} />} sx={{ fontWeight: 700, color: muted, minHeight: 40 }}>
+                                        {t('common.tabs.blog', { defaultValue: 'مقالات' })}
+                                    </Button>
+                                </Stack>
+                            </Box>
+                        </m.div>
 
-                    {/* Trust row */}
-                    <m.div {...fadeUp(0.26)}>
-                        <Stack
-                            direction='row'
-                            flexWrap='wrap'
-                            rowGap={1}
-                            columnGap={2.5}
-                            justifyContent={{ xs: 'center', lg: 'flex-start' }}
-                        >
-                            {TRUST_ITEMS.map(({ icon: Icon, key, fallback }) => (
-                                <Box
-                                    key={key}
+                        <m.div {...fadeUp(0.24)}>
+                            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} justifyContent={{ xs: 'center', lg: 'flex-start' }} sx={{ mt: { xs: 2.25, md: 3 } }}>
+                                <Button
+                                    variant='contained' size='large'
+                                    aria-label={t('hero.modern.publishFree', { defaultValue: 'انشر إعلانك مجانًا' })}
+                                    startIcon={<AddIcon />}
+                                    onClick={handleAddClick}
                                     sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: 0.75,
-                                        color: 'rgba(255,255,255,0.7)',
+                                        minHeight: 52, px: 3.5, borderRadius: '999px', fontWeight: 900, fontSize: '1rem',
+                                        background: BRAND.gradient, color: '#fff',
+                                        boxShadow: `0 14px 30px -14px ${alpha('#8B4513', 0.75)}`,
+                                        '&:hover': { background: BRAND.gradient, filter: 'brightness(1.07)' },
                                     }}
                                 >
-                                    <Icon
-                                        sx={{ fontSize: 17, color: GOLD_LIGHT }}
-                                    />
-                                    <Typography
-                                        variant='caption'
-                                        sx={{
-                                            fontWeight: 600,
-                                            fontSize: '0.78rem',
-                                        }}
-                                    >
-                                        {t(key, fallback)}
-                                    </Typography>
-                                </Box>
+                                    {t('hero.modern.publishFree', { defaultValue: 'انشر إعلانك مجانًا' })}
+                                </Button>
+                                <Button
+                                    variant='outlined' size='large'
+                                    endIcon={<ArrowForwardRoundedIcon sx={arrowSx} />}
+                                    onClick={scrollToListings}
+                                    sx={{
+                                        minHeight: 52, px: 3.25, borderRadius: '999px', fontWeight: 800, fontSize: '1rem',
+                                        borderWidth: '1.5px', borderColor: alpha(BRAND.brown, dark ? 0.7 : 0.35), color: ink,
+                                        bgcolor: dark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.55)',
+                                        '&:hover': { borderWidth: '1.5px', borderColor: BRAND.gold, bgcolor: alpha(BRAND.gold, 0.1) },
+                                    }}
+                                >
+                                    {t('browse-posts', { defaultValue: 'تصفح الإعلانات' })}
+                                </Button>
+                            </Stack>
+                        </m.div>
+                    </Box>
+
+                    {/* Logo character visual */}
+                    <m.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.15 }}>
+                        <Box sx={{ position: 'relative', minHeight: { xs: 210, sm: 300, lg: 460 }, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', minWidth: 0 }}>
+                            <Box
+                                aria-hidden
+                                sx={{
+                                    position: 'absolute', bottom: '4%', width: { xs: 240, sm: 340, lg: 440 }, height: { xs: 240, sm: 340, lg: 440 },
+                                    maxWidth: '92%', borderRadius: '50%',
+                                    background: `radial-gradient(circle, ${alpha(BRAND.gold, dark ? 0.34 : 0.3)} 0%, ${alpha(BRAND.gold, 0.08)} 58%, transparent 72%)`,
+                                    border: `1px solid ${alpha(BRAND.gold, 0.28)}`,
+                                }}
+                            />
+                            <Box
+                                component='img'
+                                src='/d3.png'
+                                alt={t('webPageName', { defaultValue: 'صفقة' })}
+                                sx={{
+                                    position: 'relative', zIndex: 1,
+                                    height: { xs: 205, sm: 300, lg: 450 }, width: 'auto', maxWidth: '78%',
+                                    objectFit: 'contain',
+                                    filter: `drop-shadow(0 24px 28px ${alpha('#8B4513', 0.28)})`,
+                                }}
+                            />
+                            <Box
+                                sx={{
+                                    position: 'absolute', zIndex: 2, top: { xs: '2%', lg: '8%' }, insetInlineEnd: { xs: '2%', lg: '4%' },
+                                    width: { xs: 92, lg: 122 }, height: { xs: 92, lg: 122 }, borderRadius: '50%',
+                                    display: 'grid', placeItems: 'center', textAlign: 'center', px: 1,
+                                    background: BRAND.gradient, color: '#fff',
+                                    border: '2px dashed rgba(255,255,255,0.75)', outline: `5px solid ${alpha(BRAND.gold, 0.22)}`,
+                                    boxShadow: `0 18px 36px -16px ${alpha('#8B4513', 0.8)}`,
+                                    transform: 'rotate(-6deg)',
+                                }}
+                            >
+                                <Typography sx={{ fontWeight: 900, lineHeight: 1.25, fontSize: { xs: '0.95rem', lg: '1.15rem' } }}>
+                                    {t('hero.modern.freeBadge', { defaultValue: 'مجاني 100٪' })}
+                                </Typography>
+                            </Box>
+                            {FLOATING_CARDS.map(({ to, icon: Icon, key, fallback, ...pos }) => (
+                                <ButtonBase
+                                    key={to + fallback}
+                                    component={RouterLink}
+                                    to={to}
+                                    aria-label={t(key, { defaultValue: fallback })}
+                                    sx={{
+                                        display: { xs: 'none', md: 'flex' },
+                                        position: 'absolute', zIndex: 2, ...pos,
+                                        alignItems: 'center', gap: 1, px: 1.75, py: 1.1, minHeight: 48,
+                                        borderRadius: '16px', fontWeight: 900, color: ink,
+                                        bgcolor: dark ? 'rgba(34,29,24,0.94)' : 'rgba(255,255,255,0.94)',
+                                        border: `1px solid ${alpha(BRAND.gold, 0.3)}`,
+                                        boxShadow: `0 16px 34px -18px ${alpha('#8B4513', 0.55)}`,
+                                        transition: 'transform 180ms ease, box-shadow 180ms ease',
+                                        '&:hover': { transform: 'translateY(-3px)' },
+                                        '&.Mui-focusVisible': { outline: `3px solid ${BRAND.gold}`, outlineOffset: 3 },
+                                    }}
+                                >
+                                    <Icon sx={{ color: BRAND.gold, fontSize: 24 }} />
+                                    {t(key, { defaultValue: fallback })}
+                                </ButtonBase>
                             ))}
-                        </Stack>
+                        </Box>
                     </m.div>
                 </Box>
 
-                {/* ── Search card: AISearch is the hero ───────── */}
-                <m.div
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.2 }}
+                {/* Category shortcuts */}
+                <Box
+                    component='nav'
+                    aria-label={t('categories.title', { defaultValue: 'الفئات' })}
+                    sx={{
+                        mt: { xs: 2.5, md: 4 }, p: { xs: 1.25, sm: 2 },
+                        borderRadius: '24px',
+                        bgcolor: dark ? 'rgba(30,26,21,0.88)' : 'rgba(255,255,255,0.9)',
+                        border: `1px solid ${alpha(BRAND.gold, dark ? 0.3 : 0.22)}`,
+                        boxShadow: `0 20px 45px -30px ${alpha('#8B4513', 0.5)}`,
+                    }}
                 >
-                    <Box
-                        sx={{
-                            minWidth: 0,
-                            position: 'relative',
-                            borderRadius: { xs: '20px', md: '26px' },
-                            p: { xs: 2.5, md: 3.5 },
-                            bgcolor: (theme) =>
-                                theme.palette.mode === 'dark'
-                                    ? '#1b1a17'
-                                    : '#fffdf8',
-                            border: '1px solid rgba(255,255,255,0.55)',
-                            boxShadow:
-                                '0 28px 80px -30px rgba(0,0,0,0.58), 0 0 0 1px rgba(255,255,255,0.08)',
-                            overflow: 'hidden',
-                            '&::before': {
-                                content: '""',
-                                position: 'absolute',
-                                top: 0,
-                                insetInlineStart: 0,
-                                insetInlineEnd: 0,
-                                height: 5,
-                                background:
-                                    'linear-gradient(90deg, #f3cb70 0%, #b8860b 46%, #8b4513 100%)',
-                            },
-                        }}
-                    >
-                        <Typography
-                            sx={{
-                                fontWeight: 800,
-                                fontSize: { xs: '1.05rem', md: '1.15rem' },
-                                mb: 2,
-                                color: 'text.primary',
-                            }}
-                        >
-                            {t('hero.searchTitle', 'شو بدك تدور عليه؟')}
-                        </Typography>
-
-                        <AISearch />
-
-                        <Button
-                            component={RouterLink}
-                            to={path.smartSearch}
-                            size='small'
-                            startIcon={<Search sx={{ fontSize: 18 }} />}
-                            endIcon={<ArrowForwardRoundedIcon sx={arrowSx} />}
-                            sx={{
-                                mt: 2,
-                                px: 0.5,
-                                fontWeight: 700,
-                                fontSize: '0.85rem',
-                                color: BRAND.gold,
-                                '&:hover': {
-                                    bgcolor: alpha(BRAND.gold, 0.08),
-                                },
-                            }}
-                        >
-                            {t('hero.smartSearch', 'البحث الذكي')}
-                        </Button>
-                    </Box>
-                </m.div>
-            </Box>
-
-            {/* ── Quick links strip ──────────────────────────── */}
-            <Stack
-                direction='row'
-                flexWrap='wrap'
-                justifyContent='center'
-                rowGap={0.5}
-                columnGap={{ xs: 0.5, sm: 2 }}
-                sx={{
-                    position: 'relative',
-                    zIndex: 1,
-                    maxWidth: 1160,
-                    mx: 'auto',
-                    mt: { xs: 4, md: 5 },
-                    pt: { xs: 2, md: 2.5 },
-                    borderTop: `1px solid ${alpha('#fff', 0.12)}`,
-                }}
-            >
-                {QUICK_LINKS.map(
-                    ({ to, icon: Icon, key, fallback, requiresLogin }) => {
-                        const locked = Boolean(requiresLogin && !isLoggedIn);
-                        return (
-                            <Button
-                                key={to}
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(4, minmax(0,1fr))', lg: 'repeat(8, minmax(0,1fr))' }, gap: { xs: 0.75, sm: 1.25 } }}>
+                        {CATEGORY_SHORTCUTS.map(({ to, icon: Icon, key, fallback, bg, color }) => (
+                            <ButtonBase
+                                key={fallback}
                                 component={RouterLink}
-                                to={locked ? path.Login : to}
-                                state={locked ? { from: to } : undefined}
-                                size='small'
-                                startIcon={<Icon sx={{ fontSize: 18 }} />}
+                                to={to}
+                                aria-label={t(key, { defaultValue: fallback })}
                                 sx={{
-                                    fontWeight: 600,
-                                    fontSize: '0.85rem',
-                                    whiteSpace: 'nowrap',
-                                    color: 'rgba(255,255,255,0.78)',
-                                    '&:hover': {
-                                        color: GOLD_LIGHT,
-                                        bgcolor: 'rgba(255,255,255,0.06)',
-                                    },
+                                    minWidth: 0, minHeight: { xs: 82, sm: 96 }, px: 0.5, py: 1.25,
+                                    flexDirection: 'column', gap: 0.9, borderRadius: '18px', color: ink,
+                                    transition: 'background-color 180ms ease, transform 180ms ease',
+                                    '&:hover': { bgcolor: alpha(BRAND.gold, dark ? 0.14 : 0.09), transform: 'translateY(-2px)' },
+                                    '&.Mui-focusVisible': { outline: `3px solid ${BRAND.gold}`, outlineOffset: 2 },
                                 }}
                             >
-                                {t(key, fallback)}
-                            </Button>
-                        );
-                    },
-                )}
-            </Stack>
+                                <Box sx={{ width: { xs: 48, sm: 56 }, height: { xs: 48, sm: 56 }, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: dark ? alpha(color, 0.28) : bg, color: dark ? '#f5d48a' : color }}>
+                                    <Icon sx={{ fontSize: { xs: 25, sm: 29 } }} />
+                                </Box>
+                                <Typography sx={{ fontWeight: 800, fontSize: { xs: '0.78rem', sm: '0.88rem' }, lineHeight: 1.3, textAlign: 'center', overflowWrap: 'anywhere' }}>
+                                    {t(key, { defaultValue: fallback })}
+                                </Typography>
+                            </ButtonBase>
+                        ))}
+                    </Box>
+                </Box>
+
+                {/* Feature strip */}
+                <Box
+                    sx={{
+                        mt: { xs: 2, md: 2.5 }, borderRadius: '22px', overflow: 'hidden',
+                        background: 'linear-gradient(120deg, #2b2118 0%, #3c3a38 55%, #4a2c12 100%)',
+                        color: '#fff8ea', boxShadow: `0 22px 45px -28px ${alpha('#3c3a38', 0.75)}`,
+                    }}
+                >
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', lg: 'repeat(4, minmax(0,1fr))' } }}>
+                        {features.map(({ icon: Icon, title, text, onClick }) => (
+                            <ButtonBase
+                                key={title}
+                                onClick={onClick}
+                                aria-label={title}
+                                sx={{
+                                    minWidth: 0, minHeight: 92, p: { xs: 1.75, md: 2.25 },
+                                    justifyContent: 'flex-start', textAlign: rtl ? 'right' : 'left', color: 'inherit',
+                                    borderInlineEnd: '1px solid rgba(255,248,234,0.1)',
+                                    borderBottom: { xs: '1px solid rgba(255,248,234,0.1)', lg: 'none' },
+                                    transition: 'background-color 180ms ease',
+                                    '&:hover': { bgcolor: 'rgba(255,248,234,0.07)' },
+                                    '&.Mui-focusVisible': { outline: `3px solid ${BRAND.gold}`, outlineOffset: -3 },
+                                }}
+                            >
+                                <Stack direction='row' alignItems='flex-start' gap={1.25} sx={{ minWidth: 0 }}>
+                                    <Box sx={{ flexShrink: 0, width: 42, height: 42, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: alpha(BRAND.gold, 0.22), color: '#f5d48a', border: `1px solid ${alpha(BRAND.gold, 0.45)}` }}>
+                                        <Icon sx={{ fontSize: 22 }} />
+                                    </Box>
+                                    <Box sx={{ minWidth: 0 }}>
+                                        <Typography sx={{ fontWeight: 900, fontSize: { xs: '0.92rem', md: '1rem' }, lineHeight: 1.35 }}>{title}</Typography>
+                                        <Typography sx={{ color: 'rgba(255,248,234,0.72)', fontSize: '0.78rem', lineHeight: 1.6, mt: 0.35 }}>{text}</Typography>
+                                    </Box>
+                                </Stack>
+                            </ButtonBase>
+                        ))}
+                    </Box>
+                </Box>
+            </Box>
         </Box>
     );
 };

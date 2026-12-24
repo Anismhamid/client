@@ -21,7 +21,26 @@
     "hero": {
     "title": "קנו ומכרו בביטחון, וסגרו עסקה במהירות",
     "searchTitle": "מה אתם מחפשים?",
-    "smartSearch": "חיפוש חכם"
+    "smartSearch": "חיפוש חכם",
+    "modern": {
+        "locationBadge": "אום אל-פחם והאזור | קנו, מכרו ומצאו את מה שאתם צריכים",
+        "titleLine1": "העסקה הקרובה שלכם",
+        "titleLine2": "מתחילה כאן",
+        "subtitle": "פרסמו מודעה בחינם 100%, נהלו את המודעות שלכם וצ׳אטו עם קונים דרך ספקא.",
+        "publishFree": "פרסמו מודעה בחינם",
+        "freeBadge": "חינם 100%",
+        "phones": "טלפונים",
+        "shops": "חנויות",
+        "offers": "מבצעים",
+        "featureFree": "פרסום חינם",
+        "featureFreeText": "פרסמו את המודעה שלכם ללא עלות",
+        "featureChat": "צ׳אט מיידי",
+        "featureChatText": "צ׳אט ישיר עם קונים ומוכרים",
+        "featureAlerts": "התראות חיפוש",
+        "featureAlertsText": "קבלו התראה כשמה שאתם מחפשים מופיע",
+        "featureRatings": "דירוגי מוכרים",
+        "featureRatingsText": "קנו בביטחון עם דירוגים אמיתיים"
+    }
 },
     "howItWorks": {
         "title": "איך מתבצעת העסקה?",

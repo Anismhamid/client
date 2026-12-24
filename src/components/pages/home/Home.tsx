@@ -299,7 +299,7 @@ const Home: FunctionComponent = () => {
                                     fontSize: '0.68rem',
                                 }}
                             >
-                                {t('home.listingEyebrow', 'استكشف السوق')}
+                                {t('hero.modern.locationBadge', 'أم الفحم والمنطقة')}
                             </Typography>
                             <Typography
                                 variant='h2'
@@ -311,8 +311,18 @@ const Home: FunctionComponent = () => {
                                     lineHeight: 1.15,
                                 }}
                             >
-                                {t('home.latestListings', 'أحدث الإعلانات')}
+                                {t('home.latestListings', 'أحدث الإعلانات قريبة منك')}
                             </Typography>
+                            <Box
+                                aria-hidden
+                                sx={{
+                                    width: 72,
+                                    height: 4,
+                                    mt: 1,
+                                    borderRadius: '999px',
+                                    background: BRAND.gradient,
+                                }}
+                            />
                         </Box>
                         <Divider
                             sx={{

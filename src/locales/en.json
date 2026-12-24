@@ -21,7 +21,26 @@
     "hero": {
     "title": "Buy and sell with confidence. Close your deal fast.",
     "searchTitle": "What are you looking for?",
-    "smartSearch": "Smart search"
+    "smartSearch": "Smart search",
+    "modern": {
+        "locationBadge": "Umm al-Fahm and the region | Buy, sell, and find what you need",
+        "titleLine1": "Your nearby deal",
+        "titleLine2": "starts here",
+        "subtitle": "Post your listing 100% free, manage your posts, and chat with buyers through Safqa.",
+        "publishFree": "Post your listing for free",
+        "freeBadge": "100% free",
+        "phones": "Phones",
+        "shops": "Shops",
+        "offers": "Offers",
+        "featureFree": "Free posting",
+        "featureFreeText": "Post your listing at no cost",
+        "featureChat": "Instant chat",
+        "featureChatText": "Chat directly with buyers and sellers",
+        "featureAlerts": "Search alerts",
+        "featureAlertsText": "Get notified when what you want appears",
+        "featureRatings": "Seller ratings",
+        "featureRatingsText": "Shop with confidence and real ratings"
+    }
 },
     "howItWorks": {
         "title": "How Does It Work?",

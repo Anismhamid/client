@@ -21,7 +21,26 @@
     "hero": {
     "title": "بيع واشتري, وخلص صفقتك بسرعة",
     "searchTitle": "شو بدك تشتري اليوم ؟",
-    "smartSearch": "البحث الذكي"
+    "smartSearch": "البحث الذكي",
+    "modern": {
+        "locationBadge": "أم الفحم والمنطقة | بيع، اشتري، واعثر على كل ما تحتاجه",
+        "titleLine1": "صفقتك القريبة",
+        "titleLine2": "تبدأ من هنا",
+        "subtitle": "انشر إعلانك مجانًا 100٪، تحكّم ببوستاتك، وتواصل مع المشترين عن طريق صفقة.",
+        "publishFree": "انشر إعلانك مجانًا",
+        "freeBadge": "مجاني 100٪",
+        "phones": "هواتف",
+        "shops": "محلات",
+        "offers": "عروض",
+        "featureFree": "نشر مجاني",
+        "featureFreeText": "انشر إعلانك بدون أي تكلفة",
+        "featureChat": "شات فوري",
+        "featureChatText": "تواصل مباشر مع المشترين والبائعين",
+        "featureAlerts": "تنبيهات بحث",
+        "featureAlertsText": "احصل على إشعار عند توفر ما تبحث عنه",
+        "featureRatings": "تقييمات بائعين",
+        "featureRatingsText": "تسوّق بثقة مع تقييمات حقيقية"
+    }
 },
     "howItWorks": {
         "title": "كيف تتم الصفقة؟",

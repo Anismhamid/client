@@ -8,6 +8,14 @@ import {
     useTheme,
 } from '@mui/material';
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
+import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
+import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined';
+import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
+import HandymanOutlinedIcon from '@mui/icons-material/HandymanOutlined';
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import PhoneIphoneOutlinedIcon from '@mui/icons-material/PhoneIphoneOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +40,17 @@ interface CategoryChip {
     label: string;
     count: number;
 }
+
+const CATEGORY_ICONS: Record<string, typeof CategoryOutlinedIcon> = {
+    Cars: DirectionsCarOutlinedIcon,
+    RealEstate: ApartmentOutlinedIcon,
+    Electronics: PhoneIphoneOutlinedIcon,
+    Furniture: ChairOutlinedIcon,
+    Services: HandymanOutlinedIcon,
+    House: HomeOutlinedIcon,
+    Jobs: WorkOutlineOutlinedIcon,
+    Business: StorefrontOutlinedIcon,
+};
 
 const CategoryBar = ({
     categories,
@@ -293,10 +312,10 @@ const CategoryBar = ({
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     gap: 1,
-                                    minHeight: 42,
+                                    minHeight: 52,
                                     px: { xs: 1.5, sm: 1.9 },
                                     py: 0.9,
-                                    borderRadius: '999px',
+                                    borderRadius: '18px',
                                     border: '1px solid',
                                     borderColor: active ? BRAND.brown : 'divider',
                                     color: active ? '#fff' : 'text.primary',
@@ -328,6 +347,28 @@ const CategoryBar = ({
                                     },
                                 }}
                             >
+                                {(() => {
+                                    const Icon = key ? CATEGORY_ICONS[key] ?? CategoryOutlinedIcon : CategoryOutlinedIcon;
+                                    return (
+                                        <Box
+                                            component='span'
+                                            aria-hidden
+                                            sx={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                width: 34,
+                                                height: 34,
+                                                flexShrink: 0,
+                                                borderRadius: '50%',
+                                                color: active ? '#fff' : BRAND.gold,
+                                                backgroundColor: active ? 'rgba(255,255,255,0.18)' : 'rgba(184,134,11,0.12)',
+                                            }}
+                                        >
+                                            <Icon sx={{ fontSize: 20 }} />
+                                        </Box>
+                                    );
+                                })()}
                                 <Box
                                     component='span'
                                     sx={{

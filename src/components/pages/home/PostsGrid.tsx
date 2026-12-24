@@ -176,7 +176,7 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
             {/* PRODUCTS */}
             <Container
                 maxWidth='lg'
-                sx={{ py: { xs: 3, md: 5 }, px: { xs: 1.5, sm: 2 } }}
+                sx={{ py: { xs: 3, md: 5 }, px: { xs: 1.5, sm: 3, md: 4 } }}
                 id='products-section'
             >
                 {!isEmpty && !loading && !error && (
