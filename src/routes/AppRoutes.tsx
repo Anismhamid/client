@@ -4,6 +4,7 @@ import {
     Navigate,
     generatePath,
     useLocation,
+    useNavigate,
     useNavigationType,
 } from 'react-router-dom';
 
@@ -60,6 +61,14 @@ const ForgotPassword = lazy(
 
 const SavedSearchesPage = lazy(
     () => import('../components/savedSearches/SavedSearchesPage'),
+);
+
+const NearbyDealsPage = lazy(
+    () => import('../components/pages/market/NearbyDealsPage'),
+);
+
+const WantedRequestsPage = lazy(
+    () => import('../components/pages/market/WantedRequestsPage'),
 );
 
 const ResetPassword = lazy(
@@ -298,7 +307,25 @@ interface AppRoutesProps {
 
 const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
     const location = useLocation();
+    const navigate = useNavigate();
     const navigationType = useNavigationType();
+    const { auth: sessionAuth } = useUser();
+
+    // Honour a stored post-login return target (e.g. /wanted): Login lands
+    // on Home, so once a session exists we continue to the stored page.
+    useEffect(() => {
+        if (!sessionAuth?._id || location.pathname !== path.Home) return;
+        let target: string | null = null;
+        try {
+            target = sessionStorage.getItem('safqa:returnTo');
+            if (target) sessionStorage.removeItem('safqa:returnTo');
+        } catch {
+            target = null;
+        }
+        if (target && target.startsWith('/') && target !== path.Home) {
+            navigate(target, { replace: true });
+        }
+    }, [sessionAuth?._id, location.pathname, navigate]);
     const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
@@ -335,6 +362,10 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
             <Route path={path.TermOfUse} element={<TermOfUse />} />
 
             <Route path={path.smartSearch} element={<SavedSearchesPage />} />
+
+            <Route path={path.Nearby} element={<NearbyDealsPage />} />
+
+            <Route path={path.Wanted} element={<WantedRequestsPage />} />
 
             <Route path='/blog' element={<BlogList />} />
             <Route path='/blog/new' element={<BlogEditor />} />

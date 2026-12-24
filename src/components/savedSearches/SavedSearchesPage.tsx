@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -8,8 +9,10 @@ import {
     Button,
     Card,
     CardContent,
+    Avatar,
     Chip,
     CircularProgress,
+    Collapse,
     Container,
     Divider,
     FormControl,
@@ -30,15 +33,21 @@ import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import SavedSearchOutlinedIcon from '@mui/icons-material/SavedSearchOutlined';
 import RefreshOutlinedIcon from '@mui/icons-material/Refresh';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import ExpandLessOutlinedIcon from '@mui/icons-material/ExpandLessOutlined';
+import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
 
 import {
     createSavedSearch,
     deleteSavedSearch,
+    getSavedSearchMatches,
     getSavedSearches,
     updateSavedSearch,
     type SavedSearch,
     type SavedSearchInput,
+    type SavedSearchMatch,
 } from '../../services/savedSearchService';
+import { getPostUrl } from '../pages/products/helpers/postUrl';
 // عدّل المسار لاسم ملف خدمة المدن عندك
 
 import { categoriesLogic, type CategoryValue } from '../../interfaces/postLogicMap';
@@ -81,8 +90,15 @@ const getErrorMessage = (error: unknown): string => {
 const formatPrice = (value?: number) =>
     value == null ? '' : `${value.toLocaleString('en-US')} ₪`;
 
+const matchImageUrl = (match: SavedSearchMatch): string =>
+    match.imageUrl ||
+    (typeof match.image === 'string' ? match.image : match.image?.url || '');
+
+const MAX_MATCH_PREVIEW = 6;
+
 const SavedSearchesPage = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const dir = i18n.dir();
 
     const [searches, setSearches] = useState<SavedSearch[]>([]);
     const [form, setForm] = useState<SavedSearchInput>(initialForm);
@@ -94,6 +110,18 @@ const SavedSearchesPage = () => {
 
     const [cities, setCities] = useState<string[]>([]);
     const [citiesLoading, setCitiesLoading] = useState(true);
+
+    // معاينة المطابقات: تُجلب عند الطلب فقط وتُحفظ محليًا لكل بحث
+    const [expandedId, setExpandedId] = useState<string | null>(null);
+    const [matchesById, setMatchesById] = useState<
+        Record<string, SavedSearchMatch[]>
+    >({});
+    const [matchesLoadingId, setMatchesLoadingId] = useState<string | null>(
+        null,
+    );
+    const [matchesErrorById, setMatchesErrorById] = useState<
+        Record<string, string>
+    >({});
 
     const [notice, setNotice] = useState<Notice | null>(null);
     const [noticeOpen, setNoticeOpen] = useState(false);
@@ -176,6 +204,117 @@ const SavedSearchesPage = () => {
             active = false;
         };
     }, []);
+
+    const formatMatchDate = useCallback(
+        (value?: string | null) => {
+            if (!value) return '';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+            return new Intl.DateTimeFormat(i18n.language, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+            }).format(date);
+        },
+        [i18n.language],
+    );
+
+    /** وصف مقروء لمعايير التنبيه كما حدّدها المستخدم في هذا البحث. */
+    const alertCriteria = useCallback(
+        (search: SavedSearch): string[] => {
+            const criteria: string[] = [];
+            if (search.keyword) {
+                criteria.push(
+                    t('ideas.savedSearch.criterionKeyword', {
+                        keyword: search.keyword,
+                        defaultValue: 'يحتوي «{{keyword}}»',
+                    }),
+                );
+            }
+            if (search.category) {
+                criteria.push(
+                    search.subCategory
+                        ? `${categoryLabel(search.category)} › ${subCategoryLabel(search.category, search.subCategory)}`
+                        : categoryLabel(search.category),
+                );
+            }
+            if (search.minPrice != null || search.maxPrice != null) {
+                criteria.push(
+                    [
+                        formatPrice(search.minPrice) ||
+                            t('ideas.savedSearch.noMinPrice', {
+                                defaultValue: 'دون حد أدنى',
+                            }),
+                        formatPrice(search.maxPrice) ||
+                            t('ideas.savedSearch.noMaxPrice', {
+                                defaultValue: 'دون حد أعلى',
+                            }),
+                    ].join(' – '),
+                );
+            }
+            if (search.location) criteria.push(search.location);
+            return criteria;
+        },
+        [categoryLabel, subCategoryLabel, t],
+    );
+
+    const loadMatches = useCallback(
+        async (searchId: string) => {
+            setMatchesLoadingId(searchId);
+            setMatchesErrorById((current) => {
+                const next = { ...current };
+                delete next[searchId];
+                return next;
+            });
+            try {
+                const result = await getSavedSearchMatches(searchId);
+                setMatchesById((current) => ({
+                    ...current,
+                    [searchId]: result.matches.slice(0, MAX_MATCH_PREVIEW),
+                }));
+                // حدّث العدّاد/آخر مطابقة إن أعادهما الخادم مع المعاينة
+                if (
+                    result.matchCount != null ||
+                    result.lastMatchedAt !== undefined
+                ) {
+                    setSearches((current) =>
+                        current.map((item) =>
+                            item._id === searchId
+                                ? {
+                                      ...item,
+                                      ...(result.matchCount != null
+                                          ? { matchCount: result.matchCount }
+                                          : {}),
+                                      ...(result.lastMatchedAt !== undefined
+                                          ? {
+                                                lastMatchedAt:
+                                                    result.lastMatchedAt,
+                                            }
+                                          : {}),
+                                  }
+                                : item,
+                        ),
+                    );
+                }
+            } catch (error) {
+                setMatchesErrorById((current) => ({
+                    ...current,
+                    [searchId]: getErrorMessage(error),
+                }));
+            } finally {
+                setMatchesLoadingId(null);
+            }
+        },
+        [],
+    );
+
+    const toggleMatches = (search: SavedSearch) => {
+        if (expandedId === search._id) {
+            setExpandedId(null);
+            return;
+        }
+        setExpandedId(search._id);
+        if (!matchesById[search._id]) void loadMatches(search._id);
+    };
 
     const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -306,6 +445,14 @@ const SavedSearchesPage = () => {
             setSearches((current) =>
                 current.filter((item) => item._id !== search._id),
             );
+            setMatchesById((current) => {
+                const next = { ...current };
+                delete next[search._id];
+                return next;
+            });
+            setExpandedId((current) =>
+                current === search._id ? null : current,
+            );
 
             showNotice({
                 message: 'تم حذف البحث المحفوظ.',
@@ -332,7 +479,7 @@ const SavedSearchesPage = () => {
     };
 
     return (
-        <Container maxWidth="md" sx={{ py: { xs: 2, md: 5 }, direction: 'rtl' }}>
+        <Container maxWidth="md" dir={dir} sx={{ py: { xs: 2, md: 5 } }}>
             <Stack spacing={3}>
                 <Box>
                     <Stack
@@ -408,6 +555,17 @@ const SavedSearchesPage = () => {
                         </Stack>
                     </CardContent>
                 </Card>
+
+                <Alert
+                    severity="info"
+                    icon={<NotificationsNoneOutlinedIcon />}
+                    sx={{ borderRadius: 3, alignItems: 'flex-start' }}
+                >
+                    {t('ideas.savedSearch.howAlertsWork', {
+                        defaultValue:
+                            'كيف يعمل التنبيه؟ عندما يُنشر إعلان جديد يطابق كل المعايير التي حددتها في البحث (الكلمة، الفئة والفرعية، نطاق السعر، والموقع)، يظهر هنا ضمن المطابقات وتصلك إشعاراته إن كانت مفعّلة. المعايير الفارغة تعني «الكل».',
+                    })}
+                </Alert>
 
                 {showForm && (
                     <Card
@@ -629,6 +787,15 @@ const SavedSearchesPage = () => {
                         {searches.map((search) => {
                             const notificationsOn =
                                 search.notificationsEnabled ?? true;
+                            const criteria = alertCriteria(search);
+                            const previewMatches = matchesById[search._id];
+                            const previewOpen = expandedId === search._id;
+                            const previewLoading =
+                                matchesLoadingId === search._id;
+                            const previewError = matchesErrorById[search._id];
+                            const lastMatched = formatMatchDate(
+                                search.lastMatchedAt,
+                            );
 
                             return (
                                 <Card
@@ -715,6 +882,340 @@ const SavedSearchesPage = () => {
                                                 )}
                                             </Stack>
 
+                                            {/* المطابقات ومعايير التنبيه */}
+                                            <Stack spacing={1}>
+                                                <Stack
+                                                    direction="row"
+                                                    flexWrap="wrap"
+                                                    alignItems="center"
+                                                    gap={1}
+                                                >
+                                                    <Chip
+                                                        size="small"
+                                                        color={
+                                                            (search.matchCount ??
+                                                                0) > 0
+                                                                ? 'primary'
+                                                                : 'default'
+                                                        }
+                                                        variant={
+                                                            (search.matchCount ??
+                                                                0) > 0
+                                                                ? 'filled'
+                                                                : 'outlined'
+                                                        }
+                                                        label={
+                                                            search.matchCount ==
+                                                            null
+                                                                ? t(
+                                                                      'ideas.savedSearch.matchCountUnknown',
+                                                                      {
+                                                                          defaultValue:
+                                                                              'المطابقات: —',
+                                                                      },
+                                                                  )
+                                                                : t(
+                                                                      'ideas.savedSearch.matchCount',
+                                                                      {
+                                                                          count: search.matchCount,
+                                                                          defaultValue:
+                                                                              '{{count}} مطابقة',
+                                                                      },
+                                                                  )
+                                                        }
+                                                    />
+                                                    <Typography
+                                                        variant="body2"
+                                                        color="text.secondary"
+                                                    >
+                                                        {lastMatched
+                                                            ? t(
+                                                                  'ideas.savedSearch.lastMatchedAt',
+                                                                  {
+                                                                      date: lastMatched,
+                                                                      defaultValue:
+                                                                          'آخر مطابقة: {{date}}',
+                                                                  },
+                                                              )
+                                                            : t(
+                                                                  'ideas.savedSearch.noMatchesYet',
+                                                                  {
+                                                                      defaultValue:
+                                                                          'لا مطابقة بعد — سننبهك عند أول إعلان مناسب.',
+                                                                  },
+                                                              )}
+                                                    </Typography>
+                                                </Stack>
+
+                                                <Typography
+                                                    variant="body2"
+                                                    color="text.secondary"
+                                                >
+                                                    {t(
+                                                        'ideas.savedSearch.alertCriteria',
+                                                        {
+                                                            criteria:
+                                                                criteria.length >
+                                                                0
+                                                                    ? criteria.join(
+                                                                          ' · ',
+                                                                      )
+                                                                    : t(
+                                                                          'ideas.savedSearch.anyListing',
+                                                                          {
+                                                                              defaultValue:
+                                                                                  'أي إعلان جديد',
+                                                                          },
+                                                                      ),
+                                                            defaultValue:
+                                                                'معايير التنبيه: {{criteria}}',
+                                                        },
+                                                    )}
+                                                </Typography>
+
+                                                <Box>
+                                                    <Button
+                                                        size="small"
+                                                        variant="outlined"
+                                                        aria-expanded={
+                                                            previewOpen
+                                                        }
+                                                        startIcon={
+                                                            previewOpen ? (
+                                                                <ExpandLessOutlinedIcon />
+                                                            ) : (
+                                                                <VisibilityOutlinedIcon />
+                                                            )
+                                                        }
+                                                        onClick={() =>
+                                                            toggleMatches(
+                                                                search,
+                                                            )
+                                                        }
+                                                    >
+                                                        {previewOpen
+                                                            ? t(
+                                                                  'ideas.savedSearch.hideMatches',
+                                                                  {
+                                                                      defaultValue:
+                                                                          'إخفاء المطابقات',
+                                                                  },
+                                                              )
+                                                            : t(
+                                                                  'ideas.savedSearch.previewMatches',
+                                                                  {
+                                                                      defaultValue:
+                                                                          'معاينة أحدث المطابقات',
+                                                                  },
+                                                              )}
+                                                    </Button>
+                                                </Box>
+
+                                                <Collapse
+                                                    in={previewOpen}
+                                                    unmountOnExit
+                                                >
+                                                    {previewLoading ? (
+                                                        <Stack
+                                                            direction="row"
+                                                            alignItems="center"
+                                                            spacing={1}
+                                                            sx={{ py: 1 }}
+                                                        >
+                                                            <CircularProgress
+                                                                size={20}
+                                                            />
+                                                            <Typography
+                                                                variant="body2"
+                                                                color="text.secondary"
+                                                            >
+                                                                {t(
+                                                                    'ideas.savedSearch.loadingMatches',
+                                                                    {
+                                                                        defaultValue:
+                                                                            'جارٍ جلب أحدث المطابقات…',
+                                                                    },
+                                                                )}
+                                                            </Typography>
+                                                        </Stack>
+                                                    ) : previewError ? (
+                                                        <Alert
+                                                            severity="warning"
+                                                            sx={{
+                                                                borderRadius: 2,
+                                                            }}
+                                                            action={
+                                                                <Button
+                                                                    size="small"
+                                                                    color="inherit"
+                                                                    onClick={() =>
+                                                                        void loadMatches(
+                                                                            search._id,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {t(
+                                                                        'ideas.savedSearch.retryMatches',
+                                                                        {
+                                                                            defaultValue:
+                                                                                'إعادة المحاولة',
+                                                                        },
+                                                                    )}
+                                                                </Button>
+                                                            }
+                                                        >
+                                                            {t(
+                                                                'ideas.savedSearch.matchesError',
+                                                                {
+                                                                    defaultValue:
+                                                                        'تعذّر جلب المطابقات الآن. بحثك المحفوظ وإشعاراته يعملان كالمعتاد.',
+                                                                },
+                                                            )}
+                                                        </Alert>
+                                                    ) : !previewMatches ||
+                                                      previewMatches.length ===
+                                                          0 ? (
+                                                        <Typography
+                                                            variant="body2"
+                                                            color="text.secondary"
+                                                            sx={{ py: 1 }}
+                                                        >
+                                                            {t(
+                                                                'ideas.savedSearch.noMatchesPreview',
+                                                                {
+                                                                    defaultValue:
+                                                                        'لا توجد إعلانات مطابقة حاليًا.',
+                                                                },
+                                                            )}
+                                                        </Typography>
+                                                    ) : (
+                                                        <Stack spacing={1}>
+                                                            {previewMatches.map(
+                                                                (
+                                                                    match,
+                                                                    index,
+                                                                ) => (
+                                                                    <Stack
+                                                                        key={
+                                                                            match._id ??
+                                                                            index
+                                                                        }
+                                                                        direction="row"
+                                                                        alignItems="center"
+                                                                        spacing={
+                                                                            1.5
+                                                                        }
+                                                                        sx={{
+                                                                            p: 1,
+                                                                            borderRadius: 2,
+                                                                            border: '1px solid',
+                                                                            borderColor:
+                                                                                'divider',
+                                                                        }}
+                                                                    >
+                                                                        <Avatar
+                                                                            variant="rounded"
+                                                                            src={matchImageUrl(
+                                                                                match,
+                                                                            )}
+                                                                            alt=""
+                                                                            sx={{
+                                                                                width: 52,
+                                                                                height: 52,
+                                                                                flexShrink: 0,
+                                                                            }}
+                                                                        />
+                                                                        <Box
+                                                                            sx={{
+                                                                                flex: 1,
+                                                                                minWidth: 0,
+                                                                            }}
+                                                                        >
+                                                                            <Typography
+                                                                                variant="body2"
+                                                                                fontWeight={
+                                                                                    700
+                                                                                }
+                                                                                noWrap
+                                                                            >
+                                                                                {match.product_name ||
+                                                                                    match.title ||
+                                                                                    t(
+                                                                                        'ideas.savedSearch.untitledMatch',
+                                                                                        {
+                                                                                            defaultValue:
+                                                                                                'إعلان مطابق',
+                                                                                        },
+                                                                                    )}
+                                                                            </Typography>
+                                                                            <Typography
+                                                                                variant="caption"
+                                                                                color="text.secondary"
+                                                                                sx={{
+                                                                                    display:
+                                                                                        'block',
+                                                                                }}
+                                                                            >
+                                                                                {[
+                                                                                    match.price !=
+                                                                                    null
+                                                                                        ? formatPrice(
+                                                                                              match.price,
+                                                                                          )
+                                                                                        : '',
+                                                                                    match.location ||
+                                                                                        '',
+                                                                                    formatMatchDate(
+                                                                                        match.createdAt,
+                                                                                    ),
+                                                                                ]
+                                                                                    .filter(
+                                                                                        Boolean,
+                                                                                    )
+                                                                                    .join(
+                                                                                        ' · ',
+                                                                                    )}
+                                                                            </Typography>
+                                                                        </Box>
+                                                                        {match._id && (
+                                                                            <Button
+                                                                                size="small"
+                                                                                component={
+                                                                                    Link
+                                                                                }
+                                                                                to={getPostUrl(
+                                                                                    {
+                                                                                        _id: match._id,
+                                                                                        product_name:
+                                                                                            match.product_name ||
+                                                                                            match.title,
+                                                                                        category:
+                                                                                            match.category,
+                                                                                        seller:
+                                                                                            typeof match.seller ===
+                                                                                            'object'
+                                                                                                ? match.seller
+                                                                                                : undefined,
+                                                                                    },
+                                                                                )}
+                                                                            >
+                                                                                {t(
+                                                                                    'ideas.savedSearch.viewMatch',
+                                                                                    {
+                                                                                        defaultValue:
+                                                                                            'عرض الإعلان',
+                                                                                    },
+                                                                                )}
+                                                                            </Button>
+                                                                        )}
+                                                                    </Stack>
+                                                                ),
+                                                            )}
+                                                        </Stack>
+                                                    )}
+                                                </Collapse>
+                                            </Stack>
+
                                             <Divider />
 
                                             <Stack
@@ -798,7 +1299,7 @@ const SavedSearchesPage = () => {
                         severity={notice.severity}
                         variant="filled"
                         onClose={() => setNoticeOpen(false)}
-                        sx={{ direction: 'rtl' }}
+                        sx={{ direction: dir }}
                     >
                         {notice.message}
                     </Alert>

@@ -59,6 +59,12 @@ import {
 } from '@mui/icons-material';
 import { compressImage, MAX_UPLOAD_BYTES } from './Compressimage';
 import { BRAND } from '../../../components/navbar/theme/brand';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import PriceInsightsCard from '../../../components/market/PriceInsightsCard';
+import {
+    getAiListingSuggestion,
+    type ListingSuggestion,
+} from '../../../services/marketInsights';
 
 interface PostFormProps {
     formik: FormikProps<Posts>;
@@ -1020,6 +1026,23 @@ const SalesSection = memo(function SalesSection({
     );
 });
 
+// ─── AI listing suggestion helpers ──────────────────────────────────────────
+const isValidCategory = (value?: string): value is CategoryValue =>
+    Boolean(value) && Object.keys(categoriesLogic).includes(value as string);
+
+const isValidSubcategory = (category: CategoryValue, value?: string) =>
+    Boolean(value) &&
+    Object.keys(categoriesLogic[category] ?? {}).includes(value as string);
+
+const suggestionPriceRange = (
+    suggestion: ListingSuggestion,
+): { min: number; max: number } | null => {
+    const range = suggestion.priceRange;
+    if (!range) return null;
+    const [min, max] = Array.isArray(range) ? range : [range.min, range.max];
+    return Number.isFinite(min) && Number.isFinite(max) ? { min, max } : null;
+};
+
 // ═══════════════════════════════════════════════════════════════════════════
 const PostForm: FunctionComponent<PostFormProps> = ({
     formik,
@@ -1027,10 +1050,11 @@ const PostForm: FunctionComponent<PostFormProps> = ({
     setImageFile,
     onHide,
     imageData,
+    imageFile,
     mode,
     wizard = false,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const formRef = useRef<HTMLFormElement>(null);
     // هدول stable بـ Formik 2.x (useEventCallback) — أساس الـ memo تحت
     const { setFieldValue, handleChange, handleBlur } = formik;
@@ -1038,6 +1062,18 @@ const PostForm: FunctionComponent<PostFormProps> = ({
     const [step, setStep] = useState(0);
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState('');
+
+    // اقتراح الذكاء الاصطناعي: اختياري، للمراجعة فقط، ولا يُطبَّق إلا صراحةً
+    const [aiHint, setAiHint] = useState('');
+    const [aiLoading, setAiLoading] = useState(false);
+    // حالة الاقتراح مربوطة برابط الصورة: صورة جديدة تُبطل الاقتراح القديم تلقائيًا
+    const [aiPanel, setAiPanel] = useState<{
+        imageUrl: string;
+        suggestion: ListingSuggestion | null;
+        error: string;
+        confirmOverwrite: boolean;
+        applied: boolean;
+    } | null>(null);
 
     const selectedSubcategory = formik.values.subcategory;
     const selectedCategory = formik.values.category as CategoryValue;
@@ -1160,6 +1196,151 @@ const PostForm: FunctionComponent<PostFormProps> = ({
         [setFieldValue],
     );
 
+    const uploadedImageUrl = formik.values.image?.url || imageData?.url || '';
+    const aiForCurrentImage =
+        aiPanel?.imageUrl === uploadedImageUrl ? aiPanel : null;
+    const aiSuggestion = aiForCurrentImage?.suggestion ?? null;
+    const aiError = aiForCurrentImage?.error ?? '';
+    const aiConfirmOverwrite = aiForCurrentImage?.confirmOverwrite ?? false;
+    const aiApplied = aiForCurrentImage?.applied ?? false;
+    const setAiConfirmOverwrite = useCallback(
+        (confirmOverwrite: boolean) =>
+            setAiPanel((current) =>
+                current && current.imageUrl === uploadedImageUrl
+                    ? { ...current, confirmOverwrite }
+                    : current,
+            ),
+        [uploadedImageUrl],
+    );
+
+    const requestAiSuggestion = useCallback(async () => {
+        if (!uploadedImageUrl || aiLoading) return;
+        setAiLoading(true);
+        setAiPanel({
+            imageUrl: uploadedImageUrl,
+            suggestion: null,
+            error: '',
+            confirmOverwrite: false,
+            applied: false,
+        });
+        try {
+            const suggestion = await getAiListingSuggestion({
+                imageUrl: uploadedImageUrl,
+                imageName: imageFile?.name,
+                hint: aiHint.trim() || undefined,
+                language: i18n.language,
+            });
+            setAiPanel({
+                imageUrl: uploadedImageUrl,
+                suggestion,
+                error: '',
+                confirmOverwrite: false,
+                applied: false,
+            });
+        } catch (error) {
+            console.error('AI listing suggestion failed:', error);
+            setAiPanel({
+                imageUrl: uploadedImageUrl,
+                suggestion: null,
+                error: t('ideas.aiSuggestion.failed', {
+                    defaultValue:
+                        'تعذّر توليد الاقتراح الآن. لا مشكلة — أكمل النموذج يدويًا كالمعتاد، أو حاول مرة أخرى.',
+                }),
+                confirmOverwrite: false,
+                applied: false,
+            });
+        } finally {
+            setAiLoading(false);
+        }
+    }, [aiHint, aiLoading, i18n.language, imageFile, t, uploadedImageUrl]);
+
+    /** هل سيستبدل التطبيق قيمًا كتبها المستخدم أصلًا؟ */
+    const aiWouldOverwrite = useMemo(() => {
+        if (!aiSuggestion) return false;
+        const values = formik.values;
+        const differs = (current: unknown, next: unknown) =>
+            Boolean(current) && String(current).trim() !== String(next ?? '').trim();
+        return (
+            differs(values.product_name, aiSuggestion.title) ||
+            differs(values.description, aiSuggestion.description) ||
+            (Number(values.price) > 0 &&
+                aiSuggestion.suggestedPrice != null &&
+                Number(values.price) !== aiSuggestion.suggestedPrice) ||
+            (Boolean(values.category) &&
+                isValidCategory(aiSuggestion.category) &&
+                values.category !== aiSuggestion.category)
+        );
+    }, [aiSuggestion, formik.values]);
+
+    const applyAiSuggestion = useCallback(() => {
+        if (!aiSuggestion) return;
+        // تأكيد صريح قبل استبدال ما كتبه المستخدم
+        if (aiWouldOverwrite && !aiConfirmOverwrite) {
+            setAiConfirmOverwrite(true);
+            return;
+        }
+
+        const title = aiSuggestion.title?.trim();
+        if (title) setFieldValue('product_name', title, false);
+
+        if (isValidCategory(aiSuggestion.category)) {
+            const category = aiSuggestion.category;
+            const subcategory = isValidSubcategory(
+                category,
+                aiSuggestion.subcategory,
+            )
+                ? (aiSuggestion.subcategory as string)
+                : Object.keys(categoriesLogic[category] ?? {})[0] || '';
+
+            // نظّف حقول الفرعية القديمة حتى لا تتسرّب قيم لفئة أخرى
+            const oldCategory = formik.values.category as CategoryValue;
+            const oldSubcategory = formik.values.subcategory;
+            if (
+                oldCategory &&
+                oldSubcategory &&
+                categoriesLogic[oldCategory]?.[oldSubcategory]
+            ) {
+                categoriesLogic[oldCategory][oldSubcategory].forEach(
+                    (field) => {
+                        let defaultValue: unknown = '';
+                        if (field.type === 'boolean') defaultValue = false;
+                        if (field.type === 'array') defaultValue = [];
+                        setFieldValue(field.name, defaultValue, false);
+                    },
+                );
+            }
+
+            setFieldValue('category', category, false);
+            setFieldValue('subcategory', subcategory, false);
+            setFieldValue('type', subcategory, false);
+        }
+
+        const description = aiSuggestion.description?.trim();
+        if (description) {
+            setFieldValue('description', description.slice(0, 500), false);
+        }
+
+        const price = aiSuggestion.suggestedPrice;
+        if (price != null && Number.isFinite(price) && price > 0) {
+            setFieldValue('price', Math.round(price * 100) / 100, false);
+        }
+
+        // آخر تحديث مع validation حتى تظهر أي أخطاء متبقية فورًا
+        void formik.validateForm();
+        setAiPanel((current) =>
+            current
+                ? { ...current, confirmOverwrite: false, applied: true }
+                : current,
+        );
+    }, [
+        aiConfirmOverwrite,
+        aiSuggestion,
+        aiWouldOverwrite,
+        formik,
+        setAiConfirmOverwrite,
+        setFieldValue,
+    ]);
+
     const dynamicFields = useMemo((): DynamicField[] => {
         const category = formik.values.category as CategoryValue;
         if (!category) return [];
@@ -1266,6 +1447,21 @@ const PostForm: FunctionComponent<PostFormProps> = ({
         />
     ) : null;
 
+    const priceInsights =
+        formik.values.category && formik.values.subcategory ? (
+            <PriceInsightsCard
+                category={formik.values.category}
+                subcategory={formik.values.subcategory}
+                location={formik.values.location || undefined}
+                currentPrice={
+                    Number(formik.values.price) > 0
+                        ? Number(formik.values.price)
+                        : undefined
+                }
+                excludePostId={formik.values._id || undefined}
+            />
+        ) : null;
+
     const basicSection = (
         <Section
             icon={<ShoppingBag sx={{ fontSize: 16 }} />}
@@ -1273,6 +1469,7 @@ const PostForm: FunctionComponent<PostFormProps> = ({
         >
             {nameField}
             {!wizard && priceField}
+            {!wizard && priceInsights}
         </Section>
     );
 
@@ -1283,6 +1480,7 @@ const PostForm: FunctionComponent<PostFormProps> = ({
                 label={t('modals.addProductModal.price')}
             >
                 {priceField}
+                {priceInsights}
             </Section>
             <SectionDivider />
         </>
@@ -1409,6 +1607,361 @@ const PostForm: FunctionComponent<PostFormProps> = ({
         />
     );
 
+
+    const aiRange = aiSuggestion ? suggestionPriceRange(aiSuggestion) : null;
+    const aiConfidence =
+        aiSuggestion?.confidence == null
+            ? null
+            : Math.round(
+                  Math.min(
+                      100,
+                      Math.max(
+                          0,
+                          aiSuggestion.confidence <= 1
+                              ? aiSuggestion.confidence * 100
+                              : aiSuggestion.confidence,
+                      ),
+                  ),
+              );
+    const aiCategoryValid = aiSuggestion
+        ? isValidCategory(aiSuggestion.category)
+        : false;
+    const aiSubcategoryValid =
+        aiSuggestion && aiCategoryValid
+            ? isValidSubcategory(
+                  aiSuggestion.category as CategoryValue,
+                  aiSuggestion.subcategory,
+              )
+            : false;
+
+    const aiSection =
+        mode === 'add' && uploadedImageUrl && !uploading ? (
+            <Section
+                icon={<AutoAwesomeIcon sx={{ fontSize: 16 }} />}
+                label={t('ideas.aiSuggestion.title', {
+                    defaultValue: 'اقتراح بالذكاء الاصطناعي',
+                })}
+            >
+                <Typography variant='body2' color='text.secondary'>
+                    {t('ideas.aiSuggestion.description', {
+                        defaultValue:
+                            'اختياري: نحلّل الصورة ونقترح عنوانًا وفئة ووصفًا وسعرًا. تراجع الاقتراح وتطبّقه بنفسك — لا يُنشر شيء تلقائيًا.',
+                    })}
+                </Typography>
+
+                <TextField
+                    size='small'
+                    fullWidth
+                    value={aiHint}
+                    onChange={(event) => setAiHint(event.target.value)}
+                    disabled={aiLoading}
+                    label={t('ideas.aiSuggestion.hintLabel', {
+                        defaultValue: 'تلميح اختياري (مثال: الحالة، الماركة)',
+                    })}
+                    inputProps={{ maxLength: 200 }}
+                />
+
+                <Button
+                    type='button'
+                    variant='outlined'
+                    onClick={() => void requestAiSuggestion()}
+                    disabled={aiLoading}
+                    startIcon={
+                        aiLoading ? (
+                            <CircularProgress size={18} color='inherit' />
+                        ) : (
+                            <AutoAwesomeIcon />
+                        )
+                    }
+                    sx={{
+                        alignSelf: 'flex-start',
+                        borderRadius: '12px',
+                        fontWeight: 700,
+                        textTransform: 'none',
+                        borderColor: BRAND.brown,
+                        color: BRAND.brown,
+                    }}
+                >
+                    {aiLoading
+                        ? t('ideas.aiSuggestion.loading', {
+                              defaultValue: 'جارٍ تحليل الصورة…',
+                          })
+                        : aiSuggestion
+                          ? t('ideas.aiSuggestion.retry', {
+                                defaultValue: 'اقتراح جديد',
+                            })
+                          : t('ideas.aiSuggestion.button', {
+                                defaultValue: 'اقتراح بالذكاء الاصطناعي',
+                            })}
+                </Button>
+
+                {aiError && (
+                    <Alert severity='warning' sx={{ borderRadius: '12px' }}>
+                        {aiError}
+                    </Alert>
+                )}
+
+                {aiSuggestion && (
+                    <Box
+                        sx={{
+                            p: 2,
+                            borderRadius: '14px',
+                            border: '1px solid',
+                            borderColor: (th: Theme) =>
+                                alpha(th.palette.primary.main, 0.35),
+                            bgcolor: (th: Theme) =>
+                                alpha(th.palette.primary.main, 0.05),
+                        }}
+                    >
+                        <Stack spacing={1.25}>
+                            <Stack
+                                direction='row'
+                                flexWrap='wrap'
+                                useFlexGap
+                                gap={1}
+                                alignItems='center'
+                            >
+                                <Typography
+                                    variant='subtitle2'
+                                    fontWeight={800}
+                                >
+                                    {t('ideas.aiSuggestion.reviewTitle', {
+                                        defaultValue: 'راجع الاقتراح قبل تطبيقه',
+                                    })}
+                                </Typography>
+                                {aiSuggestion.needsReview && (
+                                    <Chip
+                                        size='small'
+                                        color='warning'
+                                        variant='outlined'
+                                        label={t(
+                                            'ideas.aiSuggestion.needsReview',
+                                            {
+                                                defaultValue: 'يحتاج مراجعتك',
+                                            },
+                                        )}
+                                    />
+                                )}
+                                {aiConfidence != null && (
+                                    <Chip
+                                        size='small'
+                                        variant='outlined'
+                                        label={t(
+                                            'ideas.aiSuggestion.confidence',
+                                            {
+                                                confidence: aiConfidence,
+                                                defaultValue:
+                                                    'الثقة {{confidence}}٪',
+                                            },
+                                        )}
+                                    />
+                                )}
+                            </Stack>
+
+                            {aiSuggestion.title && (
+                                <Typography variant='body2'>
+                                    <strong>
+                                        {t('ideas.aiSuggestion.fieldTitle', {
+                                            defaultValue: 'العنوان:',
+                                        })}
+                                    </strong>{' '}
+                                    {aiSuggestion.title}
+                                </Typography>
+                            )}
+
+                            {aiSuggestion.category && (
+                                <Typography variant='body2'>
+                                    <strong>
+                                        {t(
+                                            'ideas.aiSuggestion.fieldCategory',
+                                            { defaultValue: 'الفئة:' },
+                                        )}
+                                    </strong>{' '}
+                                    {aiCategoryValid
+                                        ? t(
+                                              `categories.${aiSuggestion.category}.label`,
+                                              {
+                                                  defaultValue:
+                                                      aiSuggestion.category,
+                                              },
+                                          )
+                                        : aiSuggestion.category}
+                                    {aiSuggestion.subcategory &&
+                                        ` › ${
+                                            aiSubcategoryValid
+                                                ? t(
+                                                      `categories.${aiSuggestion.category}.subCategories.${aiSuggestion.subcategory}`,
+                                                      {
+                                                          defaultValue:
+                                                              aiSuggestion.subcategory,
+                                                      },
+                                                  )
+                                                : aiSuggestion.subcategory
+                                        }`}
+                                </Typography>
+                            )}
+
+                            {!aiCategoryValid && aiSuggestion.category && (
+                                <Alert
+                                    severity='info'
+                                    sx={{ borderRadius: '10px' }}
+                                >
+                                    {t(
+                                        'ideas.aiSuggestion.invalidCategory',
+                                        {
+                                            defaultValue:
+                                                'الفئة المقترحة غير موجودة في فئات صفقة، لذا لن نغيّر فئتك الحالية عند التطبيق.',
+                                        },
+                                    )}
+                                </Alert>
+                            )}
+                            {aiCategoryValid &&
+                                aiSuggestion.subcategory &&
+                                !aiSubcategoryValid && (
+                                    <Alert
+                                        severity='info'
+                                        sx={{ borderRadius: '10px' }}
+                                    >
+                                        {t(
+                                            'ideas.aiSuggestion.invalidSubcategory',
+                                            {
+                                                defaultValue:
+                                                    'الفئة الفرعية المقترحة غير متاحة، لذا سنختار أول فرعية صالحة ويمكنك تغييرها.',
+                                            },
+                                        )}
+                                    </Alert>
+                                )}
+
+                            {aiSuggestion.description && (
+                                <Typography
+                                    variant='body2'
+                                    color='text.secondary'
+                                >
+                                    {aiSuggestion.description}
+                                </Typography>
+                            )}
+
+                            {(aiSuggestion.suggestedPrice != null ||
+                                aiRange) && (
+                                <Typography variant='body2'>
+                                    <strong>
+                                        {t('ideas.aiSuggestion.fieldPrice', {
+                                            defaultValue: 'السعر المقترح:',
+                                        })}
+                                    </strong>{' '}
+                                    {aiSuggestion.suggestedPrice != null
+                                        ? `${aiSuggestion.suggestedPrice.toLocaleString('en-US')} ₪`
+                                        : ''}
+                                    {aiRange &&
+                                        ` (${t('ideas.aiSuggestion.priceRange', {
+                                            min: aiRange.min.toLocaleString(
+                                                'en-US',
+                                            ),
+                                            max: aiRange.max.toLocaleString(
+                                                'en-US',
+                                            ),
+                                            defaultValue:
+                                                'النطاق {{min}}–{{max}} ₪',
+                                        })})`}
+                                </Typography>
+                            )}
+
+                            {aiSuggestion.source && (
+                                <Typography
+                                    variant='caption'
+                                    color='text.disabled'
+                                >
+                                    {t('ideas.aiSuggestion.source', {
+                                        source: aiSuggestion.source,
+                                        defaultValue: 'المصدر: {{source}}',
+                                    })}
+                                </Typography>
+                            )}
+
+                            {aiApplied ? (
+                                <Alert
+                                    severity='success'
+                                    sx={{ borderRadius: '10px' }}
+                                >
+                                    {t('ideas.aiSuggestion.applied', {
+                                        defaultValue:
+                                            'طُبّق الاقتراح على النموذج. راجع الحقول وعدّل ما تريد قبل النشر.',
+                                    })}
+                                </Alert>
+                            ) : aiConfirmOverwrite ? (
+                                <Alert
+                                    severity='warning'
+                                    sx={{ borderRadius: '10px' }}
+                                    action={
+                                        <Stack direction='row' gap={0.5}>
+                                            <Button
+                                                size='small'
+                                                color='inherit'
+                                                onClick={applyAiSuggestion}
+                                            >
+                                                {t(
+                                                    'ideas.aiSuggestion.confirmOverwrite',
+                                                    {
+                                                        defaultValue:
+                                                            'نعم، استبدل',
+                                                    },
+                                                )}
+                                            </Button>
+                                            <Button
+                                                size='small'
+                                                color='inherit'
+                                                onClick={() =>
+                                                    setAiConfirmOverwrite(
+                                                        false,
+                                                    )
+                                                }
+                                            >
+                                                {t(
+                                                    'ideas.aiSuggestion.keepMine',
+                                                    {
+                                                        defaultValue:
+                                                            'احتفظ بنصّي',
+                                                    },
+                                                )}
+                                            </Button>
+                                        </Stack>
+                                    }
+                                >
+                                    {t('ideas.aiSuggestion.overwriteWarning', {
+                                        defaultValue:
+                                            'لديك قيم كتبتها بنفسك، وتطبيق الاقتراح سيستبدلها. هل أنت متأكد؟',
+                                    })}
+                                </Alert>
+                            ) : (
+                                <Button
+                                    type='button'
+                                    variant='contained'
+                                    onClick={applyAiSuggestion}
+                                    disableElevation
+                                    sx={{
+                                        alignSelf: 'flex-start',
+                                        borderRadius: '12px',
+                                        fontWeight: 700,
+                                        textTransform: 'none',
+                                        background: BRAND.gradient,
+                                        color: '#fff',
+                                        '&:hover': {
+                                            background: BRAND.gradient,
+                                            filter: 'brightness(1.08)',
+                                        },
+                                    }}
+                                >
+                                    {t('ideas.aiSuggestion.apply', {
+                                        defaultValue: 'تطبيق الاقتراح',
+                                    })}
+                                </Button>
+                            )}
+                        </Stack>
+                    </Box>
+                )}
+            </Section>
+        ) : null;
+
     const salesSection = (
         <SalesSection
             inStock={Boolean(formik.values.in_stock)}
@@ -1444,6 +1997,7 @@ const PostForm: FunctionComponent<PostFormProps> = ({
                     {step === 0 && (
                         <>
                             {imageSection}
+                            {aiSection}
                             <SectionDivider />
                             {basicSection}
                         </>
@@ -1521,6 +2075,7 @@ const PostForm: FunctionComponent<PostFormProps> = ({
                     {descriptionSection}
                     <SectionDivider />
                     {imageSection}
+                    {aiSection}
                     <SectionDivider />
                     {salesSection}
 

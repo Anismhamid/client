@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../../helpers/dateAndPriceFormat';
 import { path } from '../../../routes/routes';
 import { ProfileUser, LevelResult, INK, BRAND_GRADIENT, getCompletionColor, AMBER, DANGER, SUCCESS, DISPLAY_FONT, StarRow } from './ProfileShared';
+import TrustedSellerBadge from '../../market/TrustedSellerBadge';
 
 
 export interface HeroStats {
@@ -530,6 +531,20 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
                                 }}
                             />
                         </Stack>
+
+                        {user.slug && (
+                            <Box
+                                sx={{
+                                    mt: 1.75,
+                                    maxWidth: 460,
+                                    mx: { xs: 'auto', sm: 0 },
+                                    color: INK,
+                                    textAlign: 'start',
+                                }}
+                            >
+                                <TrustedSellerBadge identifier={user.slug} />
+                            </Box>
+                        )}
 
                         {contacts.length > 0 && (
                             <Stack

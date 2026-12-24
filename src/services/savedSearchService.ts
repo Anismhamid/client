@@ -16,7 +16,88 @@ export interface SavedSearch extends SavedSearchInput {
     _id: string;
     createdAt?: string;
     updatedAt?: string;
+    /** عدد الإعلانات المطابقة حاليًا (يضيفه الخادم لقائمة البحث المحفوظ). */
+    matchCount?: number;
+    /** تاريخ أحدث إعلان مطابق، إن وُجد. */
+    lastMatchedAt?: string | null;
 }
+
+/** إعلان مطابق لبحث محفوظ — الحقول اختيارية لأن الخادم قد يرسل نسخة مختصرة. */
+export interface SavedSearchMatch {
+    _id?: string;
+    product_name?: string;
+    title?: string;
+    price?: number;
+    location?: string;
+    category?: string;
+    subcategory?: string;
+    subCategory?: string;
+    createdAt?: string;
+    image?: { url?: string } | string;
+    imageUrl?: string;
+    seller?: { slug?: string } | string | null;
+}
+
+export interface SavedSearchMatchesResult {
+    matches: SavedSearchMatch[];
+    matchCount?: number;
+    lastMatchedAt?: string | null;
+}
+
+interface SavedSearchMatchesResponse {
+    matches?: SavedSearchMatch[];
+    posts?: SavedSearchMatch[];
+    results?: SavedSearchMatch[];
+    data?:
+        | SavedSearchMatch[]
+        | {
+              matches?: SavedSearchMatch[];
+              posts?: SavedSearchMatch[];
+              results?: SavedSearchMatch[];
+              matchCount?: number;
+              lastMatchedAt?: string | null;
+          };
+    matchCount?: number;
+    lastMatchedAt?: string | null;
+}
+
+const normalizeMatches = (
+    data: SavedSearchMatchesResponse | SavedSearchMatch[],
+): SavedSearchMatchesResult => {
+    if (Array.isArray(data)) return { matches: data };
+
+    const nested =
+        data.data && !Array.isArray(data.data) ? data.data : undefined;
+    const matches =
+        data.matches ??
+        data.posts ??
+        data.results ??
+        (Array.isArray(data.data) ? data.data : undefined) ??
+        nested?.matches ??
+        nested?.posts ??
+        nested?.results ??
+        [];
+
+    return {
+        matches: Array.isArray(matches) ? matches : [],
+        matchCount: data.matchCount ?? nested?.matchCount,
+        lastMatchedAt: data.lastMatchedAt ?? nested?.lastMatchedAt,
+    };
+};
+
+/**
+ * Latest posts matching a saved search (preview on demand).
+ * Backend endpoint: GET /saved-searches/:id/matches
+ */
+export const getSavedSearchMatches = async (
+    searchId: string,
+): Promise<SavedSearchMatchesResult> => {
+    const response = await api.get<
+        SavedSearchMatchesResponse | SavedSearchMatch[]
+    >(`/saved-searches/${encodeURIComponent(searchId)}/matches`);
+
+    return normalizeMatches(response.data);
+};
 
 interface SavedSearchListResponse {
     savedSearches?: SavedSearch[];

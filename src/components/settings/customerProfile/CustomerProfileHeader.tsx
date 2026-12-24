@@ -40,6 +40,7 @@ import { useChatWindow } from '../../../context/ChatWindowContext';
 import { formatDate } from '../../../helpers/dateAndPriceFormat';
 import { path } from '../../../routes/routes';
 import CloseIcon from '@mui/icons-material/Close';
+import TrustedSellerBadge from '../../market/TrustedSellerBadge';
 
 const BRAND_GOLD = '#B8860B';
 const BRAND_BROWN = '#8B4513';
@@ -367,6 +368,14 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                             defaultValue: 'لا توجد تقييمات بعد',
                                         })}
                                     </Typography>
+                                )}
+
+                                {(slug || user._id) && (
+                                    <Box sx={{ mb: 1.5, maxWidth: 460 }}>
+                                        <TrustedSellerBadge
+                                            identifier={slug || user._id}
+                                        />
+                                    </Box>
                                 )}
 
                                 {/* معلومات سريعة */}

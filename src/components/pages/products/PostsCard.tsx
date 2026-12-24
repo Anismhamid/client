@@ -43,6 +43,8 @@ import { UserMessage } from '../../../interfaces/chat/usersMessages';
 import ReportButton from '../../reports/ReportButton';
 import { getAbsolutePostUrl, getPostUrl } from './helpers/postUrl';
 import { categoryPathMap } from '../../../interfaces/postsCategoeis';
+import TrustedSellerBadge from '../../market/TrustedSellerBadge';
+import type { SellerTrust } from '../../../services/marketInsights';
 
 interface PostCardProps {
     post: Posts;
@@ -59,6 +61,11 @@ interface PostCardProps {
     category: string;
     onLikeToggle?: (postId: string, liked: boolean) => void;
     updateProductInList?: (updatedPost: Posts) => void;
+    /**
+     * Ready seller-trust payload from a list response. Optional on purpose:
+     * the card never fetches trust itself (no API request per card).
+     */
+    sellerTrust?: SellerTrust | null;
 }
 
 export interface ChatUser {
@@ -103,6 +110,7 @@ const PostCard: FunctionComponent<PostCardProps> = ({
     openDeleteModal,
     onLikeToggle,
     updateProductInList,
+    sellerTrust,
 }) => {
     const { t } = useTranslation();
     const dir = handleRTL();
@@ -732,6 +740,10 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                         </Stack>
                     </Box>
                 </Link>
+
+                {sellerTrust && (
+                    <TrustedSellerBadge trust={sellerTrust} compact />
+                )}
 
                 {!isOwnPost && post.location && (
                     // FIX 3: Removed Tooltip wrapper to prevent duplicate screen reader announcements

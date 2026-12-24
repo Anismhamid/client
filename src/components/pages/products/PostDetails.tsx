@@ -94,6 +94,8 @@ import {
     getPostUrl,
 } from './helpers/postUrl';
 import { SITE_URL } from '../../../../utils/siteUrl';
+import PriceInsightsCard from '../../market/PriceInsightsCard';
+import TrustedSellerBadge from '../../market/TrustedSellerBadge';
 
 /* ========================= BRAND ========================= */
 
@@ -920,6 +922,17 @@ const PostDetails: FunctionComponent = () => {
                                             value={post.likes?.length || 0}
                                         />
                                     </Stack>
+
+                                    {(post.seller?.slug || post.seller?._id) && (
+                                        <Box sx={{ mt: 1.25, maxWidth: 460 }}>
+                                            <TrustedSellerBadge
+                                                identifier={
+                                                    post.seller?.slug ||
+                                                    post.seller?._id
+                                                }
+                                            />
+                                        </Box>
+                                    )}
                                 </Box>
                             </Stack>
 
@@ -1572,6 +1585,28 @@ const PostDetails: FunctionComponent = () => {
                                                 )}
                                             </Stack>
                                         </Box>
+
+                                        {post._id &&
+                                            post.category &&
+                                            post.subcategory && (
+                                                <PriceInsightsCard
+                                                    key={`${post._id}-${post.category}-${post.subcategory}`}
+                                                    category={post.category}
+                                                    subcategory={
+                                                        post.subcategory
+                                                    }
+                                                    location={
+                                                        post.location ||
+                                                        undefined
+                                                    }
+                                                    currentPrice={
+                                                        finalPrice > 0
+                                                            ? finalPrice
+                                                            : undefined
+                                                    }
+                                                    excludePostId={post._id}
+                                                />
+                                            )}
 
                                         <Box
                                             sx={{

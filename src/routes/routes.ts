@@ -174,6 +174,10 @@ export enum path {
 
     smartSearch = '/saved-searches',
 
+    Nearby = '/nearby',
+
+    Wanted = '/wanted',
+
     // ---------------------------------------------------------
     // Reports
     // ---------------------------------------------------------
