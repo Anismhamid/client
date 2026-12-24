@@ -102,19 +102,32 @@ const BRAND_COLOR = '#B8860B';
 const BRAND_DARK = '#8B4513';
 
 const sectionCardSx = {
-    borderRadius: 3,
+    borderRadius: '28px',
     bgcolor: 'background.paper',
     border: '1px solid',
-    borderColor: 'divider',
-    boxShadow: '0 4px 20px rgba(0,0,0,.04)',
+    borderColor: alpha(BRAND_COLOR, 0.18),
+    boxShadow: `0 24px 60px -34px ${alpha(BRAND_DARK, 0.45)}`,
 } as const;
 
 const gradientBtnSx = {
     py: 1.4,
-    fontWeight: 700,
+    minHeight: 52,
+    borderRadius: '16px',
+    fontWeight: 800,
     color: '#fff',
     background: BRAND_GRADIENT,
-    '&:hover': { background: BRAND_GRADIENT, filter: 'brightness(1.1)' },
+    boxShadow: `0 16px 34px -16px ${alpha(BRAND_DARK, 0.75)}`,
+    transition: 'transform .2s ease, filter .2s ease, box-shadow .2s ease',
+    '&:hover': {
+        background: BRAND_GRADIENT,
+        filter: 'brightness(1.08)',
+        transform: 'translateY(-1px)',
+    },
+    '&:active': { transform: 'translateY(0) scale(.99)' },
+    '@media (prefers-reduced-motion: reduce)': {
+        transition: 'none',
+        '&:hover': { transform: 'none' },
+    },
 } as const;
 
 /* ========================= HELPERS ========================= */
@@ -138,11 +151,32 @@ const getReviewUserId = (review: Review): string => {
 const SectionTitle = memo(
     ({ title, subtitle }: { title: string; subtitle?: string }) => (
         <Box sx={{ mb: 2.5 }}>
-            <Typography variant='h6' component='h2' sx={{ fontWeight: 800 }}>
-                {title}
-            </Typography>
+            <Stack direction='row' spacing={1.25} alignItems='center'>
+                <Box
+                    aria-hidden
+                    sx={{
+                        width: 6,
+                        height: 34,
+                        borderRadius: 99,
+                        background: BRAND_GRADIENT,
+                        boxShadow: `0 8px 18px -8px ${alpha(BRAND_DARK, 0.8)}`,
+                        flexShrink: 0,
+                    }}
+                />
+                <Typography
+                    variant='h6'
+                    component='h2'
+                    sx={{ fontWeight: 900, letterSpacing: '-0.01em' }}
+                >
+                    {title}
+                </Typography>
+            </Stack>
             {subtitle && (
-                <Typography variant='body2' color='text.secondary'>
+                <Typography
+                    variant='body2'
+                    color='text.secondary'
+                    sx={{ mt: 0.5, ps: 2.25 }}
+                >
                     {subtitle}
                 </Typography>
             )}
@@ -162,7 +196,18 @@ const StatsBadge = memo(
         value: string | number;
     }) => (
         <Tooltip title={label} arrow>
-            <Stack direction='row' spacing={0.5} alignItems='center'>
+            <Stack
+                direction='row'
+                spacing={0.5}
+                alignItems='center'
+                sx={{
+                    px: 1,
+                    py: 0.35,
+                    borderRadius: 99,
+                    bgcolor: alpha(BRAND_COLOR, 0.08),
+                    color: BRAND_DARK,
+                }}
+            >
                 {icon}
                 <Typography variant='caption' fontWeight={600}>
                     {value}
@@ -190,8 +235,9 @@ const RatingSummary = memo(
                 sx={{
                     p: 2.5,
                     mb: 3,
-                    borderRadius: 2,
-                    bgcolor: alpha(BRAND_COLOR, 0.05),
+                    borderRadius: '22px',
+                    border: `1px solid ${alpha(BRAND_COLOR, 0.2)}`,
+                    background: `linear-gradient(135deg, ${alpha(BRAND_COLOR, 0.12)}, ${alpha(BRAND_DARK, 0.03)})`,
                 }}
             >
                 <Box sx={{ textAlign: 'center', minWidth: 120 }}>
@@ -579,16 +625,32 @@ const PostDetails: FunctionComponent = () => {
     if (loading) {
         return (
             <Container maxWidth='xl' sx={{ py: 4 }}>
-                <Skeleton variant='rounded' height={90} sx={{ mb: 3 }} />
+                <Skeleton
+                    variant='rounded'
+                    height={90}
+                    sx={{ mb: 3, borderRadius: '28px' }}
+                />
                 <Skeleton variant='text' width={260} height={32} />
                 <Grid container spacing={3} sx={{ mt: 1 }}>
                     <Grid size={{ xs: 12, lg: 8 }}>
-                        <Skeleton variant='rounded' height={480} />
+                        <Skeleton
+                            variant='rounded'
+                            height={480}
+                            sx={{ borderRadius: '32px' }}
+                        />
                     </Grid>
                     <Grid size={{ xs: 12, lg: 4 }}>
                         <Stack spacing={2}>
-                            <Skeleton variant='rounded' height={320} />
-                            <Skeleton variant='rounded' height={160} />
+                            <Skeleton
+                                variant='rounded'
+                                height={320}
+                                sx={{ borderRadius: '28px' }}
+                            />
+                            <Skeleton
+                                variant='rounded'
+                                height={160}
+                                sx={{ borderRadius: '28px' }}
+                            />
                         </Stack>
                     </Grid>
                 </Grid>
@@ -598,7 +660,15 @@ const PostDetails: FunctionComponent = () => {
 
     if (error || !post?._id) {
         return (
-            <Container maxWidth='md' sx={{ py: 8, textAlign: 'center' }}>
+            <Container maxWidth='md' sx={{ py: 8 }}>
+                <Paper
+                    elevation={0}
+                    sx={{
+                        ...sectionCardSx,
+                        p: { xs: 4, md: 6 },
+                        textAlign: 'center',
+                    }}
+                >
                 <ErrorIcon
                     aria-hidden='true'
                     sx={{ fontSize: 64, color: 'error.main', mb: 3 }}
@@ -616,6 +686,7 @@ const PostDetails: FunctionComponent = () => {
                 >
                     {t('backOneStep')}
                 </Button>
+                </Paper>
             </Container>
         );
     }
@@ -668,7 +739,11 @@ const PostDetails: FunctionComponent = () => {
                 dir={dir}
                 sx={{
                     bgcolor: 'background.default',
-                    pb: { xs: 14, lg: 8 },
+                    backgroundImage: (theme) =>
+                        theme.palette.mode === 'dark'
+                            ? `radial-gradient(720px 420px at 88% -80px, ${alpha(BRAND_COLOR, 0.2)}, transparent 62%), radial-gradient(560px 380px at 0% 22%, ${alpha(BRAND_DARK, 0.22)}, transparent 60%)`
+                            : `radial-gradient(720px 420px at 88% -80px, ${alpha(BRAND_COLOR, 0.18)}, transparent 62%), radial-gradient(560px 380px at 0% 22%, ${alpha('#F5D48A', 0.35)}, transparent 60%)`,
+                    pb: { xs: 16, lg: 8 },
                 }}
             >
                 <Container maxWidth='xl' sx={{ pt: { xs: 2, md: 3 } }}>
@@ -677,8 +752,19 @@ const PostDetails: FunctionComponent = () => {
                         elevation={0}
                         sx={{
                             ...sectionCardSx,
+                            position: 'relative',
+                            overflow: 'hidden',
                             p: { xs: 2, md: 2.5 },
                             mb: 2.5,
+                            '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                insetInlineStart: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: 6,
+                                background: BRAND_GRADIENT,
+                            },
                         }}
                     >
                         <Stack
@@ -706,10 +792,13 @@ const PostDetails: FunctionComponent = () => {
                                         }
                                         alt={sellerDisplayName}
                                         sx={{
-                                            width: 56,
-                                            height: 56,
-                                            border: '2px solid',
+                                            width: 60,
+                                            height: 60,
+                                            border: '3px solid',
                                             borderColor: BRAND_COLOR,
+                                            outline: `3px solid ${alpha(BRAND_COLOR, 0.22)}`,
+                                            outlineOffset: 2,
+                                            boxShadow: `0 14px 28px -16px ${alpha(BRAND_DARK, 0.8)}`,
                                             transition: 'transform 0.2s',
                                             '&:hover': {
                                                 transform: 'scale(1.05)',
@@ -842,6 +931,8 @@ const PostDetails: FunctionComponent = () => {
                                 sx={{
                                     flexShrink: 0,
                                     '& .MuiButton-root': {
+                                        minHeight: 44,
+                                        borderRadius: '14px',
                                         py: 1,
                                         px: { xs: 1.5, sm: 2 },
                                         fontSize: '0.8125rem',
@@ -995,7 +1086,17 @@ const PostDetails: FunctionComponent = () => {
                             t('common.product.breadcrumbNavigation') ||
                             'مسار التنقل'
                         }
-                        sx={{ mb: 2 }}
+                        sx={{
+                            mb: 2.5,
+                            width: 'fit-content',
+                            maxWidth: '100%',
+                            px: 1,
+                            py: 0.5,
+                            borderRadius: 99,
+                            border: `1px solid ${alpha(BRAND_COLOR, 0.16)}`,
+                            bgcolor: alpha(BRAND_COLOR, 0.05),
+                            '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' },
+                        }}
                     >
                         <Button
                             component={Link}
@@ -1060,7 +1161,12 @@ const PostDetails: FunctionComponent = () => {
                         <Box sx={{ gridArea: 'gallery' }}>
                             <Paper
                                 elevation={0}
-                                sx={{ ...sectionCardSx, overflow: 'hidden' }}
+                                sx={{
+                                    ...sectionCardSx,
+                                    borderRadius: '32px',
+                                    overflow: 'hidden',
+                                    boxShadow: `0 34px 80px -42px ${alpha(BRAND_DARK, 0.65)}`,
+                                }}
                             >
                                 <Box
                                     role='button'
@@ -1085,7 +1191,7 @@ const PostDetails: FunctionComponent = () => {
                                     }}
                                     sx={{
                                         position: 'relative',
-                                        height: { xs: 300, sm: 420, md: 520 },
+                                        height: { xs: 340, sm: 460, md: 560 },
                                         overflow: 'hidden',
                                         bgcolor: 'action.hover',
                                         cursor: post.image?.url
@@ -1118,6 +1224,19 @@ const PostDetails: FunctionComponent = () => {
                                                     height: '100%',
                                                     objectFit: 'contain',
                                                     display: 'block',
+                                                    transition:
+                                                        'transform .5s ease',
+                                                    '&:hover': {
+                                                        transform: 'scale(1.015)',
+                                                    },
+                                                    '@media (prefers-reduced-motion: reduce)':
+                                                        {
+                                                            transition: 'none',
+                                                            '&:hover': {
+                                                                transform:
+                                                                    'none',
+                                                            },
+                                                        },
                                                 }}
                                             />
                                         </>
@@ -1133,19 +1252,64 @@ const PostDetails: FunctionComponent = () => {
                                         </Stack>
                                     )}
 
-                                    {post.sale && (
-                                        <Chip
-                                            label={`-${post.discount}%`}
-                                            color='error'
-                                            size='small'
-                                            sx={{
-                                                position: 'absolute',
-                                                top: 12,
-                                                insetInlineStart: 12,
-                                                fontWeight: 800,
-                                            }}
-                                        />
-                                    )}
+                                    <Stack
+                                        direction='row'
+                                        spacing={1}
+                                        sx={{
+                                            position: 'absolute',
+                                            top: 14,
+                                            insetInlineStart: 14,
+                                            zIndex: 2,
+                                        }}
+                                    >
+                                        {post.sale && (
+                                            <Chip
+                                                label={`-${post.discount}%`}
+                                                size='small'
+                                                sx={{
+                                                    fontWeight: 900,
+                                                    color: '#fff',
+                                                    background:
+                                                        'linear-gradient(135deg,#D32F2F,#8B1E1E)',
+                                                    boxShadow:
+                                                        '0 12px 24px -12px rgba(139,30,30,.8)',
+                                                }}
+                                            />
+                                        )}
+                                        {isSold && (
+                                            <Chip
+                                                label={t(
+                                                    'common.product.sold',
+                                                    'تم البيع',
+                                                )}
+                                                size='small'
+                                                sx={{
+                                                    fontWeight: 900,
+                                                    color: '#fff',
+                                                    bgcolor:
+                                                        'rgba(60,58,56,.88)',
+                                                    backdropFilter: 'blur(8px)',
+                                                }}
+                                            />
+                                        )}
+                                        {post.isNew !== undefined && (
+                                            <Chip
+                                                size='small'
+                                                label={
+                                                    post.isNew
+                                                        ? t('postCard.new')
+                                                        : t('postCard.used')
+                                                }
+                                                sx={{
+                                                    fontWeight: 800,
+                                                    color: '#3C3A38',
+                                                    bgcolor:
+                                                        'rgba(255,248,225,.92)',
+                                                    backdropFilter: 'blur(8px)',
+                                                }}
+                                            />
+                                        )}
+                                    </Stack>
 
                                     {post.image?.url && (
                                         <Box
@@ -1194,7 +1358,18 @@ const PostDetails: FunctionComponent = () => {
                                     elevation={0}
                                     sx={{
                                         ...sectionCardSx,
-                                        p: { xs: 2, md: 3 },
+                                        position: 'relative',
+                                        overflow: 'hidden',
+                                        p: { xs: 2.25, md: 3 },
+                                        '&::before': {
+                                            content: '""',
+                                            position: 'absolute',
+                                            top: 0,
+                                            insetInlineStart: 0,
+                                            insetInlineEnd: 0,
+                                            height: 6,
+                                            background: BRAND_GRADIENT,
+                                        },
                                     }}
                                 >
                                     <Stack spacing={2}>
@@ -1262,11 +1437,12 @@ const PostDetails: FunctionComponent = () => {
                                             variant='h4'
                                             component='h1'
                                             sx={{
-                                                fontWeight: 800,
-                                                lineHeight: 1.3,
+                                                fontWeight: 900,
+                                                lineHeight: 1.25,
+                                                letterSpacing: '-0.02em',
                                                 fontSize: {
-                                                    xs: '1.4rem',
-                                                    md: '1.65rem',
+                                                    xs: '1.55rem',
+                                                    md: '1.85rem',
                                                 },
                                             }}
                                         >
@@ -1318,10 +1494,28 @@ const PostDetails: FunctionComponent = () => {
                                         </Stack>
                                         <Box
                                             sx={{
-                                                p: 2,
-                                                borderRadius: 2,
-                                                background: `linear-gradient(135deg, ${alpha(BRAND_COLOR, 0.1)}, ${alpha(BRAND_DARK, 0.04)})`,
-                                                border: `1px solid ${alpha(BRAND_COLOR, 0.18)}`,
+                                                position: 'relative',
+                                                overflow: 'hidden',
+                                                p: 2.25,
+                                                borderRadius: '22px',
+                                                color: '#FFF8E1',
+                                                background:
+                                                    'linear-gradient(135deg,#3C3A38 0%,#5A3A17 58%,#8B4513 100%)',
+                                                border: `1px solid ${alpha(BRAND_COLOR, 0.45)}`,
+                                                boxShadow: `0 24px 44px -26px ${alpha(BRAND_DARK, 0.9)}`,
+                                                '&::after': {
+                                                    content: '""',
+                                                    position: 'absolute',
+                                                    width: 150,
+                                                    height: 150,
+                                                    borderRadius: '50%',
+                                                    insetInlineEnd: -55,
+                                                    top: -75,
+                                                    background: alpha(
+                                                        '#F5D48A',
+                                                        0.22,
+                                                    ),
+                                                },
                                             }}
                                         >
                                             <Stack
@@ -1357,7 +1551,7 @@ const PostDetails: FunctionComponent = () => {
                                                     <>
                                                         <Typography
                                                             sx={{
-                                                                color: 'text.secondary',
+                                                                color: 'rgba(255,248,225,.72)',
                                                                 textDecoration:
                                                                     'line-through',
                                                             }}
@@ -1379,14 +1573,33 @@ const PostDetails: FunctionComponent = () => {
                                             </Stack>
                                         </Box>
 
-                                        <Stack
-                                            spacing={1}
-                                            sx={{ color: 'text.secondary' }}
+                                        <Box
+                                            sx={{
+                                                display: 'grid',
+                                                gridTemplateColumns:
+                                                    'repeat(3,minmax(0,1fr))',
+                                                gap: 1,
+                                                color: 'text.secondary',
+                                            }}
                                         >
                                             <Stack
-                                                direction='row'
-                                                alignItems='center'
-                                                spacing={1}
+                                                direction='column'
+                                                alignItems='flex-start'
+                                                spacing={0.5}
+                                                sx={{
+                                                    minWidth: 0,
+                                                    p: 1.25,
+                                                    borderRadius: '16px',
+                                                    border: `1px solid ${alpha(BRAND_COLOR, 0.16)}`,
+                                                    bgcolor: alpha(
+                                                        BRAND_COLOR,
+                                                        0.05,
+                                                    ),
+                                                    '& .MuiTypography-root': {
+                                                        overflowWrap:
+                                                            'anywhere',
+                                                    },
+                                                }}
                                             >
                                                 <LocationOn
                                                     aria-hidden='true'
@@ -1420,9 +1633,23 @@ const PostDetails: FunctionComponent = () => {
                                                 )}
                                             </Stack>
                                             <Stack
-                                                direction='row'
-                                                alignItems='center'
-                                                spacing={1}
+                                                direction='column'
+                                                alignItems='flex-start'
+                                                spacing={0.5}
+                                                sx={{
+                                                    minWidth: 0,
+                                                    p: 1.25,
+                                                    borderRadius: '16px',
+                                                    border: `1px solid ${alpha(BRAND_COLOR, 0.16)}`,
+                                                    bgcolor: alpha(
+                                                        BRAND_COLOR,
+                                                        0.05,
+                                                    ),
+                                                    '& .MuiTypography-root': {
+                                                        overflowWrap:
+                                                            'anywhere',
+                                                    },
+                                                }}
                                             >
                                                 <AccessTimeRounded
                                                     aria-hidden='true'
@@ -1436,9 +1663,23 @@ const PostDetails: FunctionComponent = () => {
                                                 </Typography>
                                             </Stack>
                                             <Stack
-                                                direction='row'
-                                                alignItems='center'
-                                                spacing={1}
+                                                direction='column'
+                                                alignItems='flex-start'
+                                                spacing={0.5}
+                                                sx={{
+                                                    minWidth: 0,
+                                                    p: 1.25,
+                                                    borderRadius: '16px',
+                                                    border: `1px solid ${alpha(BRAND_COLOR, 0.16)}`,
+                                                    bgcolor: alpha(
+                                                        BRAND_COLOR,
+                                                        0.05,
+                                                    ),
+                                                    '& .MuiTypography-root': {
+                                                        overflowWrap:
+                                                            'anywhere',
+                                                    },
+                                                }}
                                             >
                                                 <ViewIcon
                                                     aria-hidden='true'
@@ -1451,7 +1692,7 @@ const PostDetails: FunctionComponent = () => {
                                                     )}
                                                 </Typography>
                                             </Stack>
-                                        </Stack>
+                                        </Box>
 
                                         <Divider />
 
@@ -1526,6 +1767,10 @@ const PostDetails: FunctionComponent = () => {
                                                                 href={`tel:${sellerPhone}`}
                                                                 sx={{
                                                                     gap: 0.5,
+                                                                    minHeight: 48,
+                                                                    borderRadius:
+                                                                        '14px',
+                                                                    fontWeight: 800,
                                                                     borderColor:
                                                                         BRAND_COLOR,
                                                                     color: BRAND_DARK,
@@ -1548,6 +1793,10 @@ const PostDetails: FunctionComponent = () => {
                                                                 rel='noopener noreferrer'
                                                                 sx={{
                                                                     gap: 0.5,
+                                                                    minHeight: 48,
+                                                                    borderRadius:
+                                                                        '14px',
+                                                                    fontWeight: 800,
                                                                     borderColor:
                                                                         '#25D366',
                                                                     color: '#128C7E',
@@ -1565,6 +1814,19 @@ const PostDetails: FunctionComponent = () => {
                                             direction='row'
                                             alignItems='center'
                                             justifyContent='space-around'
+                                            sx={{
+                                                py: 0.75,
+                                                borderRadius: 99,
+                                                border: `1px solid ${alpha(BRAND_COLOR, 0.16)}`,
+                                                bgcolor: alpha(
+                                                    BRAND_COLOR,
+                                                    0.05,
+                                                ),
+                                                '& .MuiIconButton-root': {
+                                                    width: 44,
+                                                    height: 44,
+                                                },
+                                            }}
                                         >
                                             <LikeButton
                                                 product={post}
@@ -1602,7 +1864,18 @@ const PostDetails: FunctionComponent = () => {
                                     elevation={0}
                                     sx={{
                                         ...sectionCardSx,
+                                        position: 'relative',
+                                        overflow: 'hidden',
                                         p: { xs: 2, md: 2.5 },
+                                        '&::before': {
+                                            content: '""',
+                                            position: 'absolute',
+                                            top: 0,
+                                            insetInlineStart: 0,
+                                            insetInlineEnd: 0,
+                                            height: 5,
+                                            background: BRAND_GRADIENT,
+                                        },
                                     }}
                                 >
                                     <Stack spacing={2}>
@@ -1681,12 +1954,10 @@ const PostDetails: FunctionComponent = () => {
                                             <Box
                                                 sx={{
                                                     px: 1.5,
-                                                    py: 1,
-                                                    borderRadius: 2,
-                                                    bgcolor: alpha(
-                                                        BRAND_COLOR,
-                                                        0.06,
-                                                    ),
+                                                    py: 1.1,
+                                                    borderRadius: '16px',
+                                                    border: `1px solid ${alpha(BRAND_COLOR, 0.2)}`,
+                                                    background: `linear-gradient(135deg, ${alpha(BRAND_COLOR, 0.14)}, ${alpha(BRAND_DARK, 0.04)})`,
                                                     display: 'flex',
                                                     alignItems: 'center',
                                                     gap: 1,
@@ -1824,6 +2095,10 @@ const PostDetails: FunctionComponent = () => {
                                         sx={{
                                             ...sectionCardSx,
                                             p: 2.5,
+                                            background: (theme) =>
+                                                theme.palette.mode === 'dark'
+                                                    ? `linear-gradient(145deg, ${alpha(BRAND_COLOR, 0.16)}, rgba(60,58,56,.35))`
+                                                    : `linear-gradient(145deg, ${alpha('#F5D48A', 0.32)}, rgba(255,255,255,.72))`,
                                             display: {
                                                 xs: 'none',
                                                 lg: 'block',
@@ -1908,8 +2183,10 @@ const PostDetails: FunctionComponent = () => {
                                 <Typography
                                     color='text.secondary'
                                     sx={{
-                                        lineHeight: 1.9,
+                                        fontSize: '1.02rem',
+                                        lineHeight: 1.95,
                                         whiteSpace: 'pre-line',
+                                        overflowWrap: 'anywhere',
                                     }}
                                 >
                                     {post.description ||
@@ -1945,7 +2222,7 @@ const PostDetails: FunctionComponent = () => {
                                 {reviews.length === 0 ? (
                                     <Alert
                                         severity='info'
-                                        sx={{ mb: 3, borderRadius: 2 }}
+                                        sx={{ mb: 3, borderRadius: '18px' }}
                                     >
                                         {t('review.noReviewsYet')}
                                     </Alert>
@@ -1982,10 +2259,30 @@ const PostDetails: FunctionComponent = () => {
                                                             spacing={2}
                                                             sx={{
                                                                 p: 2,
-                                                                borderRadius: 2,
-                                                                border: '1px solid',
-                                                                borderColor:
-                                                                    'divider',
+                                                                borderRadius:
+                                                                    '20px',
+                                                                border: `1px solid ${alpha(BRAND_COLOR, 0.16)}`,
+                                                                bgcolor: alpha(
+                                                                    BRAND_COLOR,
+                                                                    0.035,
+                                                                ),
+                                                                transition:
+                                                                    'transform .2s ease, box-shadow .2s ease',
+                                                                '&:hover': {
+                                                                    transform:
+                                                                        'translateY(-2px)',
+                                                                    boxShadow: `0 18px 34px -26px ${alpha(BRAND_DARK, 0.7)}`,
+                                                                },
+                                                                '@media (prefers-reduced-motion: reduce)':
+                                                                    {
+                                                                        transition:
+                                                                            'none',
+                                                                        '&:hover':
+                                                                            {
+                                                                                transform:
+                                                                                    'none',
+                                                                            },
+                                                                    },
                                                             }}
                                                         >
                                                             <Avatar
@@ -2103,7 +2400,7 @@ const PostDetails: FunctionComponent = () => {
                                 {!isLoggedIn ? (
                                     <Alert
                                         severity='info'
-                                        sx={{ borderRadius: 2 }}
+                                        sx={{ borderRadius: '18px' }}
                                         action={
                                             <Button
                                                 color='inherit'
@@ -2121,7 +2418,7 @@ const PostDetails: FunctionComponent = () => {
                                 ) : isOwner ? (
                                     <Alert
                                         severity='info'
-                                        sx={{ borderRadius: 2 }}
+                                        sx={{ borderRadius: '18px' }}
                                     >
                                         {t(
                                             'review.ownerCannotReview',
@@ -2131,7 +2428,7 @@ const PostDetails: FunctionComponent = () => {
                                 ) : hasReviewed ? (
                                     <Alert
                                         severity='success'
-                                        sx={{ borderRadius: 2 }}
+                                        sx={{ borderRadius: '18px' }}
                                     >
                                         {t(
                                             'review.alreadyReviewed',
@@ -2176,6 +2473,15 @@ const PostDetails: FunctionComponent = () => {
                                                 },
                                             }}
                                             helperText={`${comment.length}/500`}
+                                            sx={{
+                                                '& .MuiOutlinedInput-root': {
+                                                    borderRadius: '18px',
+                                                    bgcolor: alpha(
+                                                        BRAND_COLOR,
+                                                        0.03,
+                                                    ),
+                                                },
+                                            }}
                                         />
 
                                         <Button
@@ -2210,7 +2516,7 @@ const PostDetails: FunctionComponent = () => {
 
                     {/* ───────── RELATED ───────── */}
                     {relatedProducts.length > 0 && (
-                        <Box sx={{ mt: 6 }}>
+                        <Box sx={{ mt: { xs: 5, md: 7 } }}>
                             <SectionTitle
                                 title={t('common.product.relatedProducts')}
                                 subtitle={t(
@@ -2238,16 +2544,20 @@ const PostDetails: FunctionComponent = () => {
                     elevation={8}
                     sx={{
                         position: 'fixed',
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
+                        left: 12,
+                        right: 12,
+                        bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
                         zIndex: 1100,
-                        px: 2,
-                        pt: 1.25,
-                        pb: 'calc(10px + env(safe-area-inset-bottom, 0px))',
-                        borderTop: '1px solid',
-                        borderColor: 'divider',
-                        borderRadius: '16px 16px 0 0',
+                        px: 1.5,
+                        py: 1.25,
+                        border: `1px solid ${alpha(BRAND_COLOR, 0.28)}`,
+                        borderRadius: '24px',
+                        bgcolor: (theme) =>
+                            theme.palette.mode === 'dark'
+                                ? 'rgba(38,34,30,.92)'
+                                : 'rgba(255,251,240,.94)',
+                        backdropFilter: 'blur(16px)',
+                        boxShadow: `0 26px 54px -24px ${alpha(BRAND_DARK, 0.75)}`,
                     }}
                 >
                     <Stack
@@ -2280,13 +2590,38 @@ const PostDetails: FunctionComponent = () => {
                                 href={`tel:${sellerPhone}`}
                                 aria-label={t('common.product.callNow')}
                                 sx={{
+                                    width: 48,
+                                    height: 48,
+                                    flexShrink: 0,
                                     border: '1px solid',
                                     borderColor: BRAND_COLOR,
                                     color: BRAND_DARK,
-                                    borderRadius: '12px',
+                                    borderRadius: '16px',
+                                    bgcolor: alpha(BRAND_COLOR, 0.08),
                                 }}
                             >
                                 <Phone aria-hidden='true' />
+                            </IconButton>
+                        )}
+                        {whatsappNumber && (
+                            <IconButton
+                                component='a'
+                                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t('chat.interestedIn')} "${post.product_name}"\n${pageUrl}`)}`}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                aria-label={t('whatsapp')}
+                                sx={{
+                                    width: 48,
+                                    height: 48,
+                                    flexShrink: 0,
+                                    border: '1px solid',
+                                    borderColor: '#25D366',
+                                    color: '#128C7E',
+                                    borderRadius: '16px',
+                                    bgcolor: alpha('#25D366', 0.08),
+                                }}
+                            >
+                                <WhatsApp aria-hidden='true' />
                             </IconButton>
                         )}
                         <Button
@@ -2294,7 +2629,13 @@ const PostDetails: FunctionComponent = () => {
                             variant='contained'
                             startIcon={<Comment aria-hidden='true' />}
                             onClick={handleContactSeller}
-                            sx={{ ...gradientBtnSx, py: 1.1, gap: 0.5 }}
+                            sx={{
+                                ...gradientBtnSx,
+                                minHeight: 52,
+                                py: 1.1,
+                                gap: 0.5,
+                                whiteSpace: 'nowrap',
+                            }}
                         >
                             {t('common.product.contactSeller')}
                         </Button>

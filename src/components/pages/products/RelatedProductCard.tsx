@@ -1,4 +1,15 @@
-import { Box, Card, CardMedia, Rating, Stack, Typography } from "@mui/material";
+import {
+    Box,
+    Card,
+    CardActionArea,
+    CardMedia,
+    Chip,
+    Rating,
+    Stack,
+    Typography,
+    alpha,
+} from "@mui/material";
+import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import { formatPrice } from "../../../helpers/dateAndPriceFormat";
 import { memo, useCallback } from "react";
 import { productsPathes } from "../../../routes/routes";
@@ -8,17 +19,12 @@ import { useTranslation } from "react-i18next";
 import { categoryLabels } from "../../../interfaces/postsCategoeis";
 import { getAverageRating } from "./helpers/helperFunctions";
 
+const BRAND = "#B8860B";
+const BRAND_DARK = "#8B4513";
+
 const RelatedProductCard = memo(({ product }: { product: Posts }) => {
     const navigate = useNavigate();
     const { t } = useTranslation();
-
-    const sectionCardSx = {
-        borderRadius: 4,
-        border: 1,
-        borderColor: "divider",
-        boxShadow: "0 12px 32px rgba(15, 23, 42, 0.08)",
-    };
-
 
     const handleProductClick = useCallback(() => {
         navigate(`${productsPathes.postsDetails}/${product.category}/${product.brand}/${product._id}`);
@@ -26,37 +32,118 @@ const RelatedProductCard = memo(({ product }: { product: Posts }) => {
 
     return (
         <Card
+            elevation={0}
             sx={{
-                ...sectionCardSx,
-                cursor: "pointer",
-                "&:hover": { boxShadow: "0 16px 40px rgba(15, 23, 42, 0.12)" },
+                height: "100%",
+                overflow: "hidden",
+                borderRadius: "24px",
+                border: `1px solid ${alpha(BRAND, 0.18)}`,
+                bgcolor: "background.paper",
+                boxShadow: `0 22px 44px -32px ${alpha(BRAND_DARK, 0.65)}`,
+                transition: "transform .25s ease, box-shadow .25s ease",
+                "&:hover": {
+                    transform: "translateY(-5px)",
+                    boxShadow: `0 30px 54px -32px ${alpha(BRAND_DARK, 0.8)}`,
+                    "& .related-media": { transform: "scale(1.05)" },
+                },
+                "@media (prefers-reduced-motion: reduce)": {
+                    transition: "none",
+                    "&:hover": { transform: "none" },
+                    "& .related-media": { transition: "none" },
+                },
             }}
-            onClick={handleProductClick}
         >
-            <CardMedia
-                component='img'
-                height='180'
-                src={product.image?.url || "/placeholder-product.png"}
-                alt={product.product_name}
-                sx={{ objectFit: "cover", borderBottom: 1, borderColor: "divider" }}
-            />
-            <Box sx={{ p: 2 }}>
-                <Typography variant='subtitle1' fontWeight={700} noWrap>
-                    {product.product_name}
-                </Typography>
-                <Typography variant='body2' color='text.secondary' noWrap>
-                    {categoryLabels[product.category] || t(product.category)}
-                </Typography>
-                <Stack direction='row' alignItems='center' spacing={1} mt={1}>
-                    <Rating value={getAverageRating(product)} precision={0.5} readOnly size='small' />
-                    <Typography variant='caption' color='text.secondary'>
-                        ({typeof product.reviews?.length === 'number' ? product.reviews.length : 0})
+            <CardActionArea
+                onClick={handleProductClick}
+                aria-label={product.product_name}
+                sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}
+            >
+                <Box sx={{ position: "relative", overflow: "hidden" }}>
+                    <CardMedia
+                        className="related-media"
+                        component="img"
+                        src={product.image?.url || "/placeholder-product.png"}
+                        alt={product.product_name}
+                        sx={{
+                            width: "100%",
+                            aspectRatio: "4 / 3",
+                            objectFit: "cover",
+                            display: "block",
+                            transition: "transform .45s ease",
+                        }}
+                    />
+                    <Box
+                        aria-hidden
+                        sx={{
+                            position: "absolute",
+                            inset: 0,
+                            background:
+                                "linear-gradient(180deg, transparent 52%, rgba(60,58,56,.42))",
+                        }}
+                    />
+                    <Chip
+                        size="small"
+                        label={categoryLabels[product.category] || t(product.category)}
+                        sx={{
+                            position: "absolute",
+                            top: 10,
+                            insetInlineStart: 10,
+                            maxWidth: "calc(100% - 20px)",
+                            fontWeight: 800,
+                            color: "#3C3A38",
+                            bgcolor: "rgba(255,248,225,.94)",
+                            backdropFilter: "blur(8px)",
+                        }}
+                    />
+                    {product.sale && product.discount > 0 && (
+                        <Chip
+                            size="small"
+                            label={`-${product.discount}%`}
+                            sx={{
+                                position: "absolute",
+                                bottom: 10,
+                                insetInlineStart: 10,
+                                fontWeight: 900,
+                                color: "#fff",
+                                background: "linear-gradient(135deg,#D32F2F,#8B1E1E)",
+                            }}
+                        />
+                    )}
+                </Box>
+                <Box sx={{ p: 2, flex: 1, display: "flex", flexDirection: "column" }}>
+                    <Typography variant="subtitle1" fontWeight={800} noWrap>
+                        {product.product_name}
                     </Typography>
-                </Stack>
-                <Typography variant='h6' color='primary' fontWeight={700} mt={1}>
-                    {formatPrice(product.price)}
-                </Typography>
-            </Box>
+                    {product.location && (
+                        <Stack direction="row" spacing={0.5} alignItems="center" sx={{ mt: 0.5, color: "text.secondary", minWidth: 0 }}>
+                            <LocationOnRoundedIcon sx={{ fontSize: 16, color: BRAND }} />
+                            <Typography variant="body2" noWrap>
+                                {product.location}
+                            </Typography>
+                        </Stack>
+                    )}
+                    <Stack direction="row" alignItems="center" spacing={1} mt={1}>
+                        <Rating value={getAverageRating(product)} precision={0.5} readOnly size="small" />
+                        <Typography variant="caption" color="text.secondary">
+                            ({typeof product.reviews?.length === "number" ? product.reviews.length : 0})
+                        </Typography>
+                    </Stack>
+                    <Typography
+                        variant="h6"
+                        fontWeight={900}
+                        mt="auto"
+                        pt={1.25}
+                        sx={{
+                            background: `linear-gradient(135deg, ${BRAND}, ${BRAND_DARK})`,
+                            backgroundClip: "text",
+                            WebkitBackgroundClip: "text",
+                            color: "transparent",
+                        }}
+                    >
+                        {formatPrice(product.price)}
+                    </Typography>
+                </Box>
+            </CardActionArea>
         </Card>
     );
 });

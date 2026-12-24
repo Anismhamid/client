@@ -809,12 +809,15 @@ export default function PostSpecifications({
         <Card
             sx={{
                 p: { xs: 2.25, md: 3 },
-                borderRadius: 3,
+                borderRadius: '28px',
+                border: '1px solid',
+                borderColor: 'rgba(184,134,11,.18)',
+                boxShadow: '0 24px 60px -34px rgba(139,69,19,.45)',
             }}
         >
             <Stack spacing={2.5}>
                 <Box>
-                    <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 900 }}>
                         {t('product.specifications', {
                             defaultValue: 'مواصفات المنتج',
                         })}
@@ -842,15 +845,22 @@ export default function PostSpecifications({
                                     height: '100%',
                                     minWidth: 0,
                                     p: 1.75,
-                                    borderRadius: 2,
+                                    borderRadius: '18px',
                                     border: '1px solid',
-                                    borderColor: 'divider',
-                                    bgcolor: 'background.default',
+                                    borderColor: 'rgba(184,134,11,.16)',
+                                    bgcolor: 'rgba(184,134,11,.045)',
                                     transition: 'all 0.2s ease',
                                     '&:hover': {
-                                        borderColor: 'primary.main',
+                                        borderColor: '#B8860B',
                                         transform: 'translateY(-2px)',
+                                        boxShadow:
+                                            '0 16px 30px -24px rgba(139,69,19,.75)',
                                     },
+                                    '@media (prefers-reduced-motion: reduce)':
+                                        {
+                                            transition: 'none',
+                                            '&:hover': { transform: 'none' },
+                                        },
                                 }}
                             >
                                 <Stack spacing={0.75}>
