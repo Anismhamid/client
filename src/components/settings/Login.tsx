@@ -340,8 +340,9 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
                 });
             } else {
                 errors.general =
-                    t('login.errors.loginFailed') ||
-                    'Invalid email or password.';
+                    t('login.error', {
+                        defaultValue: 'Invalid email or password.',
+                    });
             }
 
             return Object.keys(errors).length > 0 ? errors : null;
@@ -554,8 +555,10 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
             devError('User info submit error:', error);
 
             showError(
-                t('login.errors.loginFailed') ||
-                    'Something went wrong. Please try again.',
+                t('login.error', {
+                        defaultValue:
+                            'Something went wrong. Please try again.',
+                    }),
             );
 
             setShowModal(false);
