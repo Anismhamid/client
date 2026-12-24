@@ -200,8 +200,9 @@ const AdminDashboard = () => {
                 sx={{
                     mb: 3,
                     p: { xs: 2.5, md: 3.5 },
-                    border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
-                    borderRadius: 4,
+                    borderRadius: { xs: '28px', md: '36px' },
+                    border: `1px solid ${alpha('#B8860B', 0.28)}`,
+                    boxShadow: '0 32px 72px -42px rgba(60,58,56,.68)',
                     background: `linear-gradient(120deg, ${alpha(
                         theme.palette.primary.main,
                         theme.palette.mode === 'dark' ? 0.16 : 0.08,
@@ -331,10 +332,12 @@ const AdminDashboard = () => {
                                     position: 'relative',
                                     height: '100%',
                                     overflow: 'hidden',
-                                    border: `1px solid ${theme.palette.divider}`,
-                                    borderRadius: 3.5,
+                                    borderRadius: '28px 28px 28px 10px',
+                                    border: `1px solid ${alpha(card.color, 0.2)}`,
+                                    background: `linear-gradient(150deg, ${alpha(card.color, 0.1)}, transparent 58%), ${theme.palette.background.paper}`,
+                                    boxShadow: `0 24px 52px -38px ${alpha(card.color, 0.8)}`,
                                     transition:
-                                        'transform .2s ease, box-shadow .2s ease, border-color .2s ease',
+                                        'transform .22s ease, box-shadow .22s ease, border-color .22s ease',
                                     '&:hover': {
                                         transform: 'translateY(-3px)',
                                         borderColor: alpha(card.color, 0.55),
@@ -393,7 +396,7 @@ const AdminDashboard = () => {
                                                 width: 48,
                                                 height: 48,
                                                 flexShrink: 0,
-                                                borderRadius: 2.5,
+                                                borderRadius: '17px 17px 17px 6px',
                                                 display: 'grid',
                                                 placeItems: 'center',
                                                 color: card.color,
@@ -435,8 +438,9 @@ const AdminDashboard = () => {
                 elevation={0}
                 sx={{
                     mb: 3.5,
-                    border: `1px solid ${theme.palette.divider}`,
-                    borderRadius: 3.5,
+                    borderRadius: '30px 30px 30px 11px',
+                    border: `1px solid ${alpha('#B8860B', 0.2)}`,
+                    boxShadow: '0 28px 64px -44px rgba(60,58,56,.64)',
                 }}
             >
                 <CardContent sx={{ p: { xs: 2, md: 3 }, '&:last-child': { pb: { xs: 2, md: 3 } } }}>
@@ -465,7 +469,7 @@ const AdminDashboard = () => {
                                         height: '100%',
                                         p: 2,
                                         border: `1px solid ${theme.palette.divider}`,
-                                        borderRadius: 2.75,
+                                        borderRadius: '22px 22px 22px 8px',
                                         textAlign: 'start',
                                         transition:
                                             'transform .2s ease, border-color .2s ease, background-color .2s ease',
@@ -491,7 +495,7 @@ const AdminDashboard = () => {
                                                 width: 44,
                                                 height: 44,
                                                 flexShrink: 0,
-                                                borderRadius: 2.25,
+                                                borderRadius: '17px 17px 17px 6px',
                                                 display: 'grid',
                                                 placeItems: 'center',
                                                 color: action.color,
@@ -735,8 +739,9 @@ const ProductsTrendChart = ({
                                         width: 'min(34px, 72%)',
                                         height: `${barHeight}%`,
                                         minHeight: item.count ? 6 : 2,
-                                        borderRadius: '6px 6px 2px 2px',
-                                        bgcolor: 'primary.main',
+                                        borderRadius: '10px 10px 3px 3px',
+                                        background: 'linear-gradient(180deg, #D9A62E, #B8860B 55%, #8B4513)',
+                                        boxShadow: '0 10px 20px -12px rgba(139,69,19,.8)',
                                         opacity: item.count ? 1 : 0.16,
                                         transition: 'height .25s ease',
                                     }}

@@ -1,4 +1,4 @@
-import { Tabs as MuiTabs, Tab } from '@mui/material';
+import { Tabs as MuiTabs, Tab, alpha } from '@mui/material';
 import { FunctionComponent, SyntheticEvent } from 'react';
 import {
     Storefront,
@@ -29,19 +29,29 @@ const CustomTabs: FunctionComponent<TabsProps> = ({
             variant='scrollable'
             scrollButtons='auto'
             aria-label={t('profile.title')}
-            sx={{
-                borderBottom: 1,
-                borderColor: 'divider',
+            sx={(theme) => ({
+                m: { xs: 1.25, md: 2 },
+                p: 0.75,
+                borderRadius: 999,
+                bgcolor: alpha(theme.palette.text.primary, 0.045),
+                border: `1px solid ${alpha(BRAND_GOLD, 0.18)}`,
+                '& .MuiTabs-flexContainer': { gap: 0.5 },
                 '& .MuiTab-root': {
-                    fontWeight: 600,
-                    minHeight: 60,
+                    fontWeight: 800,
+                    minHeight: 50,
+                    borderRadius: 999,
+                    textTransform: 'none',
+                    color: 'text.secondary',
+                    transition: 'all .22s ease',
                 },
-                '& .MuiTabs-indicator': {
-                    height: 3,
-                    borderRadius: 2,
-                    background: `linear-gradient(90deg, ${BRAND_GOLD}, ${BRAND_BROWN})`,
+                '& .Mui-selected': {
+                    color: '#fff !important',
+                    background: `linear-gradient(135deg, ${BRAND_GOLD}, ${BRAND_BROWN})`,
+                    boxShadow: `0 12px 26px -14px ${alpha(BRAND_BROWN, 0.85)}`,
+                    '& svg': { color: '#fff !important' },
                 },
-            }}
+                '& .MuiTabs-indicator': { display: 'none' },
+            })}
         >
             <Tab
                 id='tab-0'

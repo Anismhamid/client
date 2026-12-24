@@ -1,4 +1,5 @@
 import {
+    alpha,
     AppBar,
     Box,
     Breadcrumbs,
@@ -49,7 +50,10 @@ import { path } from '../../routes/routes';
 
 const DRAWER_WIDTH = 280;
 const COLLAPSED_DRAWER_WIDTH = 76;
-const MOBILE_DRAWER_WIDTH = 290;
+const MOBILE_DRAWER_WIDTH = 300;
+const ADMIN_GOLD = '#B8860B';
+const ADMIN_BROWN = '#8B4513';
+const ADMIN_GRADIENT = `linear-gradient(135deg, ${ADMIN_GOLD} 0%, ${ADMIN_BROWN} 100%)`;
 
 // ============================================================
 // Types
@@ -314,7 +318,9 @@ const AdminLayout = () => {
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                bgcolor: theme.palette.background.paper,
+                color: '#FFF8EC',
+                background:
+                    'radial-gradient(420px 240px at 85% -60px, rgba(184,134,11,.42), transparent 65%), linear-gradient(180deg, #3C3A38 0%, #2C2723 58%, #211D1A 100%)',
                 direction,
             }}
         >
@@ -330,13 +336,13 @@ const AdminLayout = () => {
                     justifyContent:
                         collapsed && !isMobile ? 'center' : 'space-between',
                     px: collapsed && !isMobile ? 1 : 2,
-                    borderBottom: `1px solid ${theme.palette.divider}`,
+                    borderBottom: `1px solid ${alpha('#fff', 0.1)}`,
                 }}
             >
                 <ButtonBase
                     onClick={() => handleNavigate(path.Admin)}
                     sx={{
-                        borderRadius: 2,
+                        borderRadius: '18px 18px 18px 7px',
                         px: 1,
                         py: 0.5,
                     }}
@@ -350,17 +356,18 @@ const AdminLayout = () => {
                     >
                         <Box
                             sx={{
-                                width: 40,
-                                height: 40,
+                                width: 46,
+                                height: 46,
                                 flexShrink: 0,
-                                borderRadius: 2,
+                                borderRadius: '17px 17px 17px 6px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                bgcolor: theme.palette.primary.main,
-                                color: theme.palette.primary.contrastText,
-                                fontWeight: 800,
-                                fontSize: 18,
+                                background: ADMIN_GRADIENT,
+                                color: '#fff',
+                                boxShadow: `0 14px 28px -14px ${alpha(ADMIN_GOLD, 0.95)}`,
+                                fontWeight: 900,
+                                fontSize: 21,
                             }}
                         >
                             ص
@@ -378,7 +385,7 @@ const AdminLayout = () => {
 
                                 <Typography
                                     variant='caption'
-                                    color='text.secondary'
+                                    sx={{ color: alpha('#FFF8EC', 0.68), fontWeight: 700 }}
                                 >
                                     {t('admin.center', 'مركز الإدارة')}
                                 </Typography>
@@ -437,9 +444,10 @@ const AdminLayout = () => {
                                             handleNavigate(targetPath)
                                         }
                                         sx={{
-                                            minHeight: 48,
-                                            mb: 0.5,
-                                            borderRadius: 2,
+                                            minHeight: 52,
+                                            mb: 0.65,
+                                            borderRadius: '17px 17px 17px 7px',
+                                            color: alpha('#FFF8EC', 0.82),
 
                                             justifyContent:
                                                 collapsed && !isMobile
@@ -447,16 +455,18 @@ const AdminLayout = () => {
                                                     : 'initial',
 
                                             '&.Mui-selected': {
-                                                bgcolor: 'action.selected',
-                                                color: 'primary.main',
+                                                background: ADMIN_GRADIENT,
+                                                color: '#fff',
+                                                boxShadow: `0 16px 30px -16px ${alpha(ADMIN_GOLD, 0.95)}`,
 
                                                 '& .MuiListItemIcon-root': {
-                                                    color: 'primary.main',
+                                                    color: '#fff',
                                                 },
                                             },
 
                                             '&:hover': {
-                                                bgcolor: 'action.hover',
+                                                bgcolor: alpha('#fff', 0.08),
+                                                color: '#fff',
                                             },
                                         }}
                                     >
@@ -470,8 +480,8 @@ const AdminLayout = () => {
                                                 justifyContent: 'center',
 
                                                 color: active
-                                                    ? 'primary.main'
-                                                    : 'text.secondary',
+                                                    ? '#fff'
+                                                    : alpha('#FFF8EC', 0.62),
                                             }}
                                         >
                                             {item.icon}
@@ -507,7 +517,7 @@ const AdminLayout = () => {
                                                 mt: 0.5,
                                                 mb: 1,
 
-                                                borderInlineStart: `2px solid ${theme.palette.divider}`,
+                                                borderInlineStart: `2px solid ${alpha(ADMIN_GOLD, 0.42)}`,
                                             }}
                                         >
                                             {item.children!.map((child) => {
@@ -524,25 +534,25 @@ const AdminLayout = () => {
                                                             )
                                                         }
                                                         sx={{
-                                                            minHeight: 42,
+                                                            minHeight: 46,
                                                             mx: 1,
-                                                            mb: 0.25,
-                                                            borderRadius: 1.5,
+                                                            mb: 0.35,
+                                                            borderRadius: '14px 14px 14px 6px',
+                                                            color: alpha('#FFF8EC', 0.78),
 
                                                             '&.Mui-selected': {
-                                                                bgcolor:
-                                                                    'action.selected',
-                                                                color: 'primary.main',
+                                                                bgcolor: alpha(ADMIN_GOLD, 0.24),
+                                                                color: '#FFE7A8',
 
                                                                 '& .MuiListItemIcon-root':
                                                                     {
-                                                                        color: 'primary.main',
+                                                                        color: '#FFE7A8',
                                                                     },
                                                             },
 
                                                             '&:hover': {
-                                                                bgcolor:
-                                                                    'action.hover',
+                                                                bgcolor: alpha('#fff', 0.08),
+                                                                color: '#fff',
                                                             },
                                                         }}
                                                     >
@@ -550,8 +560,8 @@ const AdminLayout = () => {
                                                             sx={{
                                                                 minWidth: 34,
                                                                 color: childActive
-                                                                    ? 'primary.main'
-                                                                    : 'text.secondary',
+                                                                    ? '#FFE7A8'
+                                                                    : alpha('#FFF8EC', 0.58),
                                                             }}
                                                         >
                                                             {child.icon}
@@ -586,7 +596,7 @@ const AdminLayout = () => {
                 Bottom
             ================================================== */}
 
-            <Divider />
+            <Divider sx={{ borderColor: alpha('#fff', 0.1) }} />
 
             <Box sx={{ p: 1.5 }}>
                 <Tooltip
@@ -601,8 +611,10 @@ const AdminLayout = () => {
                     <ListItemButton
                         onClick={() => handleNavigate(path.Home)}
                         sx={{
-                            minHeight: 46,
-                            borderRadius: 2,
+                            minHeight: 50,
+                            borderRadius: '16px 16px 16px 7px',
+                            color: alpha('#FFF8EC', 0.84),
+                            '&:hover': { bgcolor: alpha('#fff', 0.08), color: '#fff' },
                             justifyContent:
                                 collapsed && !isMobile ? 'center' : 'initial',
                         }}
@@ -642,7 +654,10 @@ const AdminLayout = () => {
             sx={{
                 minHeight: '100vh',
                 display: 'flex',
-                bgcolor: theme.palette.background.default,
+                background:
+                    theme.palette.mode === 'dark'
+                        ? 'radial-gradient(760px 360px at 88% -80px, rgba(184,134,11,.2), transparent 65%), linear-gradient(180deg, #211D1A, #171412)'
+                        : 'radial-gradient(780px 380px at 88% -90px, rgba(184,134,11,.22), transparent 65%), radial-gradient(560px 320px at 0% 14%, rgba(139,69,19,.09), transparent 60%), linear-gradient(180deg, #FFF9EE, #FFFDF8 42%, #F8EFE1)',
                 direction,
             }}
         >
@@ -672,6 +687,7 @@ const AdminLayout = () => {
                             },
                             boxSizing: 'border-box',
                             border: 0,
+                            boxShadow: '24px 0 60px -42px rgba(60,58,56,.75)',
                             borderInlineEnd: isRTL
                                 ? 'none'
                                 : `1px solid ${theme.palette.divider}`,
@@ -703,6 +719,8 @@ const AdminLayout = () => {
                         '& .MuiDrawer-paper': {
                             width: MOBILE_DRAWER_WIDTH,
                             boxSizing: 'border-box',
+                            borderRadius: isRTL ? '28px 0 0 28px' : '0 28px 28px 0',
+                            overflow: 'hidden',
                         },
                     }}
                 >
@@ -735,9 +753,9 @@ const AdminLayout = () => {
                     color='inherit'
                     sx={{
                         top: NAVBAR_HEIGHT,
-                        borderBottom: `1px solid ${theme.palette.divider}`,
-
-                        bgcolor: theme.palette.background.paper,
+                        borderBottom: `1px solid ${alpha(ADMIN_GOLD, 0.2)}`,
+                        bgcolor: alpha(theme.palette.background.paper, 0.86),
+                        backdropFilter: 'blur(18px)',
 
                         zIndex: theme.zIndex.drawer - 1,
                     }}
@@ -760,6 +778,7 @@ const AdminLayout = () => {
                                 }
                             }}
                             aria-label={t('admin.toggleSidebar', 'فتح القائمة')}
+                            sx={{ width: 48, height: 48, borderRadius: '16px 16px 16px 6px', color: ADMIN_BROWN, bgcolor: alpha(ADMIN_GOLD, 0.12) }}
                         >
                             <MenuIcon />
                         </IconButton>
@@ -770,7 +789,7 @@ const AdminLayout = () => {
                                 minWidth: 0,
                             }}
                         >
-                            <Typography variant='h6' fontWeight={800} noWrap>
+                            <Typography variant='h6' fontWeight={900} noWrap sx={{ letterSpacing: '-0.02em' }}>
                                 {t('admin.title', 'مركز إدارة صفقة')}
                             </Typography>
 
@@ -789,6 +808,7 @@ const AdminLayout = () => {
                         <Tooltip title={t('admin.backToHome', 'العودة للموقع')}>
                             <IconButton
                                 onClick={() => handleNavigate(path.Home)}
+                                sx={{ width: 48, height: 48, borderRadius: '16px 16px 16px 6px', color: '#fff', background: ADMIN_GRADIENT, boxShadow: `0 14px 28px -16px ${alpha(ADMIN_GOLD, 0.95)}`, '&:hover': { background: ADMIN_GRADIENT, filter: 'brightness(1.07)' } }}
                             >
                                 <Home />
                             </IconButton>
@@ -878,6 +898,33 @@ const AdminLayout = () => {
                             md: 4,
                         },
                         overflow: 'visible',
+                        '& .MuiPaper-root, & .MuiCard-root': {
+                            borderRadius: '26px 26px 26px 10px',
+                        },
+                        '& .MuiTableContainer-root': {
+                            borderRadius: '24px 24px 24px 10px',
+                            border: `1px solid ${alpha(ADMIN_GOLD, 0.18)}`,
+                            boxShadow: '0 24px 54px -40px rgba(60,58,56,.62)',
+                        },
+                        '& .MuiTableHead-root .MuiTableCell-root': {
+                            background: `linear-gradient(135deg, ${alpha(ADMIN_GOLD, 0.16)}, ${alpha(ADMIN_BROWN, 0.08)})`,
+                            color: theme.palette.text.primary,
+                            fontWeight: 900,
+                            borderBottom: `1px solid ${alpha(ADMIN_GOLD, 0.24)}`,
+                        },
+                        '& .MuiTableBody-root .MuiTableRow-root': {
+                            transition: 'background-color .18s ease',
+                            '&:hover': { backgroundColor: alpha(ADMIN_GOLD, 0.055) },
+                        },
+                        '& .MuiOutlinedInput-root': {
+                            borderRadius: '16px 16px 16px 7px',
+                            backgroundColor: alpha(theme.palette.background.paper, 0.82),
+                        },
+                        '& .MuiButton-root': { borderRadius: 999, fontWeight: 800 },
+                        '& .MuiChip-root': { fontWeight: 800 },
+                        '@media (prefers-reduced-motion: reduce)': {
+                            '& *': { transition: 'none !important' },
+                        },
                     }}
                 >
                     <AnimatePresence mode='wait'>

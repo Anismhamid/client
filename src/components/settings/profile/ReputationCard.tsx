@@ -40,7 +40,7 @@ const ReputationCard: FunctionComponent<ReputationCardProps> = ({
         t(`profile.level.${id}`, { defaultValue: fallback });
 
     return (
-        <Card variant='outlined' sx={{ borderRadius: 3, overflow: 'hidden' }}>
+        <Card variant='outlined' sx={{ borderRadius: '28px 28px 28px 10px', boxShadow: '0 24px 52px -38px rgba(60,58,56,.62)', overflow: 'hidden' }}>
             <SectionHeader
                 icon={<StarBorder />}
                 title={t('profile.reputation', { defaultValue: 'السمعة والتقييمات' })}

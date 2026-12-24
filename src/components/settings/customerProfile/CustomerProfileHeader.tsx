@@ -41,8 +41,8 @@ import { formatDate } from '../../../helpers/dateAndPriceFormat';
 import { path } from '../../../routes/routes';
 import CloseIcon from '@mui/icons-material/Close';
 
-const BRAND_GOLD = 'rgb(184, 135, 11)';
-const BRAND_BROWN = 'rgba(139, 69, 19, 0.952)';
+const BRAND_GOLD = '#B8860B';
+const BRAND_BROWN = '#8B4513';
 const BRAND_GRADIENT = `linear-gradient(135deg, ${BRAND_GOLD} 0%, ${BRAND_BROWN} 100%)`;
 
 interface CustomerProfileHeaderProps {
@@ -99,8 +99,9 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
             <Card
                 elevation={0}
                 sx={{
-                    mb: 2,
-                    borderRadius: 3,
+                    mb: 2.5,
+                    borderRadius: { xs: '30px', md: '38px' },
+                    boxShadow: '0 34px 80px -38px rgba(60,58,56,.65)',
                     overflow: 'hidden',
                     border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
                     bgcolor: 'background.paper',
@@ -110,14 +111,25 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                 <Box
                     sx={{
                         position: 'relative',
-                        height: { xs: 84, md: 108 },
+                        height: { xs: 132, md: 168 },
                         background: BRAND_GRADIENT,
+                        '&::before': {
+                            content: '"صفقة"',
+                            position: 'absolute',
+                            insetInlineEnd: { xs: 16, md: 36 },
+                            top: { xs: 38, md: 44 },
+                            fontSize: { xs: '4.4rem', md: '6.2rem' },
+                            fontWeight: 900,
+                            lineHeight: 1,
+                            color: 'rgba(255,255,255,.17)',
+                            letterSpacing: '-0.06em',
+                        },
                         '&::after': {
                             content: '""',
                             position: 'absolute',
                             inset: 0,
                             background:
-                                'radial-gradient(circle at 20% 30%, rgba(255,255,255,0.18), transparent 55%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.12), transparent 50%)',
+                                'radial-gradient(circle at 18% 18%, rgba(255,232,170,.55), transparent 48%), radial-gradient(circle at 82% 72%, rgba(255,255,255,.18), transparent 52%), repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 1px, transparent 1px 16px)',
                         },
                     }}
                 >
@@ -178,7 +190,7 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                         xs: 'center',
                                         md: 'flex-start',
                                     },
-                                    mt: { xs: -6, md: -6.5 },
+                                    mt: { xs: -7, md: -8 },
                                 }}
                             >
                                 <Avatar
@@ -192,10 +204,12 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                     role={canZoom ? 'button' : undefined}
                                     tabIndex={canZoom ? 0 : undefined}
                                     sx={{
-                                        border: `3px solid ${theme.palette.background.paper}`,
-                                        width: {                                         xs: 80, md: 112 },
-                                        height: {                                         xs: 80, md: 112 },
-                                        boxShadow: theme.shadows[4],
+                                        border: `5px solid ${theme.palette.background.paper}`,
+                                        outline: `2px solid ${alpha(BRAND_GOLD, 0.65)}`,
+                                        outlineOffset: 3,
+                                        width: { xs: 104, md: 136 },
+                                        height: { xs: 104, md: 136 },
+                                        boxShadow: `0 24px 48px -20px ${alpha(BRAND_BROWN, 0.75)}`,
                                         background: BRAND_GRADIENT,
                                         fontSize: '1.75rem',
                                         fontWeight: 800,
@@ -245,7 +259,8 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                         component='h1'
                                         fontWeight={800}
                                         sx={{
-                                            letterSpacing: '-0.5px',
+                                            letterSpacing: '-0.03em',
+                                            fontSize: { xs: '1.55rem', md: '2.15rem' },
                                             lineHeight: 1.2,
                                             display: '-webkit-box',
                                             WebkitLineClamp: 1,
@@ -466,7 +481,8 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                         onClick={handleOpenChat}
                                         sx={{
                                             fontWeight: 700,
-                                            borderRadius: 2.5,
+                                            borderRadius: 999,
+                                            minHeight: 52,
                                             py: 1.1,
                                             gap: 1,
                                             textTransform: 'none',
@@ -490,7 +506,8 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                                             onClick={handleWhatsApp}
                                             sx={{
                                                 fontWeight: 700,
-                                                borderRadius: 2.5,
+                                                borderRadius: 999,
+                                                minHeight: 52,
                                                 py: 1.1,
                                                 gap: 1,
                                                 textTransform: 'none',
@@ -509,6 +526,52 @@ const CustomerProfileHeader: FunctionComponent<CustomerProfileHeaderProps> = ({
                     </Grid>
                 </CardContent>
             </Card>
+
+            {!isSelf && (
+                <Box
+                    className='safqa-mobile-profile-actions'
+                    sx={(th) => ({
+                        display: { xs: 'flex', md: 'none' },
+                        position: 'fixed',
+                        insetInline: 12,
+                        bottom: 'calc(12px + env(safe-area-inset-bottom))',
+                        zIndex: 20,
+                        gap: 1,
+                        p: 1,
+                        borderRadius: 999,
+                        bgcolor: alpha(th.palette.background.paper, 0.88),
+                        backdropFilter: 'blur(18px)',
+                        border: `1px solid ${alpha(BRAND_GOLD, 0.28)}`,
+                        boxShadow: '0 22px 48px -20px rgba(60,58,56,.65)',
+                    })}
+                >
+                    <Button
+                        variant='contained'
+                        fullWidth
+                        startIcon={<ChatBubble />}
+                        onClick={handleOpenChat}
+                        sx={{ minHeight: 50, borderRadius: 999, fontWeight: 800, background: BRAND_GRADIENT, textTransform: 'none' }}
+                    >
+                        {t('common.contactViaPlatform')}
+                    </Button>
+                    {user.phone?.phone_1 && (
+                        <IconButton
+                            onClick={handleWhatsApp}
+                            aria-label={t('common.whatsapp')}
+                            sx={{ width: 50, height: 50, flexShrink: 0, color: '#fff', bgcolor: '#1f9d55', '&:hover': { bgcolor: '#178a49' } }}
+                        >
+                            <WhatsApp />
+                        </IconButton>
+                    )}
+                    <IconButton
+                        onClick={handleShareProfile}
+                        aria-label={t('common.shareProfile')}
+                        sx={{ width: 50, height: 50, flexShrink: 0, color: BRAND_BROWN, bgcolor: alpha(BRAND_GOLD, 0.14) }}
+                    >
+                        <Share />
+                    </IconButton>
+                </Box>
+            )}
             <Dialog
                 open={zoomOpen}
                 onClose={() => setZoomOpen(false)}

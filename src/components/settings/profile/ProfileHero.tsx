@@ -30,7 +30,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../../helpers/dateAndPriceFormat';
 import { path } from '../../../routes/routes';
-import { ProfileUser, LevelResult, INK, BRAND_GRADIENT, getCompletionColor, AMBER, DANGER, INK_RAISED, SUCCESS, DISPLAY_FONT, StarRow } from './ProfileShared';
+import { ProfileUser, LevelResult, INK, BRAND_GRADIENT, getCompletionColor, AMBER, DANGER, SUCCESS, DISPLAY_FONT, StarRow } from './ProfileShared';
 
 
 export interface HeroStats {
@@ -58,7 +58,9 @@ const RADIUS = (RING - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const LATTICE = [
-    `linear-gradient(180deg, transparent 30%, ${INK} 100%)`,
+    'radial-gradient(520px 220px at 82% 0%, rgba(255,224,150,.55), transparent 62%)',
+    'radial-gradient(420px 200px at 8% 10%, rgba(255,255,255,.28), transparent 60%)',
+    `linear-gradient(180deg, transparent 28%, ${INK} 100%)`,
     'repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 1px, transparent 1px 16px)',
     'repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 1px, transparent 1px 16px)',
     BRAND_GRADIENT,
@@ -188,7 +190,10 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
     ].filter(Boolean) as { key: string; icon: ReactNode; text: string }[];
 
     const cellSx = {
-        bgcolor: INK_RAISED,
+        bgcolor: alpha('#fff', 0.075),
+        border: `1px solid ${alpha('#fff', 0.11)}`,
+        borderRadius: '22px 22px 22px 8px',
+        backdropFilter: 'blur(10px)',
         px: 2,
         py: 2.5,
         width: '100%',
@@ -212,11 +217,12 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
                 '--mx': '-999px',
                 '--my': '-999px',
                 position: 'relative',
-                borderRadius: '28px',
+                borderRadius: { xs: '30px', md: '38px' },
+                border: `1px solid ${alpha(AMBER, 0.35)}`,
                 bgcolor: INK,
                 color: '#fff',
                 overflow: 'hidden',
-                boxShadow: '0 24px 48px -28px rgba(0,0,0,.65)',
+                boxShadow: '0 34px 80px -34px rgba(60,58,56,.72), inset 0 1px 0 rgba(255,255,255,.14)',
                 '&::after': {
                     content: '""',
                     position: 'absolute',
@@ -240,7 +246,35 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
             {/* Cover */}
             <Box
                 aria-hidden='true'
-                sx={{ height: { xs: 112, md: 140 }, background: LATTICE }}
+                sx={{
+                    position: 'relative',
+                    height: { xs: 132, md: 168 },
+                    background: LATTICE,
+                    overflow: 'hidden',
+                    '&::before': {
+                        content: '"صفقة"',
+                        position: 'absolute',
+                        insetInlineEnd: { xs: 14, md: 34 },
+                        top: { xs: 34, md: 42 },
+                        fontFamily: DISPLAY_FONT,
+                        fontSize: { xs: '4.6rem', md: '6.4rem' },
+                        fontWeight: 900,
+                        lineHeight: 1,
+                        color: 'rgba(255,255,255,.16)',
+                        letterSpacing: '-0.06em',
+                    },
+                    '&::after': {
+                        content: '""',
+                        position: 'absolute',
+                        width: 190,
+                        height: 190,
+                        borderRadius: '50%',
+                        border: '1px solid rgba(255,255,255,.28)',
+                        boxShadow: '0 0 0 22px rgba(255,255,255,.045), 0 0 0 48px rgba(255,255,255,.03)',
+                        insetInlineStart: -58,
+                        top: -92,
+                    },
+                }}
             />
 
             {/* Top controls */}
@@ -300,7 +334,7 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
                     position: 'relative',
                     px: { xs: 3, md: 5 },
                     pb: 3.5,
-                    mt: { xs: '-62px', md: '-78px' },
+                    mt: { xs: '-66px', md: '-84px' },
                 }}
             >
                 <Stack
@@ -361,8 +395,9 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
                                     height: '100%',
                                     fontSize: 44,
                                     fontWeight: 800,
-                                    bgcolor: AMBER,
-                                    color: INK,
+                                    background: BRAND_GRADIENT,
+                                    color: '#fff',
+                                    boxShadow: `0 18px 36px -16px ${alpha(AMBER, 0.85)}`,
                                 }}
                             >
                                 {user.name?.first?.charAt(0).toUpperCase()}
@@ -551,9 +586,11 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
                                 px: 2.5,
                                 py: 1,
                                 fontWeight: 800,
-                                bgcolor: AMBER,
-                                color: INK,
-                                '&:hover': { bgcolor: '#e08e00' },
+                                background: BRAND_GRADIENT,
+                                color: '#fff',
+                                minHeight: 48,
+                                boxShadow: `0 14px 30px -14px ${alpha(AMBER, 0.9)}`,
+                                '&:hover': { background: BRAND_GRADIENT, filter: 'brightness(1.08)', transform: 'translateY(-1px)' },
                             }}
                         >
                             {t('profile.editProfile', {
@@ -568,13 +605,14 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
             <Box
                 sx={{
                     display: 'grid',
-                    gap: '1px',
+                    gap: { xs: 1, md: 1.25 },
+                    px: { xs: 1.5, md: 2.5 },
+                    pb: { xs: 1.5, md: 2.5 },
                     gridTemplateColumns: {
                         xs: `repeat(${cells.length === 4 ? 2 : cells.length}, 1fr)`,
                         sm: `repeat(${cells.length}, 1fr)`,
                     },
-                    bgcolor: alpha('#fff', 0.08),
-                    borderTop: `1px solid ${alpha('#fff', 0.08)}`,
+                    bgcolor: 'transparent',
                 }}
             >
                 {cells.map((c) => {
@@ -628,7 +666,7 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
                             sx={{
                                 ...cellSx,
                                 transition: 'background-color .2s',
-                                '&:hover': { bgcolor: alpha('#fff', 0.07) },
+                                '&:hover': { bgcolor: alpha(AMBER, 0.18), transform: 'translateY(-2px)' },
                             }}
                         >
                             {inner}

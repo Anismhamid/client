@@ -64,7 +64,7 @@ const BulkUserActions: FunctionComponent<BulkUserActionsProps> = ({
                 maxWidth: 'calc(100vw - 24px)',
                 px: 2,
                 py: 1.25,
-                borderRadius: 4,
+                borderRadius: '28px 28px 28px 10px',
                 border: `1px solid ${theme.palette.divider}`,
                 display: 'flex',
                 alignItems: 'center',

@@ -14,7 +14,7 @@ export const BRAND_GRADIENT = `linear-gradient(135deg, ${BRAND_GOLD} 0%, ${BRAND
 // نسخة أغمق للأزرار: تعطي تباين أفضل مع النص الأبيض
 export const BRAND_GRADIENT_DEEP =
     'linear-gradient(135deg, #9A6F08 0%, #7A3B10 100%)';
-export const INK = '#12161C';
+export const INK = '#3C3A38';
 export const SUCCESS = '#1f9d55';
 export const SALE = '#c62828';
 export const DISPLAY_FONT =
@@ -247,9 +247,9 @@ export const TabHeader: FunctionComponent<{
                     size='small'
                     label={count}
                     sx={{
-                        fontWeight: 700,
-                        color: BRAND_BROWN,
-                        bgcolor: alpha(BRAND_GOLD, 0.12),
+                        fontWeight: 800,
+                        color: '#fff',
+                        background: BRAND_GRADIENT,
                     }}
                 />
             )}

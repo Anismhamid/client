@@ -50,7 +50,7 @@ const UsersStats: FunctionComponent<Props> = ({ stats, active, onSelect }) => {
             elevation={0}
             sx={{
                 p: 0.5,
-                borderRadius: 3,
+                borderRadius: '26px 26px 26px 10px',
                 border: `1px solid ${theme.palette.divider}`,
                 display: 'grid',
                 gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
@@ -66,7 +66,7 @@ const UsersStats: FunctionComponent<Props> = ({ stats, active, onSelect }) => {
                         onClick={() => onSelect(item.key)}
                         aria-pressed={selected}
                         sx={{
-                            borderRadius: 2.5,
+                            borderRadius: '18px 18px 18px 7px',
                             px: 2.5,
                             py: 1.75,
                             display: 'flex',

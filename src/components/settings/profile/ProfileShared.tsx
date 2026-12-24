@@ -6,8 +6,9 @@ import { Posts } from '../../../interfaces/Posts';
 
 /* ───────────── Tokens ───────────── */
 
-export const INK = '#12161C';
-export const INK_RAISED = '#1A212B';
+export const INK = '#3C3A38';
+export const INK_RAISED = '#4A423B';
+export const CREAM = '#FFF8EC';
 export const AMBER = '#B8860B';
 export const AMBER_DEEP = '#9a6700';
 export const SUCCESS = '#22c55e';
@@ -231,7 +232,9 @@ export const SectionHeader: FunctionComponent<{
                 width: 36,
                 height: 36,
                 flexShrink: 0,
-                borderRadius: '12px',
+                borderRadius: '16px 16px 16px 5px',
+                background: `linear-gradient(145deg, ${alpha(AMBER, 0.24)}, ${alpha(AMBER, 0.08)})`,
+                boxShadow: `inset 0 0 0 1px ${alpha(AMBER, 0.22)}`,
                 display: 'grid',
                 placeItems: 'center',
                 bgcolor: alpha(AMBER, 0.14),
@@ -267,7 +270,8 @@ export const Meter: FunctionComponent<{
                 width: `${Math.max(0, Math.min(100, value))}%`,
                 height: '100%',
                 borderRadius: 999,
-                bgcolor: color,
+                background: `linear-gradient(90deg, ${color}, #8B4513)`,
+                boxShadow: `0 0 12px ${alpha(color, 0.45)}`,
                 transition: 'width .6s ease',
             }}
         />

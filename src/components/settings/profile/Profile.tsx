@@ -260,7 +260,15 @@ const Profile: FunctionComponent = () => {
 
             <Box
                 dir={dir}
-                sx={{ minHeight: '100vh', py: { xs: 2, md: 4 }, px: { xs: 1.5, sm: 3 } }}
+                sx={(th) => ({
+                    minHeight: '100vh',
+                    py: { xs: 2, md: 4 },
+                    px: { xs: 1.5, sm: 3 },
+                    background:
+                        th.palette.mode === 'dark'
+                            ? 'radial-gradient(720px 360px at 85% -80px, rgba(184,134,11,.22), transparent 65%), linear-gradient(180deg, #211D1A, #171412)'
+                            : 'radial-gradient(760px 380px at 88% -90px, rgba(184,134,11,.24), transparent 65%), radial-gradient(560px 320px at 0% 18%, rgba(139,69,19,.10), transparent 60%), linear-gradient(180deg, #FFF9EE, #FFFDF8 42%, #F8EFE1)',
+                })}
             >
                 <Container maxWidth='lg'>
                     <m.div
@@ -288,7 +296,7 @@ const Profile: FunctionComponent = () => {
 
                     {/* Tabs — بتظهر بس إذا في أكثر من تاب */}
                     {tabs.length > 1 && (
-                        <Box sx={{ display: 'flex', justifyContent: 'center', my: 4 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'center', my: { xs: 3, md: 4 }, position: 'sticky', top: { xs: 72, md: 88 }, zIndex: 5 }}>
                             <Tabs
                                 value={activeTab}
                                 onChange={(_, value: TabKey) => selectTab(value)}
@@ -298,7 +306,10 @@ const Profile: FunctionComponent = () => {
                                 slotProps={{ indicator: { sx: { display: 'none' } } }}
                                 sx={{
                                     p: 0.75,
-                                    bgcolor: (th) => alpha(th.palette.text.primary, 0.04),
+                                    bgcolor: (th) => alpha(th.palette.background.paper, 0.82),
+                                    backdropFilter: 'blur(16px)',
+                                    border: (th) => `1px solid ${alpha('#B8860B', th.palette.mode === 'dark' ? 0.28 : 0.2)}`,
+                                    boxShadow: '0 18px 42px -24px rgba(60,58,56,.55)',
                                     borderRadius: 999,
                                     minHeight: 0,
                                     '& .MuiTabs-flexContainer': { gap: 0.5 },
@@ -306,16 +317,16 @@ const Profile: FunctionComponent = () => {
                                         fontWeight: 700,
                                         textTransform: 'none',
                                         fontSize: '0.95rem',
-                                        minHeight: 40,
+                                        minHeight: 48,
                                         borderRadius: 999,
                                         px: 2.5,
                                         color: 'text.secondary',
                                         transition: 'all .2s',
                                     },
                                     '& .Mui-selected': {
-                                        bgcolor: 'background.paper',
-                                        color: `${theme.palette.text.primary} !important`,
-                                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                                        background: 'linear-gradient(135deg, #B8860B, #8B4513)',
+                                        color: '#fff !important',
+                                        boxShadow: '0 10px 24px -12px rgba(139,69,19,.75)',
                                     },
                                 }}
                             >

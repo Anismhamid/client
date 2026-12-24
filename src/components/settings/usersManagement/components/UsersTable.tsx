@@ -287,7 +287,7 @@ const UsersTable: FunctionComponent<UsersTableProps> = ({
     };
 
     const shellSx = {
-        borderRadius: 3,
+        borderRadius: '26px 26px 26px 10px',
         border: `1px solid ${theme.palette.divider}`,
         overflow: 'hidden',
     } as const;

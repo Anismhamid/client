@@ -56,7 +56,7 @@ const CompletionCard: FunctionComponent<CompletionCardProps> = ({
         <Card
             variant='outlined'
             sx={{
-                borderRadius: 3,
+                borderRadius: '28px 28px 28px 10px', boxShadow: '0 24px 52px -38px rgba(60,58,56,.62)',
                 overflow: 'hidden',
                 borderColor: alpha(color, 0.4),
                 bgcolor: alpha(color, 0.04),

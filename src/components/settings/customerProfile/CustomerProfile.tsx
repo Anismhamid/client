@@ -84,9 +84,10 @@ const StatCard: FunctionComponent<StatCardProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: { xs: 1.25, sm: 1.75 },
-                    borderRadius: 2.5,
-                    border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
-                    bgcolor: 'background.paper',
+                    borderRadius: '24px 24px 24px 9px',
+                    border: `1px solid ${alpha(color, 0.22)}`,
+                    background: `linear-gradient(145deg, ${alpha(color, 0.1)}, transparent 58%), ${theme.palette.background.paper}`,
+                    boxShadow: `0 20px 42px -30px ${alpha(color, 0.75)}`,
                     transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                     '&:hover': {
                         borderColor: alpha(color, 0.35),
@@ -99,7 +100,7 @@ const StatCard: FunctionComponent<StatCardProps> = ({
                         width: 42,
                         height: 42,
                         flexShrink: 0,
-                        borderRadius: 2,
+                        borderRadius: '16px 16px 16px 6px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -445,8 +446,12 @@ const CustomerProfile: FunctionComponent = () => {
             <Box
                 sx={{
                     minHeight: '100vh',
-                    bgcolor: alpha(BRAND_GOLD, 0.025),
-                    py: { xs: 2, md: 3 },
+                    background: (th) =>
+                        th.palette.mode === 'dark'
+                            ? 'radial-gradient(720px 360px at 88% -80px, rgba(184,134,11,.22), transparent 65%), linear-gradient(180deg, #211D1A, #171412)'
+                            : 'radial-gradient(760px 380px at 88% -90px, rgba(184,134,11,.24), transparent 65%), radial-gradient(560px 320px at 0% 16%, rgba(139,69,19,.1), transparent 60%), linear-gradient(180deg, #FFF9EE, #FFFDF8 42%, #F8EFE1)',
+                    pt: { xs: 2, md: 3 },
+                    pb: { xs: 12, md: 4 },
                 }}
             >
                 <Container dir={dir} maxWidth='lg'>
@@ -471,9 +476,10 @@ const CustomerProfile: FunctionComponent = () => {
                     <Card
                         elevation={0}
                         sx={{
-                            borderRadius: 3,
+                            borderRadius: { xs: '28px', md: '34px' },
                             overflow: 'hidden',
-                            border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
+                            border: `1px solid ${alpha(BRAND_GOLD, 0.22)}`,
+                            boxShadow: '0 30px 70px -42px rgba(60,58,56,.62)',
                         }}
                     >
                         <CustomTabs

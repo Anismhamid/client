@@ -62,7 +62,7 @@ const UsersFilters: FunctionComponent<UsersFiltersProps> = ({
                     flex: 1,
                     minWidth: 240,
                     '& .MuiOutlinedInput-root': {
-                        borderRadius: 2.5,
+                        borderRadius: '18px 18px 18px 7px',
                         bgcolor: 'background.paper',
                     },
                 }}
@@ -86,7 +86,7 @@ const UsersFilters: FunctionComponent<UsersFiltersProps> = ({
                     onChange={(event) =>
                         onRoleChange(event.target.value as UserFilterRole)
                     }
-                    sx={{ borderRadius: 2.5, bgcolor: 'background.paper' }}
+                    sx={{ borderRadius: '18px 18px 18px 7px', bgcolor: 'background.paper' }}
                 >
                     <MenuItem value='all'>
                         {t('pages.usersManagement.roles.all')}
@@ -108,7 +108,7 @@ const UsersFilters: FunctionComponent<UsersFiltersProps> = ({
                     color='inherit'
                     onClick={onReset}
                     startIcon={<RestartAltIcon />}
-                    sx={{ borderRadius: 2.5, whiteSpace: 'nowrap' }}
+                    sx={{ borderRadius: '18px 18px 18px 7px', whiteSpace: 'nowrap' }}
                 >
                     {t('pages.usersManagement.filters.reset')}
                 </Button>
