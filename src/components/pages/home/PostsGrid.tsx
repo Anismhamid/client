@@ -12,7 +12,6 @@ import {
     alpha,
     Box,
     Button,
-    CircularProgress,
     Container,
     Grid,
     InputAdornment,
@@ -42,6 +41,7 @@ import { generateProductsItemListJsonLd } from '../../../../utils/structuredData
 import SealBadge from './SealBadge';
 import { BRAND } from '../../navbar/theme/brand';
 import { getAbsolutePostUrl } from '../products/helpers/postUrl';
+import { getFinalPrice } from '../../../helpers/dateAndPriceFormat';
 
 interface PostGridProps {
     posts: Posts[];
@@ -356,10 +356,11 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                     ) : !isEmpty && !hasNoMatches ? (
                         <Grid container spacing={{ xs: 1.5, md: 2.5 }}>
                             {visibleProducts.map((post, index) => {
-                                const discountedPrice = post.sale
-                                    ? post.price -
-                                      (post.price * (post.discount || 0)) / 100
-                                    : post.price;
+                                const discountedPrice = getFinalPrice(
+                                    post.price,
+                                    post.sale,
+                                    post.discount,
+                                );
 
                                 return (
                                     <Grid
@@ -523,22 +524,34 @@ const PostGrid: FunctionComponent<PostGridProps> = ({
                     )}
                 </AnimatePresence>
 
-                {/* INFINITE SCROLL LOADER */}
-                {hasMore && (
+                {/* Load-more sentinel + explicit button. No perpetual
+                    spinner: revealing more is local and instant. */}
+                {hasMore && !loading && !error && (
                     <Box
                         ref={observerRef}
                         sx={{
                             py: 4,
                             display: 'flex',
                             justifyContent: 'center',
-                            minHeight: 60,
                         }}
                     >
-                        <CircularProgress
-                            size={20}
-                            aria-label={t('common.loading', 'جاري التحميل')} // FIX: Explicit accessible name
-                            sx={{ color: BRAND.gold }}
-                        />
+                        <Button
+                            variant='outlined'
+                            onClick={handleLoadMore}
+                            sx={{
+                                px: 3,
+                                borderRadius: 2.5,
+                                fontWeight: 700,
+                                borderColor: alpha(BRAND.brown, 0.35),
+                                color: BRAND.brown,
+                                '&:hover': {
+                                    borderColor: BRAND.brown,
+                                    bgcolor: alpha(BRAND.brown, 0.05),
+                                },
+                            }}
+                        >
+                            {t('common.loadMore', 'عرض المزيد')}
+                        </Button>
                     </Box>
                 )}
             </Container>

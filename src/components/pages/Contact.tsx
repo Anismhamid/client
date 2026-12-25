@@ -29,7 +29,16 @@ import {
     ShoppingBag,
     Category,
     LocalOffer,
+    Devices,
+    DirectionsCar,
+    Checkroom,
+    Man,
+    Home,
+    Watch,
+    Sell,
+    Gavel,
 } from '@mui/icons-material';
+import type { SvgIconComponent } from '@mui/icons-material';
 import { Link as RouterLink } from 'react-router-dom';
 import handleRTL from '../../locales/handleRTL';
 import { path } from '../../routes/routes';
@@ -41,7 +50,7 @@ const Contact: FunctionComponent = () => {
 
     const mainCategories: {
         name: string;
-        icon: string;
+        icon: SvgIconComponent;
         color:
             | 'primary'
             | 'secondary'
@@ -52,18 +61,18 @@ const Contact: FunctionComponent = () => {
     }[] = [
         {
             name: t('categories.Electronics.label'),
-            icon: '📱',
+            icon: Devices,
             color: 'primary',
         },
-        { name: t('categories.Cars.label'), icon: '🚗', color: 'secondary' },
+        { name: t('categories.Cars.label'), icon: DirectionsCar, color: 'secondary' },
         {
             name: t('categories.WomenClothes.label'),
-            icon: '👚',
+            icon: Checkroom,
             color: 'success',
         },
-        { name: t('categories.MenClothes.label'), icon: '👔', color: 'info' },
-        { name: t('categories.House.label'), icon: '🏠', color: 'warning' },
-        { name: t('categories.Watches.label'), icon: '⌚', color: 'error' },
+        { name: t('categories.MenClothes.label'), icon: Man, color: 'info' },
+        { name: t('categories.House.label'), icon: Home, color: 'warning' },
+        { name: t('categories.Watches.label'), icon: Watch, color: 'error' },
     ];
     const currentUrl = absoluteSiteUrl('/contact');
 
@@ -114,11 +123,7 @@ const Contact: FunctionComponent = () => {
                         {mainCategories.map((category, index) => (
                             <Chip
                                 key={index}
-                                icon={
-                                    <span style={{ paddingRight: 10 }}>
-                                        {category.icon}
-                                    </span>
-                                }
+                                icon={<category.icon fontSize='small' />}
                                 label={category.name}
                                 color={category.color}
                                 variant='outlined'
@@ -432,7 +437,7 @@ const Contact: FunctionComponent = () => {
                                         variant='outlined'
                                         component={RouterLink}
                                         to='/help/selling'
-                                        startIcon={<span>💰</span>}
+                                        startIcon={<Sell />}
                                         sx={{ py: 2 }}
                                     >
                                         {t(
@@ -447,7 +452,7 @@ const Contact: FunctionComponent = () => {
                                         variant='outlined'
                                         component={RouterLink}
                                         to={path.SafetyHelp}
-                                        startIcon={<span>🛡️</span>}
+                                        startIcon={<Security />}
                                         sx={{ py: 2 }}
                                     >
                                         {t(
@@ -462,7 +467,7 @@ const Contact: FunctionComponent = () => {
                                         variant='outlined'
                                         component={RouterLink}
                                         to={path.DisputesHelp}
-                                        startIcon={<span>⚖️</span>}
+                                        startIcon={<Gavel />}
                                         sx={{ py: 2 }}
                                     >
                                         {t(

@@ -26,3 +26,41 @@ export const formatPrice = (price: number) => {
         maximumFractionDigits: 0,
     });
 };
+
+/** A price is displayable only when it is a finite, positive amount. */
+export const hasValidPrice = (price?: number | null): price is number =>
+    typeof price === 'number' && Number.isFinite(price) && price > 0;
+
+/**
+ * Returns a usable discount percentage, or 0 when the sale data is missing
+ * or invalid. A zero/invalid base price can never carry a discount badge.
+ */
+export const getValidDiscount = (
+    price?: number | null,
+    sale?: boolean | null,
+    discount?: number | null,
+): number => {
+    if (!hasValidPrice(price) || !sale) return 0;
+    if (
+        typeof discount !== 'number' ||
+        !Number.isFinite(discount) ||
+        discount <= 0 ||
+        discount >= 100
+    ) {
+        return 0;
+    }
+    return discount;
+};
+
+/** Final customer-facing price after a valid discount, otherwise base price. */
+export const getFinalPrice = (
+    price?: number | null,
+    sale?: boolean | null,
+    discount?: number | null,
+): number => {
+    if (!hasValidPrice(price)) return 0;
+    const validDiscount = getValidDiscount(price, sale, discount);
+    return validDiscount
+        ? price - (price * validDiscount) / 100
+        : price;
+};

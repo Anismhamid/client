@@ -33,16 +33,20 @@ import 'swiper/css';
 import 'swiper/css/pagination';
 import { getPostsInDiscount } from '../../../services/postsServices';
 import JsonLd from '../../../../utils/JsonLd';
-import { formatPrice } from '../../../helpers/dateAndPriceFormat';
+import {
+    formatPrice,
+    getFinalPrice,
+    getValidDiscount,
+    hasValidPrice,
+} from '../../../helpers/dateAndPriceFormat';
+import { categoryLabels } from '../../../interfaces/postsCategoeis';
+import type { Category } from '../../../interfaces/categories';
 import { generateDiscountsJsonLd } from '../../../../utils/structuredData';
 import { path } from '../../../routes/routes';
 import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 import { Posts } from '../../../interfaces/Posts';
 import handleRTL from '../../../locales/handleRTL';
 import { getAbsolutePostUrl, getPostUrl } from './helpers/postUrl';
-
-const calculateDiscountedPrice = (price: number, discount: number): number =>
-    price - (price * discount) / 100;
 
 /* ---------------------------------- Card ---------------------------------- */
 
@@ -56,12 +60,26 @@ interface DiscountsAndOffersProps {
 }
 
 const ProductCard = memo(({ product, viewLabel }: ProductCardProps) => {
+    const { t } = useTranslation();
     const [imgLoaded, setImgLoaded] = useState(false);
 
-    const discountedPrice = calculateDiscountedPrice(
+    const validDiscount = getValidDiscount(
         product.price,
+        product.sale,
         product.discount,
     );
+    const discountedPrice = getFinalPrice(
+        product.price,
+        product.sale,
+        product.discount,
+    );
+    const categoryLabel = product.category
+        ? t(`categories.${product.category}.label`, {
+              defaultValue:
+                  categoryLabels[product.category as Category] ??
+                  t('categories.title', { defaultValue: 'الفئات' }),
+          })
+        : t('categories.title', { defaultValue: 'الفئات' });
 
     const productUrl = getPostUrl({
         _id: product._id,
@@ -148,8 +166,9 @@ const ProductCard = memo(({ product, viewLabel }: ProductCardProps) => {
                         }}
                     />
 
+                    {validDiscount > 0 && (
                     <Chip
-                        label={`-${product.discount}%`}
+                        label={`-${validDiscount}%`}
                         size='small'
                         color='error'
                         sx={{
@@ -163,6 +182,7 @@ const ProductCard = memo(({ product, viewLabel }: ProductCardProps) => {
                             boxShadow: 2,
                         }}
                     />
+                    )}
 
                     {/* Hover pill (desktop only) */}
                     <Box
@@ -240,7 +260,7 @@ const ProductCard = memo(({ product, viewLabel }: ProductCardProps) => {
                                 flexShrink: 0,
                             }}
                         />
-                        {product.category}
+                        {categoryLabel}
                     </Typography>
 
                     <Box
@@ -258,20 +278,30 @@ const ProductCard = memo(({ product, viewLabel }: ProductCardProps) => {
                         <Typography
                             component='span'
                             variant='h6'
-                            color='error.main'
+                            color={
+                                hasValidPrice(product.price)
+                                    ? 'error.main'
+                                    : 'text.primary'
+                            }
                             fontWeight={800}
                             sx={{ lineHeight: 1.2 }}
                         >
-                            {formatPrice(discountedPrice)}
+                            {hasValidPrice(product.price)
+                                ? formatPrice(discountedPrice)
+                                : t('common.product.priceOnRequest', {
+                                      defaultValue: 'السعر عند الاتفاق',
+                                  })}
                         </Typography>
-                        <Typography
-                            component='span'
-                            variant='caption'
-                            color='text.secondary'
-                            sx={{ textDecoration: 'line-through' }}
-                        >
-                            {formatPrice(product.price)}
-                        </Typography>
+                        {validDiscount > 0 && (
+                            <Typography
+                                component='span'
+                                variant='caption'
+                                color='text.secondary'
+                                sx={{ textDecoration: 'line-through' }}
+                            >
+                                {formatPrice(product.price)}
+                            </Typography>
+                        )}
                     </Box>
                 </Box>
             </Box>

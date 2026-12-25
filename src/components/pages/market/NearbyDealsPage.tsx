@@ -40,6 +40,11 @@ import { postsCategory, categoryLabels } from '../../../interfaces/postsCategoei
 import { Category } from '../../../interfaces/categories';
 import { productsPathes } from '../../../routes/routes';
 import { BRAND } from '../../navbar/theme/brand';
+import {
+    getFinalPrice,
+    getValidDiscount,
+    hasValidPrice,
+} from '../../../helpers/dateAndPriceFormat';
 
 type NormalizedItem = ReturnType<typeof normalizeNearbyItem>;
 
@@ -360,18 +365,6 @@ const NearbyDealsPage: FunctionComponent = () => {
                                         stroke='#fff'
                                         strokeWidth={3}
                                     />
-                                    {center?.name && (
-                                        <text
-                                            x={centerPoint.x}
-                                            y={centerPoint.y - 16}
-                                            textAnchor='middle'
-                                            fontSize={15}
-                                            fontWeight={700}
-                                            fill={BRAND.brown}
-                                        >
-                                            {center.name}
-                                        </text>
-                                    )}
                                 </g>
                             )}
                             {clusters.map((cluster) => {
@@ -404,18 +397,41 @@ const NearbyDealsPage: FunctionComponent = () => {
                                             stroke='#fff'
                                             strokeWidth={3}
                                         />
-                                        <text
-                                            textAnchor='middle'
-                                            dy='0.35em'
-                                            fontSize={count > 1 ? 15 : 12}
-                                            fontWeight={800}
-                                            fill='#fff'
-                                        >
-                                            {count > 1 ? count : '◆'}
-                                        </text>
+                                        {count > 1 ? (
+                                            <text
+                                                textAnchor='middle'
+                                                dy='0.35em'
+                                                fontSize={15}
+                                                fontWeight={800}
+                                                fill='#fff'
+                                            >
+                                                {count}
+                                            </text>
+                                        ) : (
+                                            <circle r={5} fill='#fff' />
+                                        )}
                                     </g>
                                 );
                             })}
+                            {centerPoint && center?.name && (
+                                <text
+                                    x={Math.min(
+                                        Math.max(centerPoint.x, 72),
+                                        MAP_W - 72,
+                                    )}
+                                    y={Math.max(centerPoint.y - 34, 22)}
+                                    textAnchor='middle'
+                                    fontSize={16}
+                                    fontWeight={800}
+                                    fill={BRAND.brown}
+                                    stroke={BRAND.cream}
+                                    strokeWidth={6}
+                                    paintOrder='stroke'
+                                    style={{ pointerEvents: 'none' }}
+                                >
+                                    {center.name}
+                                </text>
+                            )}
                         </svg>
                         {loading && (
                             <Stack
@@ -510,18 +526,75 @@ const NearbyDealsPage: FunctionComponent = () => {
                                                 >
                                                     {itemTitle(item)}
                                                 </Typography>
-                                                {item.price != null && (
-                                                    <Typography
-                                                        fontWeight={900}
-                                                        sx={{
-                                                            color: BRAND.goldDark,
-                                                        }}
-                                                    >
-                                                        {money.format(
+                                                {(() => {
+                                                    const validDiscount =
+                                                        getValidDiscount(
                                                             item.price,
-                                                        )}
-                                                    </Typography>
-                                                )}
+                                                            item.sale,
+                                                            item.discount,
+                                                        );
+                                                    const finalPrice =
+                                                        getFinalPrice(
+                                                            item.price,
+                                                            item.sale,
+                                                            item.discount,
+                                                        );
+                                                    return (
+                                                        <Stack
+                                                            direction='row'
+                                                            alignItems='baseline'
+                                                            spacing={1}
+                                                            flexWrap='wrap'
+                                                            useFlexGap
+                                                        >
+                                                            <Typography
+                                                                fontWeight={900}
+                                                                sx={{
+                                                                    color: BRAND.goldDark,
+                                                                }}
+                                                            >
+                                                                {hasValidPrice(
+                                                                    item.price,
+                                                                )
+                                                                    ? money.format(
+                                                                          finalPrice,
+                                                                      )
+                                                                    : t(
+                                                                          'common.product.priceOnRequest',
+                                                                          {
+                                                                              defaultValue:
+                                                                                  'السعر عند الاتفاق',
+                                                                          },
+                                                                      )}
+                                                            </Typography>
+                                                            {validDiscount >
+                                                                0 && (
+                                                                <>
+                                                                    <Typography
+                                                                        variant='caption'
+                                                                        color='text.secondary'
+                                                                        sx={{
+                                                                            textDecoration:
+                                                                                'line-through',
+                                                                        }}
+                                                                    >
+                                                                        {money.format(
+                                                                            item.price as number,
+                                                                        )}
+                                                                    </Typography>
+                                                                    <Chip
+                                                                        size='small'
+                                                                        color='error'
+                                                                        label={`-${validDiscount}%`}
+                                                                        sx={{
+                                                                            fontWeight: 800,
+                                                                        }}
+                                                                    />
+                                                                </>
+                                                            )}
+                                                        </Stack>
+                                                    );
+                                                })()}
                                                 <Stack
                                                     direction='row'
                                                     spacing={0.5}

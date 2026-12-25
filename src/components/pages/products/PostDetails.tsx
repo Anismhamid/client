@@ -64,7 +64,11 @@ import {
 
 import { initialProductValue, Posts, Review } from '../../../interfaces/Posts';
 import { path } from '../../../routes/routes';
-import { formatPrice } from '../../../helpers/dateAndPriceFormat';
+import {
+    formatPrice,
+    getFinalPrice,
+    getValidDiscount,
+} from '../../../helpers/dateAndPriceFormat';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../../hooks/useUSer';
 import { showError, showSuccess } from '../../../atoms/toasts/ReactToast';
@@ -393,11 +397,13 @@ const PostDetails: FunctionComponent = () => {
         auth?._id && post?._id && String(auth._id) === String(post.seller?._id),
     );
 
+    const validDiscount = getValidDiscount(
+        post.price,
+        post.sale,
+        post.discount,
+    );
     const finalPrice = useMemo(
-        () =>
-            post.sale
-                ? post.price - (post.price * (post.discount || 0)) / 100
-                : post.price,
+        () => getFinalPrice(post.price, post.sale, post.discount),
         [post.sale, post.price, post.discount],
     );
 
@@ -523,7 +529,7 @@ const PostDetails: FunctionComponent = () => {
 
         const initialMessage =
             `${t('chat.interestedIn')} "${post.product_name}" 💬\n\n` +
-            `📦 ${t('common.product.currentPrice')}: ${formatPrice(finalPrice)}\n` +
+            `${t('common.product.currentPrice')}: ${priceText}\n` +
             `📂 ${t('common.product.category')}: ${categoryLabel}\n` +
             `🔗 ${t('common.product.productLink')}: ${pageUrl}\n\n` +
             t('chat.isStillAvailable');
@@ -1275,9 +1281,9 @@ const PostDetails: FunctionComponent = () => {
                                             zIndex: 2,
                                         }}
                                     >
-                                        {post.sale && (
+                                        {validDiscount > 0 && (
                                             <Chip
-                                                label={`-${post.discount}%`}
+                                                label={`-${validDiscount}%`}
                                                 size='small'
                                                 sx={{
                                                     fontWeight: 900,
@@ -1415,8 +1421,8 @@ const PostDetails: FunctionComponent = () => {
                                                     size='small'
                                                     label={
                                                         post.isNew
-                                                            ? `🆕 ${t('postCard.new')}`
-                                                            : `🔄 ${t('postCard.used')}`
+                                                            ? t('postCard.new')
+                                                            : t('postCard.used')
                                                     }
                                                     variant='outlined'
                                                 />
@@ -1560,7 +1566,7 @@ const PostDetails: FunctionComponent = () => {
                                                     {priceText}
                                                 </Typography>
 
-                                                {hasPrice && post.sale && (
+                                                {validDiscount > 0 && (
                                                     <>
                                                         <Typography
                                                             sx={{
@@ -1574,7 +1580,7 @@ const PostDetails: FunctionComponent = () => {
                                                             )}
                                                         </Typography>
                                                         <Chip
-                                                            label={`-${post.discount}%`}
+                                                            label={`-${validDiscount}%`}
                                                             color='error'
                                                             size='small'
                                                             sx={{
@@ -2615,7 +2621,7 @@ const PostDetails: FunctionComponent = () => {
                                     fontSize: '1.15rem',
                                 }}
                             >
-                                {formatPrice(finalPrice)}
+                                {priceText}
                             </Typography>
                         </Box>
 

@@ -29,7 +29,12 @@ import {
 import { FunctionComponent, Dispatch, SetStateAction, useState } from 'react';
 import { generatePath, Link, useNavigate } from 'react-router-dom';
 import { Posts } from '../../../interfaces/Posts';
-import { formatPrice } from '../../../helpers/dateAndPriceFormat';
+import {
+    formatPrice,
+    getFinalPrice,
+    getValidDiscount,
+    hasValidPrice,
+} from '../../../helpers/dateAndPriceFormat';
 import { useTranslation } from 'react-i18next';
 import handleRTL from '../../../locales/handleRTL';
 import { showError, showSuccess } from '../../../atoms/toasts/ReactToast';
@@ -132,7 +137,15 @@ const PostCard: FunctionComponent<PostCardProps> = ({
     const postRating = rated.length
         ? rated.reduce((sum, r) => sum + (r.rating ?? 0), 0) / rated.length
         : 0;
-    const finalPrice = post.sale ? discountedPrice : post.price;
+    const validDiscount = getValidDiscount(
+        post.price,
+        post.sale,
+        post.discount,
+    );
+    // Recompute from source data so a stale discountedPrice prop can never
+    // resurrect an invalid discount or a misleading zero price.
+    const finalPrice = getFinalPrice(post.price, post.sale, post.discount);
+    void discountedPrice;
     const commentsCount = post.reviews?.length || 0;
 
     const handleMenuOpen = (e: React.MouseEvent<HTMLElement>) =>
@@ -260,7 +273,7 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                         letterSpacing: 0.3,
                     }}
                 >
-                    ⭐ {t('ads.financed')}
+                    {t('ads.financed')}
                 </Box>
             )}
 
@@ -346,7 +359,7 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                 />
 
                 {/* discount */}
-                {post.sale && (
+                {validDiscount > 0 && (
                     <Box
                         sx={{
                             ...pill,
@@ -355,7 +368,7 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                             bgcolor: 'error.main',
                         }}
                     >
-                        -{post.discount}%
+                        -{validDiscount}%
                     </Box>
                 )}
 
@@ -388,8 +401,8 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                         }}
                     >
                         {post.isNew
-                            ? `🆕 ${t('postCard.new')}`
-                            : `🔄 ${t('postCard.used')}`}
+                            ? t('postCard.new')
+                            : t('postCard.used')}
                     </Box>
                 )}
 
@@ -560,9 +573,13 @@ const PostCard: FunctionComponent<PostCardProps> = ({
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        {formatPrice(finalPrice)}
+                        {hasValidPrice(post.price)
+                            ? formatPrice(finalPrice)
+                            : t('common.product.priceOnRequest', {
+                                  defaultValue: 'السعر عند الاتفاق',
+                              })}
                     </Typography>
-                    {post.sale && (
+                    {validDiscount > 0 && (
                         <Typography
                             component='span'
                             sx={{

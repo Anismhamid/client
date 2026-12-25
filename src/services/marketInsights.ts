@@ -72,6 +72,8 @@ export interface NearbyItem {
     product_name?: string;
     title?: string;
     price?: number;
+    sale?: boolean;
+    discount?: number;
     category?: string;
     subcategory?: string;
     location?: string;

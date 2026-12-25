@@ -10,13 +10,19 @@ import {
     alpha,
 } from "@mui/material";
 import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
-import { formatPrice } from "../../../helpers/dateAndPriceFormat";
+import {
+    formatPrice,
+    getFinalPrice,
+    getValidDiscount,
+    hasValidPrice,
+} from "../../../helpers/dateAndPriceFormat";
 import { memo, useCallback } from "react";
 import { productsPathes } from "../../../routes/routes";
 import { Posts } from "../../../interfaces/Posts";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { categoryLabels } from "../../../interfaces/postsCategoeis";
+import type { Category } from "../../../interfaces/categories";
 import { getAverageRating } from "./helpers/helperFunctions";
 
 const BRAND = "#B8860B";
@@ -25,6 +31,24 @@ const BRAND_DARK = "#8B4513";
 const RelatedProductCard = memo(({ product }: { product: Posts }) => {
     const navigate = useNavigate();
     const { t } = useTranslation();
+
+    const validDiscount = getValidDiscount(
+        product.price,
+        product.sale,
+        product.discount,
+    );
+    const finalPrice = getFinalPrice(
+        product.price,
+        product.sale,
+        product.discount,
+    );
+    const categoryLabel = product.category
+        ? t(`categories.${product.category}.label`, {
+              defaultValue:
+                  categoryLabels[product.category as Category] ??
+                  t("categories.title", { defaultValue: "الفئات" }),
+          })
+        : t("categories.title", { defaultValue: "الفئات" });
 
     const handleProductClick = useCallback(() => {
         navigate(`${productsPathes.postsDetails}/${product.category}/${product.brand}/${product._id}`);
@@ -83,7 +107,7 @@ const RelatedProductCard = memo(({ product }: { product: Posts }) => {
                     />
                     <Chip
                         size="small"
-                        label={categoryLabels[product.category] || t(product.category)}
+                        label={categoryLabel}
                         sx={{
                             position: "absolute",
                             top: 10,
@@ -95,10 +119,10 @@ const RelatedProductCard = memo(({ product }: { product: Posts }) => {
                             backdropFilter: "blur(8px)",
                         }}
                     />
-                    {product.sale && product.discount > 0 && (
+                    {validDiscount > 0 && (
                         <Chip
                             size="small"
-                            label={`-${product.discount}%`}
+                            label={`-${validDiscount}%`}
                             sx={{
                                 position: "absolute",
                                 bottom: 10,
@@ -128,20 +152,33 @@ const RelatedProductCard = memo(({ product }: { product: Posts }) => {
                             ({typeof product.reviews?.length === "number" ? product.reviews.length : 0})
                         </Typography>
                     </Stack>
-                    <Typography
-                        variant="h6"
-                        fontWeight={900}
-                        mt="auto"
-                        pt={1.25}
-                        sx={{
-                            background: `linear-gradient(135deg, ${BRAND}, ${BRAND_DARK})`,
-                            backgroundClip: "text",
-                            WebkitBackgroundClip: "text",
-                            color: "transparent",
-                        }}
-                    >
-                        {formatPrice(product.price)}
-                    </Typography>
+                    <Stack direction="row" alignItems="baseline" spacing={1} mt="auto" pt={1.25}>
+                        <Typography
+                            variant="h6"
+                            fontWeight={900}
+                            sx={{
+                                background: `linear-gradient(135deg, ${BRAND}, ${BRAND_DARK})`,
+                                backgroundClip: "text",
+                                WebkitBackgroundClip: "text",
+                                color: "transparent",
+                            }}
+                        >
+                            {hasValidPrice(product.price)
+                                ? formatPrice(finalPrice)
+                                : t("common.product.priceOnRequest", {
+                                      defaultValue: "السعر عند الاتفاق",
+                                  })}
+                        </Typography>
+                        {validDiscount > 0 && (
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ textDecoration: "line-through" }}
+                            >
+                                {formatPrice(product.price)}
+                            </Typography>
+                        )}
+                    </Stack>
                 </Box>
             </CardActionArea>
         </Card>
