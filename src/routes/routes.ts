@@ -176,6 +176,8 @@ export enum path {
 
     Nearby = '/nearby',
 
+    Guide = '/guide',
+
     Wanted = '/wanted',
 
     // ---------------------------------------------------------

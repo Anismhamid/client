@@ -35,6 +35,7 @@ import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import PlaceIcon from '@mui/icons-material/Place';
 import CampaignIcon from '@mui/icons-material/Campaign';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import { NavLink } from 'react-router-dom';
 import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -392,6 +393,24 @@ const MobileDrawer: FunctionComponent<MobileDrawerProps> = ({
                             <ListItemText
                                 primary={t('ideas.nav.wanted')}
                                 primaryTypographyProps={{ sx: { fontWeight: 500 } }}
+                            />
+                        </ListItemButton>
+                    </ListItem>
+
+                    {/* User guide */}
+                    <ListItem disablePadding>
+                        <ListItemButton
+                            component={NavLink}
+                            to={path.Guide}
+                            onClick={handleNavLinkClick}
+                            sx={getNavItemStyle()}
+                        >
+                            <ListItemIcon>
+                                <MenuBookIcon />
+                            </ListItemIcon>
+                            <ListItemText
+                                primary={t('guide.nav')}
+                                primaryTypographyProps={{ sx: { fontWeight: 700 } }}
                             />
                         </ListItemButton>
                     </ListItem>

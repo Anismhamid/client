@@ -88,6 +88,31 @@ const Footer: FunctionComponent = () => {
                             >
                                 {t('footer.marketplace')}
                             </MuiLink>
+                            {[
+                                { label: t('guide.nav'), href: path.Guide },
+                                { label: t('ideas.nav.nearby'), href: path.Nearby },
+                                { label: t('ideas.nav.wanted'), href: path.Wanted },
+                                { label: t('guide.discounts'), href: path.DiscountsAndOffers },
+                            ].map((link) => (
+                                <MuiLink
+                                    key={link.href}
+                                    component={RouterLink}
+                                    to={link.href}
+                                    underline='hover'
+                                    color='text.secondary'
+                                    sx={{
+                                        fontSize: '0.95rem',
+                                        minHeight: 44,
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        fontWeight: 700,
+                                        transition: 'color 0.2s',
+                                        '&:hover': { color: 'primary.main' },
+                                    }}
+                                >
+                                    {link.label}
+                                </MuiLink>
+                            ))}
                             {auth?.slug &&
                                 quickLinks.map((link, idx) => (
                                     <MuiLink

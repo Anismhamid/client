@@ -36,6 +36,7 @@ import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
 import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import SparkleRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import { m, useScroll, useSpring } from 'framer-motion';
 
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
@@ -269,6 +270,45 @@ const Home: FunctionComponent = () => {
             <header>
                 <HeroSection onAddProduct={() => setShowAddModal(true)} />
             </header>
+
+            {/* ─── USER GUIDE BANNER ─── */}
+            <Container maxWidth='lg' sx={{ px: { xs: 1.5, sm: 3, md: 4 }, mt: { xs: 2, md: 3 } }}>
+                <Paper
+                    component={RouterLink}
+                    to={path.Guide}
+                    elevation={0}
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2,
+                        p: { xs: 2, md: 2.5 },
+                        borderRadius: 5,
+                        textDecoration: 'none',
+                        color: '#fff',
+                        background: BRAND.gradient,
+                        boxShadow: '0 24px 45px -28px rgba(92,58,18,.75)',
+                        transition: 'transform .2s ease',
+                        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+                        '&:hover': { transform: 'translateY(-2px)' },
+                    }}
+                >
+                    <Box sx={{ width: 52, height: 52, flexShrink: 0, borderRadius: 3.5, display: 'grid', placeItems: 'center', bgcolor: 'rgba(255,255,255,.18)' }}>
+                        <MenuBookRoundedIcon sx={{ fontSize: 30 }} />
+                    </Box>
+                    <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                        <Typography fontWeight={950} sx={{ fontSize: { xs: '1.05rem', md: '1.25rem' }, lineHeight: 1.35 }}>
+                            {t('guide.homeTitle', 'جديد على صفقة؟ كل الميزات موثقة هنا')}
+                        </Typography>
+                        <Typography variant='body2' sx={{ opacity: 0.92, lineHeight: 1.7 }}>
+                            {t('guide.homeSubtitle', 'النشر المجاني، التنبيهات الذكية، الخريطة، طلبات الناس، مقارنة الأسعار والمزيد — بدليل واحد واضح.')}
+                        </Typography>
+                    </Box>
+                    <Chip
+                        label={t('guide.nav')}
+                        sx={{ display: { xs: 'none', sm: 'inline-flex' }, fontWeight: 900, bgcolor: '#fff', color: '#8B4513', minHeight: 40 }}
+                    />
+                </Paper>
+            </Container>
 
             <div id='listing-section' dir={direction}>
                 <section id='ads-section'>

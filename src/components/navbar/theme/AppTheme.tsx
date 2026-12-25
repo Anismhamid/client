@@ -54,6 +54,7 @@ import DeleteSharpIcon from '@mui/icons-material/DeleteSharp';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import PlaceIcon from '@mui/icons-material/Place';
 import CampaignIcon from '@mui/icons-material/Campaign';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import MailIcon from '@mui/icons-material/Mail';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
@@ -672,6 +673,15 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                     label={t('ideas.nav.wanted')}
                                     icon={
                                         <CampaignIcon sx={{ fontSize: 22 }} />
+                                    }
+                                />
+                            </li>
+                            <li>
+                                <NavItem
+                                    to={path.Guide}
+                                    label={t('guide.nav')}
+                                    icon={
+                                        <MenuBookIcon sx={{ fontSize: 22 }} />
                                     }
                                 />
                             </li>

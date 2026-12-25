@@ -71,6 +71,10 @@ const WantedRequestsPage = lazy(
     () => import('../components/pages/market/WantedRequestsPage'),
 );
 
+const UserGuidePage = lazy(
+    () => import('../components/pages/guide/UserGuidePage'),
+);
+
 const ResetPassword = lazy(
     () => import('../components/settings/ResetPassword'),
 );
@@ -366,6 +370,8 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
             <Route path={path.Nearby} element={<NearbyDealsPage />} />
 
             <Route path={path.Wanted} element={<WantedRequestsPage />} />
+
+            <Route path={path.Guide} element={<UserGuidePage />} />
 
             <Route path='/blog' element={<BlogList />} />
             <Route path='/blog/new' element={<BlogEditor />} />

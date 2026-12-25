@@ -3307,5 +3307,11 @@
                     "untitledMatch": "Untitled listing",
                     "viewMatch": "View listing"
         }
+    },
+    "guide": {
+        "nav": "Safqa guide",
+        "discounts": "Discounts & offers",
+        "homeTitle": "New to Safqa? Every feature is documented here",
+        "homeSubtitle": "Free posting, smart alerts, the map, wanted requests, price comparison and more — in one clear guide."
     }
 }
