@@ -26,6 +26,7 @@ export default function PaymentSuccess() {
                 try {
                     const { data } = await axios.get(
                         `${api}/verify-session?session_id=${sessionId}`,
+                        { withCredentials: true },
                     );
                     if (data.payment_status === 'paid') {
                         setVerified(true);

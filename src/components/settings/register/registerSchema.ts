@@ -50,6 +50,7 @@ export const registerValidationSchema = (t: TFunction) => {
             .required(t('register.validation.emailRequired')),
         password: yup
             .string()
+            .min(8, t('register.validation.passwordMin'))
             .required(t('register.validation.passwordRequired')),
         confirmPassword: yup
             .string()

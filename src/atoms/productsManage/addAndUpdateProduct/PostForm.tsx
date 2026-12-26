@@ -1110,7 +1110,9 @@ const PostForm: FunctionComponent<PostFormProps> = ({
                 setImageFile(file);
 
                 // ارفع الجديدة أول، وبعدين احذف القديمة — عشان ما نخسر الصورة لو فشل الرفع
-                const { url, publicId } = await uploadImage(file);
+                const { url, publicId } = await uploadImage(file, {
+                    type: 'ad',
+                });
                 const newImageData = { url, publicId };
 
                 setImageData(newImageData);

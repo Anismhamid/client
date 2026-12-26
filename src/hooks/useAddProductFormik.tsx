@@ -96,7 +96,9 @@ const useAddPostFormik = (
                 let uploadedImage = imageData;
 
                 if (imageFile && !imageData) {
-                    uploadedImage = await uploadImage(imageFile);
+                    uploadedImage = await uploadImage(imageFile, {
+                        type: 'ad',
+                    });
                     setImageData({
                         url: uploadedImage.url,
                         publicId: uploadedImage.publicId,

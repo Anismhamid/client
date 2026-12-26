@@ -152,7 +152,7 @@ VITE_API_URL=http://localhost:8209/api
 VITE_API_SOCKET_URL=http://localhost:8209
 VITE_API_GOOGLE_API=your_google_client_id
 VITE_API_VIREFY_TOKEN=https://your-api-domain/api/users/verify-email/
-VITE_API_CLOUDINARY_UPLOADIMAGE_URL=https://api.cloudinary.com/v1_1/your-cloud-name/image/upload
+VITE_API_CLOUDINARY_UPLOADIMAGE_URL=https://api.cloudinary.com/v1_1/your-cloud-name/image
 VITE_API_CLOUDINARY_UPLOADIMAGE_NAME=your_upload_preset
 VITE_SITE_URL=http://localhost:5173
 ```

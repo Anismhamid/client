@@ -527,12 +527,14 @@ export const deleteUserById = async (
 export const changeUserPassword = async (
     userId: string,
     newPassword: string,
+    currentPassword?: string,
 ): Promise<boolean> => {
     try {
         await api.patch(
             `${usersApi}/password/${userId}`,
             {
                 newPassword,
+                currentPassword,
             },
         );
 
