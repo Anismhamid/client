@@ -1,0 +1,1 @@
+import{g as r}from"./index-CZ57kzls.js";import"./react-vendor-3m6qfwW2.js";import"./mui-vendor-HEqdx_f7.js";class i extends r{readPassword(){throw new Error("Method not implemented.")}async promptDialog(e){throw new Error("Not implemented on web"+JSON.stringify(e))}async getPluginVersion(){return{version:"web"}}}export{i as SavePasswordWeb};

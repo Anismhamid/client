@@ -38,16 +38,25 @@ const syncDocumentLanguage = (language: string) => {
 i18n.on('languageChanged', syncDocumentLanguage);
 
 export async function loadLanguage(lng: Lang): Promise<void> {
-    if (lng !== 'ar' && !i18n.hasResourceBundle(lng, 'translation')) {
-        const mod = await lazyLoaders[lng]();
-        i18n.addResourceBundle(lng, 'translation', mod.default, true, true);
-    }
+    try {
+        if (lng !== 'ar' && !i18n.hasResourceBundle(lng, 'translation')) {
+            const mod = await lazyLoaders[lng]();
+            i18n.addResourceBundle(lng, 'translation', mod.default, true, true);
+        }
 
-    if (i18n.language !== lng) {
-        await i18n.changeLanguage(lng);
-    }
+        if (i18n.language !== lng) {
+            await i18n.changeLanguage(lng);
+        }
 
-    syncDocumentLanguage(lng);
+        syncDocumentLanguage(lng);
+        localStorage.setItem('lang', lng);
+    } catch (err) {
+        console.error(`[i18n] failed to load "${lng}", falling back to ${DEFAULT_LANG}`, err);
+        if (i18n.language !== DEFAULT_LANG) {
+            await i18n.changeLanguage(DEFAULT_LANG);
+        }
+        syncDocumentLanguage(DEFAULT_LANG);
+    }
 }
 
 // main.tsx بيستنى هاد قبل الـ render. إذا فشل التحميل بتضل اللغة 'ar'

@@ -1,0 +1,1 @@
+import{g as t,a as o,c as a}from"./gestures-9lZBRvio.js";import"./react-vendor-3m6qfwW2.js";import"./index-oolOtei6.js";import"./mui-vendor-HEqdx_f7.js";import"./resolve-elements-CCqzD0Jg.js";const s={renderer:a,...o,...t};export{s as default};
