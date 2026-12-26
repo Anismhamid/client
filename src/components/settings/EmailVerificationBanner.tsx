@@ -1,6 +1,7 @@
 import { FunctionComponent, useState } from 'react';
 import { Alert, Button, CircularProgress } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../hooks/useUSer';
 import { resendVerification } from '../../services/usersServices';
 import { showError, showSuccess } from '../../atoms/toasts/ReactToast';
@@ -12,9 +13,43 @@ import { showError, showSuccess } from '../../atoms/toasts/ReactToast';
 const EmailVerificationBanner: FunctionComponent = () => {
     const { auth, isLoggedIn } = useUser();
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [sending, setSending] = useState(false);
 
-    if (!isLoggedIn || !auth?._id || auth.emailVerified) return null;
+    if (!isLoggedIn || !auth?._id) return null;
+
+    // Every non-Google account must add a verified recovery email:
+    // password reset is sent there only.
+    if (
+        auth.emailVerified &&
+        !auth.googleId &&
+        !auth.recoveryEmailVerified
+    ) {
+        return (
+            <Alert
+                severity='info'
+                sx={{ borderRadius: 0, justifyContent: 'center' }}
+                action={
+                    <Button
+                        color='inherit'
+                        size='small'
+                        onClick={() => navigate('/profile?tab=settings')}
+                    >
+                        {t('verifyEmail.addRecovery', {
+                            defaultValue: 'إضافة بريد الاسترداد',
+                        })}
+                    </Button>
+                }
+            >
+                {t('verifyEmail.recoveryRequired', {
+                    defaultValue:
+                        'لازم تضيف بريد استرداد وتأكده: رابط إعادة تعيين كلمة السر يُرسل إليه فقط، وبدونه قد تفقد الوصول لحسابك.',
+                })}
+            </Alert>
+        );
+    }
+
+    if (auth.emailVerified) return null;
     if (auth.role === 'Admin' || auth.role === 'Moderator') return null;
 
     const handleResend = async () => {
@@ -59,7 +94,7 @@ const EmailVerificationBanner: FunctionComponent = () => {
             {t('verifyEmail.banner', {
                 email: auth.email,
                 defaultValue:
-                    'بريدك الإلكتروني {{email}} غير مؤكد بعد. أكّده لتقدر تنشر إعلانات وتستعيد كلمة السر عند الحاجة.',
+                    'بريدك الإلكتروني {{email}} غير مؤكد بعد. أكّده لتقدر تنشر إعلانات، ولازم أيضاً تضيف بريد استرداد وتأكده من الإعدادات لاستعادة كلمة السر.',
             })}
         </Alert>
     );

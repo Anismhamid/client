@@ -770,6 +770,17 @@ const Register: FunctionComponent = () => {
                             color='text.secondary'
                             paragraph
                         >
+                            {t('register.success.recoveryRequired', {
+                                defaultValue:
+                                    'بعد تأكيد بريدك، لازم تضيف بريد استرداد وتأكده من إعدادات حسابك: رابط إعادة تعيين كلمة السر يُرسل إليه فقط.',
+                            })}
+                        </Typography>
+
+                        <Typography
+                            variant='body2'
+                            color='text.secondary'
+                            paragraph
+                        >
                             {t('register.success.profileLink')}:
                         </Typography>
 

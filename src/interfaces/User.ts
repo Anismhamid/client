@@ -48,6 +48,7 @@ export interface UserRegister {
 
     personalEmail: string;
     emailVerified?: boolean;
+    googleId?: string;
     recoveryEmail?: string;
     recoveryEmailVerified?: boolean;
     privacy?: {
