@@ -44,10 +44,13 @@ export const registerValidationSchema = (t: TFunction) => {
                 .required(t('register.validation.streetRequired')),
             houseNumber: yup.string().notRequired(),
         }),
-        email: yup.string().required(t('register.validation.emailRequired')),
-        personalEmail: yup
+        email: yup
             .string()
+            .email(t('register.validation.emailInvalid'))
             .required(t('register.validation.emailRequired')),
+        // Kept for API compatibility; the form has one real email
+        // field and submits it for both.
+        personalEmail: yup.string().notRequired(),
         password: yup
             .string()
             .min(8, t('register.validation.passwordMin'))

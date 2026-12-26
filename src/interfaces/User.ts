@@ -47,6 +47,7 @@ export interface UserRegister {
     email: string;
 
     personalEmail: string;
+    emailVerified?: boolean;
 
     password: string;
 

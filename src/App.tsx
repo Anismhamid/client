@@ -20,6 +20,7 @@ import usePushSync from './hooks/usePushSync.ts';
 import { Capacitor } from '@capacitor/core';
 import { useLocation, useNavigate } from 'react-router-dom';
 import NotificationListener from './components/settings/NotificationListener.tsx';
+import EmailVerificationBanner from './components/settings/EmailVerificationBanner.tsx';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { BRAND } from './components/navbar/theme/brand.ts';
@@ -67,7 +68,8 @@ function App() {
         pathname === '/login' ||
         pathname === '/register' ||
         pathname === '/password-recover' ||
-        pathname.startsWith('/reset-password/');
+        pathname.startsWith('/reset-password/') ||
+        pathname.startsWith('/verify-email/');
     const categoryNavigationOffset = hideCategoryNavigation
         ? 0
         : categoryNavigationOpen
@@ -704,6 +706,7 @@ function App() {
                 theme={mode}
             />
             <Theme mode={mode} setMode={setMode} />
+            {!isAdminRoute && <EmailVerificationBanner />}
             {!isAdminRoute && <TransitionAlerts />}
 
             <Suspense fallback={null}>

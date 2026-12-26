@@ -78,6 +78,9 @@ const UserGuidePage = lazy(
 const ResetPassword = lazy(
     () => import('../components/settings/ResetPassword'),
 );
+const VerifyEmail = lazy(
+    () => import('../components/settings/VerifyEmail'),
+);
 
 const DeleteAccount = lazy(
     () => import('../components/settings/DeleteAccount'),
@@ -502,6 +505,7 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
             <Route path='/password-recover' element={<ForgotPassword />} />
 
             <Route path='/reset-password/:token' element={<ResetPassword />} />
+            <Route path='/verify-email/:token' element={<VerifyEmail />} />
 
             {/* =================================================
              * ADMIN CENTER

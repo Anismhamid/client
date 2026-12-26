@@ -671,6 +671,28 @@ export const resetPassword = async (
 };
 
 // ============================================================
+// EMAIL VERIFICATION
+// ============================================================
+
+export const verifyEmail = async (
+    token: string,
+    email: string,
+): Promise<string> => {
+    const { data } = await api.post(
+        `${usersApi}/verify-email/${token}`,
+        { email },
+    );
+
+    return data.message;
+};
+
+export const resendVerification = async (): Promise<string> => {
+    const { data } = await api.post(`${usersApi}/resend-verification`, {});
+
+    return data.message;
+};
+
+// ============================================================
 // UPDATE ACCOUNT STATUS
 // ============================================================
 

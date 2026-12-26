@@ -265,8 +265,7 @@ const Register: FunctionComponent = () => {
 
                     email: user.email.trim().toLowerCase(),
 
-                    personalEmail:
-                        user.personalEmail?.trim().toLowerCase() || '',
+                    personalEmail: user.email.trim().toLowerCase(),
 
                     password: user.password,
 
@@ -308,7 +307,7 @@ const Register: FunctionComponent = () => {
 
                 window.setTimeout(() => {
                     navigate(path.Home);
-                }, 1500);
+                }, 4000);
             } catch (error: unknown) {
                 const errors = error as {
                     code?: string;
@@ -749,6 +748,17 @@ const Register: FunctionComponent = () => {
                             paragraph
                         >
                             {t('register.success.message')}
+                        </Typography>
+
+                        <Typography
+                            variant='body2'
+                            color='text.secondary'
+                            paragraph
+                        >
+                            {t('register.success.verifyEmail', {
+                                defaultValue:
+                                    'أرسلنا رابط تأكيد إلى بريدك الإلكتروني. أكّد بريدك لتقدر تنشر إعلانات.',
+                            })}
                         </Typography>
 
                         <Typography
@@ -1404,42 +1414,18 @@ const Register: FunctionComponent = () => {
                                                                         'email',
                                                                     ),
                                                                 )}
-                                                                helperText={fieldError(
-                                                                    'email',
-                                                                )}
-                                                                fullWidth
-                                                            />
-                                                        </Grid>
-
-                                                        {/* PERSONAL EMAIL */}
-
-                                                        <Grid size={{ xs: 12 }}>
-                                                            <StyledTextField
-                                                                label={t(
-                                                                    'register.personalEmail',
-                                                                )}
-                                                                name='personalEmail'
-                                                                type='email'
-                                                                autoComplete='email'
-                                                                value={
-                                                                    formik
-                                                                        .values
-                                                                        .personalEmail
-                                                                }
-                                                                onChange={
-                                                                    formik.handleChange
-                                                                }
-                                                                onBlur={
-                                                                    formik.handleBlur
-                                                                }
-                                                                error={Boolean(
+                                                                helperText={
                                                                     fieldError(
-                                                                        'personalEmail',
-                                                                    ),
-                                                                )}
-                                                                helperText={fieldError(
-                                                                    'personalEmail',
-                                                                )}
+                                                                        'email',
+                                                                    ) ||
+                                                                    t(
+                                                                        'register.emailHint',
+                                                                        {
+                                                                            defaultValue:
+                                                                                'حط بريدك الحقيقي: رح نرسل عليه رابط تأكيد، وهو نفسه لاستعادة كلمة السر.',
+                                                                        },
+                                                                    )
+                                                                }
                                                                 fullWidth
                                                             />
                                                         </Grid>

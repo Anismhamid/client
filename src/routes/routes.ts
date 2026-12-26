@@ -92,6 +92,7 @@ export enum path {
 
     ForgotPassword = '/password-recover',
     ResetPassword = '/reset-password/:token',
+    VerifyEmail = '/verify-email/:token',
 
     Search = '/search',
 
