@@ -3,6 +3,7 @@ import {
     ReactNode,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 import { getIn, useFormik } from 'formik';
@@ -41,6 +42,7 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
 import { showSuccess, showError } from '../../../atoms/toasts/ReactToast';
 import { editUserProfile, getUserById } from '../../../services/usersServices';
+import { uploadImage } from '../../../services/uploadImage';
 import Loader from '../../../atoms/loader/Loader';
 import useAddressData from '../../../hooks/useAddressData';
 import { EditUserProfile } from '../../../interfaces/User';
@@ -158,6 +160,8 @@ const EditUserData: FunctionComponent<EditUserDataProps> = ({ userId }) => {
 
     const [loading, setLoading] = useState(true);
     const [initialValues, setInitialValues] = useState<FormValues>(emptyValues);
+    const [uploadingPhoto, setUploadingPhoto] = useState(false);
+    const photoInputRef = useRef<HTMLInputElement>(null);
 
     const schema = useMemo(
         () =>
@@ -270,6 +274,51 @@ const EditUserData: FunctionComponent<EditUserDataProps> = ({ userId }) => {
             }
         },
     });
+
+    const handlePhotoChange = async (
+        event: React.ChangeEvent<HTMLInputElement>,
+    ) => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            showError(
+                t('editProfile.photoType', {
+                    defaultValue: 'اختر صورة بصيغة JPG أو PNG أو WebP',
+                }),
+            );
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showError(
+                t('editProfile.photoSize', {
+                    defaultValue: 'حجم الصورة لازم يكون أقل من 5MB',
+                }),
+            );
+            return;
+        }
+
+        setUploadingPhoto(true);
+        try {
+            const { url } = await uploadImage(file, { type: 'profile' });
+            await formik.setFieldValue('image.url', url);
+            showSuccess(
+                t('editProfile.photoUploaded', {
+                    defaultValue: 'تم رفع الصورة، احفظ لتثبيتها في ملفك',
+                }),
+            );
+        } catch (error) {
+            console.error('Profile photo upload failed:', error);
+            showError(
+                t('editProfile.photoFailed', {
+                    defaultValue: 'فشل رفع الصورة، جرّب مرة ثانية',
+                }),
+            );
+        } finally {
+            setUploadingPhoto(false);
+        }
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -600,14 +649,43 @@ const EditUserData: FunctionComponent<EditUserDataProps> = ({ userId }) => {
                                         .toUpperCase()}
                                 </Avatar>
 
-                                <TextField
-                                    label={t('register.imageUrl')}
-                                    type='url'
-                                    slotProps={startIcon(
-                                        <LinkIcon fontSize='small' />,
-                                    )}
-                                    {...field('image.url')}
-                                />
+                                <Stack spacing={2} sx={{ flex: 1, width: '100%' }}>
+                                    <input
+                                        ref={photoInputRef}
+                                        type='file'
+                                        accept='image/jpeg,image/png,image/webp'
+                                        hidden
+                                        onChange={handlePhotoChange}
+                                    />
+                                    <Button
+                                        variant='contained'
+                                        onClick={() =>
+                                            photoInputRef.current?.click()
+                                        }
+                                        disabled={uploadingPhoto}
+                                        startIcon={
+                                            uploadingPhoto ? (
+                                                <CircularProgress size={16} />
+                                            ) : (
+                                                <ImageOutlinedIcon />
+                                            )
+                                        }
+                                        sx={{ alignSelf: 'flex-start' }}
+                                    >
+                                        {t('editProfile.uploadPhoto', {
+                                            defaultValue:
+                                                'رفع صورة من الجهاز',
+                                        })}
+                                    </Button>
+                                    <TextField
+                                        label={t('register.imageUrl')}
+                                        type='url'
+                                        slotProps={startIcon(
+                                            <LinkIcon fontSize='small' />,
+                                        )}
+                                        {...field('image.url')}
+                                    />
+                                </Stack>
                             </Stack>
                         </Section>
                     </Stack>

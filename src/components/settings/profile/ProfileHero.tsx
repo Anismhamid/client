@@ -386,10 +386,7 @@ const ProfileHero: FunctionComponent<ProfileHeroProps> = ({
 
                         <Box sx={{ position: 'absolute', inset: '7%' }}>
                             <Avatar
-                                src={
-                                    user.image?.url ||
-                                    'https://i.ibb.co/5GzXkwq/user.png'
-                                }
+                                src={user.image?.url || undefined}
                                 alt={user.image?.alt || `${user.name.first}'s avatar`}
                                 sx={{
                                     width: '100%',
