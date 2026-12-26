@@ -12,7 +12,7 @@ import {
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../hooks/useUSer';
-import { changeEmail } from '../../services/usersServices';
+import { changeEmail, setRecoveryEmail } from '../../services/usersServices';
 import { showError, showSuccess } from '../../atoms/toasts/ReactToast';
 
 /**
@@ -27,6 +27,8 @@ const ChangeEmailForm: FunctionComponent = () => {
     const [newEmail, setNewEmail] = useState('');
     const [currentPassword, setCurrentPassword] = useState('');
     const [sending, setSending] = useState(false);
+    const [recoveryEmail, setRecoveryEmailValue] = useState('');
+    const [sendingRecovery, setSendingRecovery] = useState(false);
 
     if (!auth?._id) return null;
 
@@ -65,6 +67,33 @@ const ChangeEmailForm: FunctionComponent = () => {
             showError(message);
         } finally {
             setSending(false);
+        }
+    };
+
+    const handleRecoverySubmit = async () => {
+        const email = recoveryEmail.trim().toLowerCase();
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+            showError(
+                t('changeEmail.invalid', {
+                    defaultValue: 'أدخل بريداً إلكترونياً صحيحاً',
+                }),
+            );
+            return;
+        }
+        setSendingRecovery(true);
+        try {
+            showSuccess(await setRecoveryEmail(email));
+            setRecoveryEmailValue('');
+        } catch (err) {
+            showError(
+                (err as { response?: { data?: { message?: string } } })
+                    ?.response?.data?.message ||
+                    t('changeEmail.failed', {
+                        defaultValue: 'تعذّر حفظ بريد الاسترداد حالياً',
+                    }),
+            );
+        } finally {
+            setSendingRecovery(false);
         }
     };
 
@@ -139,6 +168,76 @@ const ChangeEmailForm: FunctionComponent = () => {
                         defaultValue: 'إرسال رابط التأكيد',
                     })}
                 </Button>
+            </Box>
+
+            <Box sx={{ mt: 4 }}>
+                <Stack direction='row' alignItems='center' spacing={1.5} mb={1}>
+                    <Typography variant='subtitle1' fontWeight={800}>
+                        {t('changeEmail.recoveryTitle', {
+                            defaultValue: 'بريد الاسترداد والتواصل',
+                        })}
+                    </Typography>
+                    {auth.recoveryEmail && (
+                        <Chip
+                            size='small'
+                            color={
+                                auth.recoveryEmailVerified
+                                    ? 'success'
+                                    : 'warning'
+                            }
+                            label={
+                                auth.recoveryEmailVerified
+                                    ? t('changeEmail.verified', {
+                                          defaultValue: 'مؤكد',
+                                      })
+                                    : t('changeEmail.unverified', {
+                                          defaultValue: 'غير مؤكد',
+                                      })
+                            }
+                        />
+                    )}
+                </Stack>
+                <Typography color='text.secondary' mb={2}>
+                    {t('changeEmail.recoveryHint', {
+                        current: auth.recoveryEmail || '—',
+                        defaultValue:
+                            'بريد إضافي تقدر يكون مختلفاً عن بريد حسابك، نستخدمه لاستعادة حسابك إذا فقدت الوصول إليه وللتواصل الأمني معك. الحالي: {{current}}. لازم تأكده من رابط يصله قبل ما يشتغل للاسترداد.',
+                    })}
+                </Typography>
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gap: 2,
+                        gridTemplateColumns: { xs: '1fr', sm: '1fr auto' },
+                        alignItems: 'start',
+                    }}
+                >
+                    <TextField
+                        label={t('changeEmail.recoveryEmail', {
+                            defaultValue: 'بريد الاسترداد الإلكتروني',
+                        })}
+                        type='email'
+                        autoComplete='email'
+                        value={recoveryEmail}
+                        onChange={(e) => setRecoveryEmailValue(e.target.value)}
+                        fullWidth
+                    />
+                    <Button
+                        variant='outlined'
+                        onClick={handleRecoverySubmit}
+                        disabled={sendingRecovery}
+                        startIcon={
+                            sendingRecovery ? (
+                                <CircularProgress size={16} />
+                            ) : undefined
+                        }
+                        sx={{ minHeight: 52 }}
+                    >
+                        {t('changeEmail.recoverySubmit', {
+                            defaultValue: 'حفظ وإرسال رابط التأكيد',
+                        })}
+                    </Button>
+                </Box>
             </Box>
         </Paper>
     );

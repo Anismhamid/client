@@ -1,4 +1,4 @@
-import { FunctionComponent, memo } from 'react';
+import { FunctionComponent, memo, useState } from 'react';
 import {
     Modal,
     Box,
@@ -9,6 +9,10 @@ import {
     useTheme,
     useMediaQuery,
     alpha,
+    Alert,
+    Button,
+    CircularProgress,
+    Stack,
 } from '@mui/material';
 import { Close as CloseIcon, AddCircleOutline } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +21,9 @@ import handleRTL from '../../../locales/handleRTL';
 import PostForm from './PostForm';
 import useAddProductFormik from '../../../hooks/useAddProductFormik';
 import { BRAND } from '../../../components/navbar/theme/brand';
+import { useUser } from '../../../hooks/useUSer';
+import { resendVerification } from '../../../services/usersServices';
+import { showError, showSuccess } from '../../toasts/ReactToast';
 
 const INK = '#12161C';
 
@@ -217,6 +224,66 @@ const AddProductBody = memo(function AddProductBody({
     );
 });
 
+
+// ─── بوابة تأكيد البريد: النشر يتطلب بريداً مؤكداً ─────────────────────────
+const VerifyEmailGate = memo(function VerifyEmailGate({
+    email,
+    onHide,
+}: {
+    email: string;
+    onHide: () => void;
+}) {
+    const { t } = useTranslation();
+    const [sending, setSending] = useState(false);
+
+    const handleResend = async () => {
+        setSending(true);
+        try {
+            showSuccess(await resendVerification());
+        } catch (err) {
+            showError(
+                (err as { response?: { data?: { message?: string } } })
+                    ?.response?.data?.message ||
+                    t('verifyEmail.resendFailed', {
+                        defaultValue:
+                            'تعذّر إرسال رسالة التأكيد حالياً، حاول مرة ثانية بعد قليل.',
+                    }),
+            );
+        } finally {
+            setSending(false);
+        }
+    };
+
+    return (
+        <Stack spacing={2}>
+            <Alert severity='warning'>
+                {t('verifyEmail.postingBlocked', {
+                    email,
+                    defaultValue:
+                        'لازم تأكد بريدك الإلكتروني {{email}} قبل نشر إعلان. أرسلنا رابط التأكيد إلى بريدك، افتحه ثم ارجع انشر.',
+                })}
+            </Alert>
+            <Stack direction='row' spacing={1.5}>
+                <Button
+                    variant='contained'
+                    onClick={handleResend}
+                    disabled={sending}
+                    startIcon={
+                        sending ? <CircularProgress size={16} /> : undefined
+                    }
+                >
+                    {t('verifyEmail.resend', {
+                        defaultValue: 'إعادة إرسال رابط التأكيد',
+                    })}
+                </Button>
+                <Button variant='outlined' onClick={onHide}>
+                    {t('common.close', { defaultValue: 'إغلاق' })}
+                </Button>
+            </Stack>
+        </Stack>
+    );
+});
+
 const AddProductModal: FunctionComponent<AddProductModalProps> = ({
     show,
     onHide,
@@ -225,6 +292,13 @@ const AddProductModal: FunctionComponent<AddProductModalProps> = ({
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const dir = handleRTL();
+    const { auth, isLoggedIn } = useUser();
+    const needsVerification =
+        isLoggedIn &&
+        auth?._id &&
+        !auth.emailVerified &&
+        auth.role !== 'Admin' &&
+        auth.role !== 'Moderator';
 
     return (
         <Modal
@@ -315,11 +389,18 @@ const AddProductModal: FunctionComponent<AddProductModalProps> = ({
                             },
                         }}
                     >
-                        <AddProductBody
-                            isMobile={isMobile}
-                            onHide={onHide}
-                            onSuccess={onSuccess}
-                        />
+                        {needsVerification ? (
+                            <VerifyEmailGate
+                                email={auth.email}
+                                onHide={onHide}
+                            />
+                        ) : (
+                            <AddProductBody
+                                isMobile={isMobile}
+                                onHide={onHide}
+                                onSuccess={onSuccess}
+                            />
+                        )}
                     </Box>
                 </Paper>
             </Fade>

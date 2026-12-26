@@ -50,6 +50,9 @@ const Contact = lazy(() => import('../components/pages/Contact'));
 const PrivacyAdnPolicy = lazy(
     () => import('../components/pages/PrivacyAndPolicy'),
 );
+const AccessibilityStatement = lazy(
+    () => import('../components/pages/AccessibilityStatement'),
+);
 
 const TermOfUse = lazy(() => import('../components/pages/TermOfUse'));
 
@@ -367,6 +370,11 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
             />
 
             <Route path={path.TermOfUse} element={<TermOfUse />} />
+
+            <Route
+                path={path.Accessibility}
+                element={<AccessibilityStatement />}
+            />
 
             <Route path={path.smartSearch} element={<SavedSearchesPage />} />
 

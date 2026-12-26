@@ -48,6 +48,17 @@ export interface UserRegister {
 
     personalEmail: string;
     emailVerified?: boolean;
+    recoveryEmail?: string;
+    recoveryEmailVerified?: boolean;
+    privacy?: {
+        showPhoneOnProfile?: boolean;
+        showEmailOnProfile?: boolean;
+    };
+    notificationPreferences?: {
+        emailMessages?: boolean;
+        emailOffers?: boolean;
+        emailPromotions?: boolean;
+    };
 
     password: string;
 

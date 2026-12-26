@@ -677,13 +677,72 @@ export const resetPassword = async (
 export const verifyEmail = async (
     token: string,
     email: string,
+    purpose?: string,
 ): Promise<string> => {
     const { data } = await api.post(
         `${usersApi}/verify-email/${token}`,
-        { email },
+        { email, purpose },
     );
 
     return data.message;
+};
+
+export const changeMyPassword = async (
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+): Promise<string> => {
+    const { data } = await api.patch(`${usersApi}/password/${userId}`, {
+        currentPassword,
+        newPassword,
+    });
+
+    return data.message;
+};
+
+export const setRecoveryEmail = async (
+    recoveryEmail: string,
+): Promise<string> => {
+    const { data } = await api.post(`${usersApi}/recovery-email`, {
+        recoveryEmail,
+    });
+
+    return data.message;
+};
+
+export interface AccountSettings {
+    privacy?: {
+        showPhoneOnProfile?: boolean;
+        showEmailOnProfile?: boolean;
+    };
+    notificationPreferences?: {
+        emailMessages?: boolean;
+        emailOffers?: boolean;
+        emailPromotions?: boolean;
+    };
+}
+
+export const updateAccountSettings = async (
+    settings: AccountSettings,
+): Promise<AccountSettings> => {
+    const { data } = await api.patch(`${usersApi}/me/settings`, settings);
+
+    return {
+        privacy: data.privacy,
+        notificationPreferences: data.notificationPreferences,
+    };
+};
+
+export const exportMyData = async (): Promise<void> => {
+    const response = await api.get(`${usersApi}/me/export`, {
+        responseType: 'blob',
+    });
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'safqa-my-data.json';
+    link.click();
+    URL.revokeObjectURL(url);
 };
 
 export const changeEmail = async (

@@ -301,13 +301,17 @@ const Register: FunctionComponent = () => {
                     }
                 }
 
-                await refreshAuth();
-
+                // Show the success screen first: refreshing auth
+                // re-renders the app shell and could remount this
+                // page, which previously swallowed the success
+                // screen and left an empty form.
                 setSubmitSuccess(true);
+
+                void refreshAuth();
 
                 window.setTimeout(() => {
                     navigate(path.Home);
-                }, 4000);
+                }, 6000);
             } catch (error: unknown) {
                 const errors = error as {
                     code?: string;
@@ -794,7 +798,7 @@ const Register: FunctionComponent = () => {
                                 }}
                             >
                                 {window.location.origin}
-                                /customer/
+                                /users/customer/
                                 {formik.values.slug}
                             </Typography>
                         </Box>
@@ -807,10 +811,20 @@ const Register: FunctionComponent = () => {
                             {t('register.success.redirect')}
                         </Typography>
 
+                        <Button
+                            variant='contained'
+                            onClick={() => navigate(path.Home)}
+                            sx={{ mt: 2 }}
+                        >
+                            {t('register.success.goHome', {
+                                defaultValue: 'الانتقال إلى الرئيسية',
+                            })}
+                        </Button>
+
                         <CircularProgress
                             aria-label={t('common.loading', 'جاري التحميل')}
                             size={24}
-                            sx={{ mt: 2 }}
+                            sx={{ mt: 2, display: 'block', mx: 'auto' }}
                         />
                     </Card>
                 </Box>

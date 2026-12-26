@@ -1,8 +1,8 @@
-import { FunctionComponent, ReactNode } from 'react';
+import { FunctionComponent, ReactNode, useState } from 'react';
 import {
     Box,
     Card,
-    Chip,
+    Collapse,
     List,
     ListItemButton,
     Typography,
@@ -28,6 +28,9 @@ import handleRTL from '../../../../locales/handleRTL';
 import { path } from '../../../../routes/routes';
 import { AMBER, AMBER_DEEP, SectionHeader } from '../ProfileShared';
 import { User } from '../../../../interfaces/chat/usersMessages';
+import AccountSettingsPanel, {
+    SettingsPanelKey,
+} from '../../../settings/AccountSettingsPanels';
 
 interface QuickActionsTabProps {
     user: User;
@@ -79,6 +82,7 @@ const QuickActionsTab: FunctionComponent<QuickActionsTabProps> = ({
     const { t } = useTranslation();
     const navigate = useNavigate();
     const dir = handleRTL();
+    const [openPanel, setOpenPanel] = useState<SettingsPanelKey | null>(null);
     const Chevron = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
     const active: ActionRow[] = [
@@ -119,36 +123,36 @@ const QuickActionsTab: FunctionComponent<QuickActionsTabProps> = ({
         },
     ];
 
-    const soon: Omit<ActionRow, 'onClick'>[] = [
+    const settingsRows: (Omit<ActionRow, 'onClick'> & { key: SettingsPanelKey })[] = [
         {
             key: 'password',
             icon: <Security />,
             title: t('profile.changePassword'),
-            description: '',
+            description: 'تغيير كلمة سر حسابك',
         },
         {
             key: 'privacy',
             icon: <Lock />,
             title: t('profile.accountPrivacy'),
-            description: '',
+            description: 'ما يظهر للزوار في ملفك العام',
         },
         {
             key: 'mail',
             icon: <Email />,
             title: t('profile.mailNotifications'),
-            description: '',
+            description: 'متى نرسل لك بريداً إلكترونياً',
         },
         {
             key: 'appearance',
             icon: <Visibility />,
             title: t('profile.appearanceSettings'),
-            description: '',
+            description: 'المظهر الفاتح/الداكن ولغة الموقع',
         },
         {
             key: 'export',
             icon: <Download />,
             title: t('profile.dataExport'),
-            description: '',
+            description: 'تنزيل نسخة من بياناتك',
         },
     ];
 
@@ -191,51 +195,59 @@ const QuickActionsTab: FunctionComponent<QuickActionsTabProps> = ({
                 ))}
             </List>
 
-            <Box
-                sx={(theme) => ({
-                    px: 3,
-                    py: 1.25,
-                    borderTop: `1px solid ${theme.palette.divider}`,
-                    bgcolor: alpha(theme.palette.text.primary, 0.03),
-                })}
-            >
-                <Typography
-                    variant='caption'
-                    fontWeight={700}
-                    color='text.secondary'
-                >
-                    {t('profile.comingSoon', { defaultValue: 'قريباً' })}
-                </Typography>
-            </Box>
-
             <List disablePadding>
-                {soon.map((row, i) => (
+                {settingsRows.map((row, i) => (
                     <Box
                         key={row.key}
                         sx={(theme) => ({
-                            px: 3,
-                            py: 1.5,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 2,
-                            opacity: 0.65,
+                            borderTop: `1px solid ${theme.palette.divider}`,
                             borderBottom:
-                                i < soon.length - 1
+                                i < settingsRows.length - 1
                                     ? `1px solid ${theme.palette.divider}`
                                     : 'none',
                         })}
                     >
-                        <IconTile muted>{row.icon}</IconTile>
-                        <Typography sx={{ flex: 1 }} fontWeight={600}>
-                            {row.title}
-                        </Typography>
-                        <Chip
-                            size='small'
-                            variant='outlined'
-                            label={t('profile.comingSoon', {
-                                defaultValue: 'قريباً',
-                            })}
-                        />
+                        <ListItemButton
+                            onClick={() =>
+                                setOpenPanel(
+                                    openPanel === row.key ? null : row.key,
+                                )
+                            }
+                            aria-expanded={openPanel === row.key}
+                            sx={{ px: 3, py: 1.75, gap: 2 }}
+                        >
+                            <IconTile>{row.icon}</IconTile>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography fontWeight={700}>
+                                    {row.title}
+                                </Typography>
+                                <Typography
+                                    variant='body2'
+                                    color='text.secondary'
+                                >
+                                    {row.description}
+                                </Typography>
+                            </Box>
+                            <Chevron
+                                aria-hidden='true'
+                                sx={{
+                                    color: 'text.disabled',
+                                    transform:
+                                        openPanel === row.key
+                                            ? 'rotate(90deg)'
+                                            : 'none',
+                                    transition: 'transform .2s',
+                                }}
+                            />
+                        </ListItemButton>
+                        <Collapse
+                            in={openPanel === row.key}
+                            unmountOnExit
+                        >
+                            <Box sx={{ px: 3, pb: 3, pt: 1 }}>
+                                <AccountSettingsPanel panel={row.key} />
+                            </Box>
+                        </Collapse>
                     </Box>
                 ))}
             </List>

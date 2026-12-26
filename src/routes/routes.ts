@@ -236,6 +236,7 @@ export enum path {
     PrivacyAndPolicy = '/privacy-and-policy',
 
     TermOfUse = '/term-of-use',
+    Accessibility = '/accessibility',
 
     Contact = '/contact',
 

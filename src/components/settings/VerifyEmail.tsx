@@ -41,7 +41,7 @@ const VerifyEmail: FunctionComponent = () => {
             return;
         }
 
-        verifyEmail(token, email)
+        verifyEmail(token, email, searchParams.get('purpose') || undefined)
             .then((msg) => {
                 setStatus('success');
                 setMessage(msg);
