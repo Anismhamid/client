@@ -1,4 +1,11 @@
 {
+    "logout": "Log out",
+    "deleteAccount": {
+        "description": "Are you sure you want to delete your account? This cannot be undone.",
+        "error": "Something went wrong while deleting the account",
+        "success": "Account deleted successfully",
+        "title": "Delete account?"
+    },
     "accessibility": {
         "skipToMain": "Skip to main content",
         "openNavigation": "Open navigation menu",
@@ -186,6 +193,7 @@
         "loginToReview": "Please log in to add a review or comment"
     },
     "status": {
+        "inActive": "Inactive",
         "title": "Status",
         "active": "Active",
         "inactive": "Inactive",
@@ -406,6 +414,8 @@
         "other": "Other"
     },
     "common": {
+        "delete": "Delete",
+        "share": "Share",
         "typing": "typing...",
         "outOf": "of",
         "viewOf": "view",
@@ -2807,6 +2817,47 @@
         "logout": "Logout"
     },
     "profile": {
+        "complete": "Profile completion",
+        "completeNow": "Complete my details",
+        "completeYourProfile": "Complete your profile",
+        "editProfile": "Edit profile",
+        "houseNumber": "House number",
+        "likesReceived": "Likes received",
+        "linkCopied": "Link copied",
+        "myBusinessPages": "My public page",
+        "noReviewsOwnerHint": "When buyers rate you, their reviews will appear here",
+        "noReviewsVisitorHint": "This seller has no reviews yet",
+        "noReviewsYet": "No reviews yet",
+        "reputation": "Reputation",
+        "reviewsCount": "reviews",
+        "shareText": "Check out my profile on Safqa",
+        "toReach": "To reach",
+        "topLevel": "Top level",
+        "verifiedAccount": "Verified account",
+        "yourLevel": "Your level",
+        "actions": {
+            "businessDesc": "Your public page as buyers see it",
+            "editDesc": "Name, phone, address and profile photo",
+            "supportDesc": "Contact us if you run into any problem"
+        },
+        "field": {
+            "address": "Address",
+            "addressHint": "City and street help nearby buyers find you",
+            "gender": "Gender",
+            "genderHint": "Optional",
+            "name": "Name",
+            "nameHint": "Your name as buyers see it",
+            "phone": "Phone number",
+            "phoneHint": "For contact when needed; not shown publicly unless you choose",
+            "photo": "Profile photo",
+            "photoHint": "A clear photo builds buyer trust"
+        },
+        "req": {
+            "completion": "Profile completion",
+            "posts": "Published listings",
+            "rating": "Average rating",
+            "reviews": "Number of reviews"
+        },
         "title": "Profile",
         "customer": "Visit seller profile",
         "membershipCard": "Membership card · Safqa",

@@ -1,4 +1,11 @@
 {
+    "logout": "تسجيل الخروج",
+    "deleteAccount": {
+        "description": "هل أنت متأكد أنك تريد حذف حسابك؟ لا يمكن التراجع عن هذا الإجراء.",
+        "error": "حدث خطأ أثناء حذف الحساب",
+        "success": "تم حذف الحساب بنجاح",
+        "title": "حذف الحساب؟"
+    },
     "accessibility": {
         "skipToMain": "انتقل إلى المحتوى الرئيسي",
         "openNavigation": "فتح قائمة التنقل",
@@ -186,6 +193,7 @@
         "loginToReview": "يرجى تسجيل الدخول لإضافة تقييم أو تعليق"
     },
     "status": {
+        "inActive": "غير نشط",
         "title": "الحالة",
         "active": "نشط",
         "inactive": "غير نشط",
@@ -406,6 +414,8 @@
         "other": "آخر"
     },
     "common": {
+        "delete": "حذف",
+        "share": "مشاركة",
         "typing": "يكتب...",
         "priceOnRequest": "السعر عند الاتفاق",
         "outOf": "من",
@@ -2829,6 +2839,47 @@
         "logout": "تسجيل الخروج"
     },
     "profile": {
+        "complete": "اكتمال الملف",
+        "completeNow": "أكمل بياناتي",
+        "completeYourProfile": "أكمل ملفك الشخصي",
+        "editProfile": "تعديل الملف الشخصي",
+        "houseNumber": "رقم البيت",
+        "likesReceived": "إعجابات مستلمة",
+        "linkCopied": "تم نسخ الرابط",
+        "myBusinessPages": "صفحتي العامة",
+        "noReviewsOwnerHint": "عندما يقيّمك المشترون ستظهر تقييماتهم هنا",
+        "noReviewsVisitorHint": "لا توجد تقييمات لهذا البائع بعد",
+        "noReviewsYet": "لا تقييمات بعد",
+        "reputation": "السمعة",
+        "reviewsCount": "تقييم",
+        "shareText": "اطلع على ملفي الشخصي على موقع صفقة",
+        "toReach": "للوصول إلى",
+        "topLevel": "أعلى مستوى",
+        "verifiedAccount": "حساب مؤكد",
+        "yourLevel": "مستواك",
+        "actions": {
+            "businessDesc": "صفحتك العامة كما يراها المشترون",
+            "editDesc": "الاسم، الهاتف، العنوان والصورة الشخصية",
+            "supportDesc": "تواصل معنا إذا واجهت أي مشكلة"
+        },
+        "field": {
+            "address": "العنوان",
+            "addressHint": "المدينة والشارع يساعدان المشترين القريبين على إيجادك",
+            "gender": "الجنس",
+            "genderHint": "اختياري",
+            "name": "الاسم",
+            "nameHint": "اسمك كما يظهر للمشترين",
+            "phone": "رقم الهاتف",
+            "phoneHint": "للتواصل عند الحاجة، ولا يظهر علناً إلا باختيارك",
+            "photo": "الصورة الشخصية",
+            "photoHint": "صورة واضحة تزيد ثقة المشترين"
+        },
+        "req": {
+            "completion": "اكتمال الملف",
+            "posts": "إعلانات منشورة",
+            "rating": "متوسط التقييم",
+            "reviews": "عدد التقييمات"
+        },
         "title": "الملف الشخصي",
         "customer": "زيارة ملف البائع",
         "membershipCard": "بطاقة عضوية · صفقة",

@@ -1,4 +1,11 @@
 {
+    "logout": "התנתקות",
+    "deleteAccount": {
+        "description": "האם אתה בטוח שברצונך למחוק את החשבון? לא ניתן לבטל פעולה זו.",
+        "error": "אירעה שגיאה במחיקת החשבון",
+        "success": "החשבון נמחק בהצלחה",
+        "title": "למחוק את החשבון?"
+    },
     "accessibility": {
         "skipToMain": "דלג לתוכן הראשי",
         "openNavigation": "פתח את תפריט הניווט",
@@ -186,6 +193,7 @@
         "loginToReview": "אנא התחבר כדי להוסיף ביקורת או תגובה"
     },
     "status": {
+        "inActive": "לא פעיל",
         "title": "סטטוס",
         "active": "פעיל",
         "inactive": "לא פעיל",
@@ -406,6 +414,8 @@
         "other": "אחר"
     },
     "common": {
+        "delete": "מחיקה",
+        "share": "שיתוף",
         "typing": "מקליד...",
         "outOf": "מתוך",
         "viewOf": "צפה ב-",
@@ -2808,6 +2818,47 @@
         "logout": "התנתק"
     },
     "profile": {
+        "complete": "השלמת הפרופיל",
+        "completeNow": "השלם את הפרטים",
+        "completeYourProfile": "השלם את הפרופיל שלך",
+        "editProfile": "עריכת פרופיל",
+        "houseNumber": "מספר בית",
+        "likesReceived": "לייקים שהתקבלו",
+        "linkCopied": "הקישור הועתק",
+        "myBusinessPages": "העמוד הציבורי שלי",
+        "noReviewsOwnerHint": "כאשר קונים ידרגו אותך, הדירוגים יופיעו כאן",
+        "noReviewsVisitorHint": "אין עדיין דירוגים למוכר זה",
+        "noReviewsYet": "אין דירוגים עדיין",
+        "reputation": "מוניטין",
+        "reviewsCount": "דירוגים",
+        "shareText": "צפו בפרופיל שלי באתר ספקה",
+        "toReach": "כדי להגיע ל",
+        "topLevel": "הרמה הגבוהה ביותר",
+        "verifiedAccount": "חשבון מאומת",
+        "yourLevel": "הרמה שלך",
+        "actions": {
+            "businessDesc": "העמוד הציבורי שלך כפי שהקונים רואים אותו",
+            "editDesc": "שם, טלפון, כתובת ותמונת פרופיל",
+            "supportDesc": "צור קשר אם נתקלת בבעיה"
+        },
+        "field": {
+            "address": "כתובת",
+            "addressHint": "עיר ורחוב עוזרים לקונים קרובים למצוא אותך",
+            "gender": "מין",
+            "genderHint": "אופציונלי",
+            "name": "שם",
+            "nameHint": "השם שלך כפי שהוא מופיע לקונים",
+            "phone": "מספר טלפון",
+            "phoneHint": "ליצירת קשר בעת הצורך, ואינו מוצג לציבור אלא אם תבחר",
+            "photo": "תמונת פרופיל",
+            "photoHint": "תמונה ברורה מגבירה את אמון הקונים"
+        },
+        "req": {
+            "completion": "השלמת פרופיל",
+            "posts": "מודעות שפורסמו",
+            "rating": "דירוג ממוצע",
+            "reviews": "מספר דירוגים"
+        },
         "title": "פרופיל",
         "customer": "בקר בפרופיל המוכר",
         "membershipCard": "כרטיס חבר · ספקא",
