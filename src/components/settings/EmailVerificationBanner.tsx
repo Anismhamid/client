@@ -87,11 +87,17 @@ const EmailVerificationBanner: FunctionComponent = () => {
                 </Button>
             }
         >
-            {t('verifyEmail.banner', {
-                email: auth.email,
-                defaultValue:
-                    'بريدك الإلكتروني {{email}} غير مؤكد بعد. أكّده لتقدر تنشر إعلانات، ولازم أيضاً تضيف بريد استرداد وتأكده من الإعدادات لاستعادة كلمة السر.',
-            })}
+            {auth.recoveryEmailVerified
+                ? t('verifyEmail.bannerRecoveryDone', {
+                      email: auth.email,
+                      defaultValue:
+                          'بريدك الإلكتروني {{email}} غير مؤكد بعد. أكّده لتقدر تنشر إعلانات. بريد الاسترداد عندك مؤكد وجاهز لاستعادة كلمة السر.',
+                  })
+                : t('verifyEmail.banner', {
+                      email: auth.email,
+                      defaultValue:
+                          'بريدك الإلكتروني {{email}} غير مؤكد بعد. أكّده لتقدر تنشر إعلانات، ولازم أيضاً تضيف بريد استرداد وتأكده من الإعدادات لاستعادة كلمة السر.',
+                  })}
         </Alert>
     );
 };

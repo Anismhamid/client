@@ -237,6 +237,11 @@
         "moderator": "מפקח אתר"
     },
     "login": {
+        "resetPassword": "איפוס סיסמה",
+        "newPassword": "סיסמה חדשה",
+        "confirmPassword": "אישור הסיסמה החדשה",
+        "invalidResetLink": "קישור האיפוס אינו תקף או שפג תוקפו",
+        "resetSuccess": "הסיסמה החדשה נקבעה בהצלחה",
         "welcome": "ספקא",
         "or": "או",
         "description": "התחבר כדי לגשת לחשבונך ולהמשיך מהמקום שבו הפסקת",

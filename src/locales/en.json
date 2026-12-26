@@ -237,6 +237,11 @@
         "moderator": "Site moderator"
     },
     "login": {
+        "resetPassword": "Reset password",
+        "newPassword": "New password",
+        "confirmPassword": "Confirm new password",
+        "invalidResetLink": "The reset link is invalid or expired",
+        "resetSuccess": "Your new password has been set",
         "welcome": "Safqa",
         "or": "or",
         "description": "Log in to access your account and continue where you left off",
