@@ -18,13 +18,9 @@ const EmailVerificationBanner: FunctionComponent = () => {
 
     if (!isLoggedIn || !auth?._id) return null;
 
-    // Every non-Google account must add a verified recovery email:
-    // password reset is sent there only.
-    if (
-        auth.emailVerified &&
-        !auth.googleId &&
-        !auth.recoveryEmailVerified
-    ) {
+    // Every account, including Google sign-ins, must add a verified
+    // recovery email: password reset is sent there only.
+    if (auth.emailVerified && !auth.recoveryEmailVerified) {
         return (
             <Alert
                 severity='info'
