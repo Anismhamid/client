@@ -12,63 +12,20 @@ import {
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../hooks/useUSer';
-import { changeEmail, setRecoveryEmail } from '../../services/usersServices';
+import { setRecoveryEmail } from '../../services/usersServices';
 import { showError, showSuccess } from '../../atoms/toasts/ReactToast';
 
 /**
- * Change the account (login/recovery) email. The new address only
- * becomes the account email after its verification link is opened,
- * so accounts registered with a fake/unreachable address can move
- * to a real one.
+ * Account email (read-only: it cannot be changed) plus an optional
+ * recovery/contact email that may differ and is verified separately.
  */
 const ChangeEmailForm: FunctionComponent = () => {
     const { auth } = useUser();
     const { t } = useTranslation();
-    const [newEmail, setNewEmail] = useState('');
-    const [currentPassword, setCurrentPassword] = useState('');
-    const [sending, setSending] = useState(false);
     const [recoveryEmail, setRecoveryEmailValue] = useState('');
     const [sendingRecovery, setSendingRecovery] = useState(false);
 
     if (!auth?._id) return null;
-
-    const handleSubmit = async () => {
-        const email = newEmail.trim().toLowerCase();
-        if (!/^\S+@\S+\.\S+$/.test(email)) {
-            showError(
-                t('changeEmail.invalid', {
-                    defaultValue: 'أدخل بريداً إلكترونياً صحيحاً',
-                }),
-            );
-            return;
-        }
-        if (!currentPassword) {
-            showError(
-                t('changeEmail.passwordRequired', {
-                    defaultValue: 'أدخل كلمة السر الحالية',
-                }),
-            );
-            return;
-        }
-
-        setSending(true);
-        try {
-            const message = await changeEmail(email, currentPassword);
-            showSuccess(message);
-            setNewEmail('');
-            setCurrentPassword('');
-        } catch (err) {
-            const message =
-                (err as { response?: { data?: { message?: string } } })
-                    ?.response?.data?.message ||
-                t('changeEmail.failed', {
-                    defaultValue: 'تعذّر تغيير البريد حالياً',
-                });
-            showError(message);
-        } finally {
-            setSending(false);
-        }
-    };
 
     const handleRecoverySubmit = async () => {
         const email = recoveryEmail.trim().toLowerCase();
@@ -124,52 +81,9 @@ const ChangeEmailForm: FunctionComponent = () => {
                 {t('changeEmail.current', {
                     email: auth.email,
                     defaultValue:
-                        'بريدك الحالي: {{email}}. إذا كان غير حقيقي أو لا تصلك رسائله، غيّره لبريدك الحقيقي: سنرسل رابط تأكيد للبريد الجديد، ويصبح بريد حسابك بعد فتحه.',
+                        'بريد حسابك: {{email}}. هذا هو بريد الدخول ولا يمكن تغييره. إذا احتجت بريداً إضافياً للاسترداد والتواصل، أضفه بالأسفل.',
                 })}
             </Typography>
-            <Box
-                sx={{
-                    display: 'grid',
-                    gap: 2,
-                    gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr auto' },
-                    alignItems: 'start',
-                }}
-            >
-                <TextField
-                    label={t('changeEmail.newEmail', {
-                        defaultValue: 'البريد الإلكتروني الجديد',
-                    })}
-                    type='email'
-                    autoComplete='email'
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                    fullWidth
-                />
-                <TextField
-                    label={t('changeEmail.currentPassword', {
-                        defaultValue: 'كلمة السر الحالية',
-                    })}
-                    type='password'
-                    autoComplete='current-password'
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    fullWidth
-                />
-                <Button
-                    variant='contained'
-                    onClick={handleSubmit}
-                    disabled={sending}
-                    startIcon={
-                        sending ? <CircularProgress size={16} /> : undefined
-                    }
-                    sx={{ minHeight: 52 }}
-                >
-                    {t('changeEmail.submit', {
-                        defaultValue: 'إرسال رابط التأكيد',
-                    })}
-                </Button>
-            </Box>
-
             <Box sx={{ mt: 4 }}>
                 <Stack direction='row' alignItems='center' spacing={1.5} mb={1}>
                     <Typography variant='subtitle1' fontWeight={800}>
