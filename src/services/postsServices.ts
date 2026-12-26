@@ -252,6 +252,26 @@ export const getCustomerProfilePostsBySlug = async (
 };
 
 /**
+ * Retrieves the signed-in seller's own posts in every state
+ * (pending/accepted/rejected/sold), unlike the public profile
+ * endpoint which only returns accepted posts.
+ */
+export const getMyPosts = async (): Promise<Posts[]> => {
+    try {
+        const res = await api.get(`/posts/me`);
+
+        if (Array.isArray(res.data?.posts)) {
+            return res.data.posts;
+        }
+
+        return [];
+    } catch (error) {
+        console.error('Failed to get my posts:', error);
+        return [];
+    }
+};
+
+/**
  * Toggles like status on a post for the authenticated user.
  *
  * @param postId - ID of the post to like or unlike

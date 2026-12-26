@@ -561,6 +561,11 @@
         "userNotFoundDescription": "The profile you're looking for doesn't exist or has been deleted.",
         "goBack": "Go back",
         "availablePosts": "Available posts",
+        "postStatus": {
+            "pending": "Under review",
+            "rejected": "Rejected",
+            "sold": "Sold"
+        },
         "new": "New",
         "linkCopied": "Product link copied",
         "noProducts": "No products",
@@ -3273,7 +3278,7 @@
                     "button": "AI suggestion",
                     "reviewTitle": "Review the suggestion before applying",
                     "needsReview": "Needs your review",
-                    "confidence": "Confidence {{percent}}%",
+                    "confidence": "Confidence {{confidence}}%",
                     "fieldTitle": "Title:",
                     "fieldCategory": "Category:",
                     "invalidCategory": "The suggested category is not available on Safqa, so we kept your category.",

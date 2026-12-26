@@ -164,6 +164,39 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
                                                         }}
                                                     />
                                                 )}
+                                            {product.status &&
+                                                product.status !==
+                                                    'accepted' && (
+                                                    <Chip
+                                                        label={t(
+                                                            `common.postStatus.${product.status}`,
+                                                            {
+                                                                defaultValue:
+                                                                    product.status ===
+                                                                    'pending'
+                                                                        ? 'قيد المراجعة'
+                                                                        : product.status ===
+                                                                            'rejected'
+                                                                          ? 'مرفوض'
+                                                                          : 'تم البيع',
+                                                            },
+                                                        )}
+                                                        color={
+                                                            product.status ===
+                                                            'pending'
+                                                                ? 'warning'
+                                                                : product.status ===
+                                                                    'rejected'
+                                                                  ? 'error'
+                                                                  : 'default'
+                                                        }
+                                                        size='small'
+                                                        sx={{
+                                                            fontWeight: 'bold',
+                                                            mr: 1,
+                                                        }}
+                                                    />
+                                                )}
                                         </Box>
 
                                         {/* صورة المنتج */}

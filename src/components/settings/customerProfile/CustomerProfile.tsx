@@ -33,7 +33,11 @@ import { absoluteSiteUrl } from '../../../../utils/siteUrl';
 import { User } from '../../../interfaces/chat/usersMessages';
 import { Posts } from '../../../interfaces/Posts';
 import { getCustomerProfileBySlug } from '../../../services/usersServices';
-import { getCustomerProfilePostsBySlug } from '../../../services/postsServices';
+import {
+    getCustomerProfilePostsBySlug,
+    getMyPosts,
+} from '../../../services/postsServices';
+import { useUser } from '../../../hooks/useUSer';
 import { showError, showSuccess } from '../../../atoms/toasts/ReactToast';
 import handleRTL from '../../../locales/handleRTL';
 import JsonLd from '../../../../utils/JsonLd';
@@ -134,6 +138,7 @@ const StatCard: FunctionComponent<StatCardProps> = ({
 
 const CustomerProfile: FunctionComponent = () => {
     const { slug } = useParams<{ slug: string }>();
+    const { auth } = useUser();
     const navigate = useNavigate();
     const theme = useTheme();
     const { t } = useTranslation();
@@ -163,9 +168,15 @@ const CustomerProfile: FunctionComponent = () => {
         const ctrl = new AbortController();
         (async () => {
             try {
+                // Own profile ("إعلاناتي"): fetch every state so
+                // pending/rejected listings are visible to their
+                // owner. Other sellers' profiles stay accepted-only.
+                const isOwnProfile = Boolean(auth?.slug && auth.slug === slug);
                 const [profile, productsData] = await Promise.all([
                     getCustomerProfileBySlug(slug),
-                    getCustomerProfilePostsBySlug(slug),
+                    isOwnProfile
+                        ? getMyPosts()
+                        : getCustomerProfilePostsBySlug(slug),
                 ]);
 
                 if (ctrl.signal.aborted) return;
@@ -232,7 +243,7 @@ const CustomerProfile: FunctionComponent = () => {
         })();
 
         return () => ctrl.abort();
-    }, [slug, t]);
+    }, [slug, t, auth?.slug]);
 
     useEffect(() => {
         const userId = user?._id;

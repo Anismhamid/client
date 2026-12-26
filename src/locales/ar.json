@@ -561,6 +561,11 @@
         "userNotFoundDescription": "الملف الشخصي الذي تبحث عنه غير موجود أو تم حذفه.",
         "goBack": "العودة للخلف",
         "availablePosts": "المنشورات المتاحة",
+        "postStatus": {
+            "pending": "قيد المراجعة",
+            "rejected": "مرفوض",
+            "sold": "تم البيع"
+        },
         "new": "جديد",
         "linkCopied": "تم نسخ رابط المنتج",
         "noProducts": "لا توجد منتجات",
@@ -3294,7 +3299,7 @@
                     "button": "اقتراح بالذكاء الاصطناعي",
                     "reviewTitle": "راجع الاقتراح قبل تطبيقه",
                     "needsReview": "يحتاج مراجعتك",
-                    "confidence": "الثقة {{percent}}٪",
+                    "confidence": "الثقة {{confidence}}٪",
                     "fieldTitle": "العنوان:",
                     "fieldCategory": "الفئة:",
                     "invalidCategory": "الفئة المقترحة غير متاحة في صفقة، فأبقينا فئتك كما هي.",

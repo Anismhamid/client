@@ -127,7 +127,7 @@ const Profile: FunctionComponent = () => {
         };
     }, [loadUser]);
 
-    const { userPosts, loading: productsLoading } = useUserPosts(user.slug);
+    const { userPosts, loading: productsLoading } = useUserPosts(user.slug, isOwner);
     const { posts } = usePosts();
 
     /* ───────── Derived ───────── */

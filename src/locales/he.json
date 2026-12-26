@@ -561,6 +561,11 @@
         "userNotFoundDescription": "הפרופיל שאתה מחפש לא קיים או נמחק.",
         "goBack": "חזור",
         "availablePosts": "פוסטים זמינים",
+        "postStatus": {
+            "pending": "בבדיקה",
+            "rejected": "נדחה",
+            "sold": "נמכר"
+        },
         "new": "חדש",
         "linkCopied": "קישור המוצר הועתק",
         "noProducts": "אין מוצרים",
@@ -3270,7 +3275,7 @@
                     "button": "הצעת בינה מלאכותית",
                     "reviewTitle": "בדקו את ההצעה לפני החלתה",
                     "needsReview": "דורש בדיקה שלכם",
-                    "confidence": "ביטחון {{percent}}%",
+                    "confidence": "ביטחון {{confidence}}%",
                     "fieldTitle": "כותרת:",
                     "fieldCategory": "קטגוריה:",
                     "invalidCategory": "הקטגוריה המוצעת אינה זמינה בספקה, לכן שמרנו את הקטגוריה שלכם.",
