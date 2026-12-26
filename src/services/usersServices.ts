@@ -686,6 +686,18 @@ export const verifyEmail = async (
     return data.message;
 };
 
+export const changeEmail = async (
+    newEmail: string,
+    currentPassword: string,
+): Promise<string> => {
+    const { data } = await api.post(`${usersApi}/change-email`, {
+        newEmail,
+        currentPassword,
+    });
+
+    return data.message;
+};
+
 export const resendVerification = async (): Promise<string> => {
     const { data } = await api.post(`${usersApi}/resend-verification`, {});
 

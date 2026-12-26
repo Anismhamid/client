@@ -37,6 +37,7 @@ import { path } from '../../../routes/routes';
 import { showSuccess } from '../../../atoms/toasts/ReactToast';
 import { deleteUserById, getUserById } from '../../../services/usersServices';
 import DeleteAccountBox from '../../navbar/userManage/DeleteAccountBox';
+import ChangeEmailForm from '../ChangeEmailForm';
 import { User } from '../../../interfaces/chat/usersMessages';
 import Loader from '../../../atoms/loader/Loader';
 import handleRTL from '../../../locales/handleRTL';
@@ -406,6 +407,8 @@ const Profile: FunctionComponent = () => {
                                         </Suspense>
                                     </Box>
                                 </Collapse>
+
+                                <ChangeEmailForm />
 
                                 <Divider />
 
