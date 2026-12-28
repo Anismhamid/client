@@ -20,6 +20,7 @@ import {
     SupportAgent,
     Tune,
     Visibility,
+    Link as LinkIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -124,6 +125,14 @@ const QuickActionsTab: FunctionComponent<QuickActionsTabProps> = ({
     ];
 
     const settingsRows: (Omit<ActionRow, 'onClick'> & { key: SettingsPanelKey })[] = [
+        {
+            key: 'google',
+            icon: <LinkIcon />,
+            title: t('profile.linkGoogle', {
+                defaultValue: 'ربط حساب Google',
+            }),
+            description: 'الدخول بحساب Google وتأكيد بريدك',
+        },
         {
             key: 'password',
             icon: <Security />,

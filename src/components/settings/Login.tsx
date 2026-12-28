@@ -477,10 +477,22 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
         } catch (error: any) {
             devError('Google login error:', error);
 
-            showError(
-                t('login.errors.googleLoginError') ||
-                    'Google sign-in failed. Please try again.',
-            );
+            if (
+                error?.response?.data?.code ===
+                'GOOGLE_LINK_REQUIRES_LOGIN'
+            ) {
+                showError(
+                    t('login.googleLinkRequiresLogin', {
+                        defaultValue:
+                            'عندك حساب بنفس البريد. سجّل دخولك بكلمة السر أولاً، وبعدها اربط Google من إعدادات حسابك.',
+                    }),
+                );
+            } else {
+                showError(
+                    t('login.errors.googleLoginError') ||
+                        'Google sign-in failed. Please try again.',
+                );
+            }
         } finally {
             setIsGoogleLoading(false);
         }
@@ -554,12 +566,24 @@ const Login: FunctionComponent<LoginProps> = ({ mode }) => {
         } catch (error: any) {
             devError('User info submit error:', error);
 
-            showError(
-                t('login.error', {
+            if (
+                error?.response?.data?.code ===
+                'GOOGLE_LINK_REQUIRES_LOGIN'
+            ) {
+                showError(
+                    t('login.googleLinkRequiresLogin', {
+                        defaultValue:
+                            'عندك حساب بنفس البريد. سجّل دخولك بكلمة السر أولاً، وبعدها اربط Google من إعدادات حسابك.',
+                    }),
+                );
+            } else {
+                showError(
+                    t('login.error', {
                         defaultValue:
                             'Something went wrong. Please try again.',
                     }),
-            );
+                );
+            }
 
             setShowModal(false);
         } finally {

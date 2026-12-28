@@ -1,4 +1,197 @@
 {
+    "searchBox": {
+        "filters": {
+            "category": "Category",
+            "brand": "Brand",
+            "model": "Model",
+            "storage": "Storage",
+            "fuel": "Fuel",
+            "condition": "Condition"
+        },
+        "clear": "Clear search"
+    },
+    "verifyEmail": {
+        "resendFailed": "We couldn't send the verification email right now, please try again shortly.",
+        "postingBlocked": "You must verify your email {{email}} before posting an ad. We sent a verification link to your email; open it, then come back and post.",
+        "resend": "Resend verification link",
+        "invalidLink": "The verification link is invalid.",
+        "failed": "We couldn't verify your email. The link may have expired; request a new one from your account.",
+        "title": "Email verification",
+        "loading": "Verifying your email…",
+        "successHint": "You can now post ads on Safqa.",
+        "goHome": "Back to home",
+        "goLogin": "Sign in",
+        "addRecovery": "Add recovery email",
+        "recoveryRequired": "You must add and verify a recovery email: the password reset link is sent only there, and without it you may lose access to your account.",
+        "bannerRecoveryDone": "Your email {{email}} is not verified yet. Verify it to post ads. Your recovery email is verified and ready for password reset.",
+        "banner": "Your email {{email}} is not verified yet. Verify it to post ads, and also add and verify a recovery email in settings for password reset."
+    },
+    "wizard": {
+        "arrayHint": "Type the value and press Enter to add",
+        "uploading": "Uploading the image...",
+        "imageTip": "A clear, well-lit photo makes a big difference in attracting buyers.",
+        "notImage": "The file must be an image",
+        "imageTooLarge": "The image is too large (15MB max)",
+        "uploadFailed": "Image upload failed, please try again",
+        "imageRequired": "Add a product image",
+        "step1": "Photo and name",
+        "step2": "Category",
+        "step3": "Price and description",
+        "back": "Back",
+        "next": "Next"
+    },
+    "blog": {
+        "title": "Blog",
+        "empty": "No articles yet"
+    },
+    "reports": {
+        "management": {
+            "confirmDelete": "Are you sure you want to delete this report?",
+            "title": "Reports Management",
+            "subtitle": "Manage and review user reports.",
+            "noReports": "No reports found.",
+            "details": "Report Details",
+            "actions": "Moderation Actions",
+            "deleteTitle": "Delete Report",
+            "deleteMessage": "Are you sure you want to delete this report?"
+        },
+        "targetUnavailable": "User no longer available",
+        "stats": {
+            "total": "Total Reports",
+            "pending": "Pending",
+            "reviewing": "Reviewing",
+            "resolved": "Resolved"
+        },
+        "filters": {
+            "status": "Status",
+            "type": "Type",
+            "sort": "Sort",
+            "newest": "Newest",
+            "oldest": "Oldest"
+        },
+        "table": {
+            "type": "Type",
+            "target": "Target",
+            "reason": "Reason",
+            "status": "Status",
+            "date": "Date"
+        },
+        "description": "Description",
+        "actions": {
+            "review": "Mark Reviewing",
+            "resolve": "Resolve",
+            "reject": "Reject",
+            "block": "Block User",
+            "deletePost": "Delete Post",
+            "deleteMessage": "Delete Message",
+            "deleteComment": "Delete Comment"
+        }
+    },
+    "changeEmail": {
+        "recoveryHint": "An extra email, which may differ from your account email, used to recover your account and for security contact. Current: {{current}}. Confirm it from the link sent to it before it works for recovery.",
+        "invalid": "Enter a valid email address",
+        "failed": "We couldn't save the recovery email right now",
+        "title": "Account email",
+        "verified": "Verified",
+        "unverified": "Unverified",
+        "current": "Your account email: {{email}}. This is your sign-in email and cannot be changed. If you need an extra email for recovery and contact, add it below.",
+        "recoveryTitle": "Recovery and contact email",
+        "recoveryEmail": "Recovery email",
+        "recoverySubmit": "Save and send verification link",
+        "currentPassword": "Current password"
+    },
+    "settings": {
+        "passwordTooShort": "The new password must be at least 8 characters",
+        "passwordMismatch": "The new passwords do not match",
+        "passwordChanged": "Password changed, and we signed out your other devices.",
+        "passwordChangeFailed": "We couldn't change your password",
+        "newPassword": "New password",
+        "confirmNewPassword": "Confirm new password",
+        "changePasswordSubmit": "Change password",
+        "saveFailed": "We couldn't save the setting",
+        "theme": "Appearance",
+        "themeLight": "Light",
+        "themeDark": "Dark",
+        "language": "Language",
+        "exportDone": "Your data has been downloaded",
+        "exportFailed": "We couldn't export your data",
+        "exportHint": "Download a copy of your account data, ads and messages as JSON.",
+        "exportSubmit": "Download my data",
+        "showPhone": "Show my phone number on my public profile",
+        "showPhoneHint": "Without this, your phone won't be shown to visitors and contact will be through Safqa messages.",
+        "showEmail": "Show my email on my public profile",
+        "emailMessages": "Email me when a new message arrives",
+        "emailOffers": "Email me when an offer arrives on my ads",
+        "emailPromotions": "Marketing emails and Safqa offers",
+        "emailPromotionsHint": "Completely optional, and we never send marketing without your consent. You can unsubscribe anytime.",
+        "googleLinked": "Your Google account is linked; you can sign in with it directly.",
+        "googleLinkDone": "Google account linked. Your email is verified and recovery email is ready.",
+        "googleEmailMismatch": "The Google email must match your Safqa account email.",
+        "googleAlreadyLinked": "This Google account is linked to another user.",
+        "googleLinkFailed": "Could not link your Google account",
+        "googleLinkHint": "Link a Google account with the same email to sign in directly; your email becomes verified and recovery email is set."
+    },
+    "notifications": {
+        "title": "Notifications",
+        "markAllRead": "Mark all as read",
+        "empty": "No notifications"
+    },
+    "editProfile": {
+        "errors": {
+            "firstName": "First name is required",
+            "phone": "Invalid phone number",
+            "phoneRequired": "Phone number is required",
+            "email": "Invalid email address",
+            "city": "City is required",
+            "street": "Street is required",
+            "gender": "Gender is required"
+        },
+        "saved": "Profile updated successfully!",
+        "saveFailed": "An error occurred while updating your profile",
+        "photoType": "Choose a JPG, PNG or WebP image",
+        "photoSize": "The image must be smaller than 5MB",
+        "photoUploaded": "Image uploaded; save to set it on your profile",
+        "photoFailed": "Image upload failed, please try again",
+        "loadFailed": "Error loading profile",
+        "title": "Update profile",
+        "uploadPhoto": "Upload photo from device"
+    },
+    "homePage": {
+        "latestListings": "Latest ads near you"
+    },
+    "alerts": {
+        "deletePost": {
+            "title": "Delete this ad?",
+            "description": "Are you sure you want to delete \"{{name}}\"? This cannot be undone.",
+            "success": "Product deleted successfully",
+            "error": "An error occurred while deleting the product"
+        }
+    },
+    "posts": {
+        "pendingReview": "We received your ad and it's under review. We'll notify you as soon as it's approved."
+    },
+    "productSpecs": {
+        "subcategory": "Subcategory",
+        "hours": "hour",
+        "kg": "kg",
+        "years": "years",
+        "months": "month",
+        "specifications": "Product specifications",
+        "specificationsSubtitle": "Product details and specifications"
+    },
+    "report": {
+        "created": "Report submitted successfully",
+        "createError": "Failed to submit the report",
+        "fetchError": "Failed to load reports",
+        "updateError": "Failed to update the report",
+        "deleted": "Report deleted",
+        "deleteError": "Failed to delete the report",
+        "userBlocked": "User blocked",
+        "blockError": "Failed to block the user",
+        "userUnblocked": "User unblocked",
+        "unblockError": "Failed to unblock the user",
+        "fetchBlockedError": "Failed to load blocked users"
+    },
     "logout": "Log out",
     "deleteAccount": {
         "description": "Are you sure you want to delete your account? This cannot be undone.",
@@ -179,6 +372,11 @@
     },
 
     "review": {
+        "missingData": "Missing data, refresh the page and try again",
+        "showLess": "Show less",
+        "showMore": "Show all reviews",
+        "ownerCannotReview": "You cannot review your own product",
+        "alreadyReviewed": "Thanks, you already reviewed this product",
         "questionsAndReviews": "Questions and reviews",
         "questionsAndReviewsSubtitle": "Encourage visitors to share their impressions and ask questions before buying",
         "comments": "Comments",
@@ -207,6 +405,44 @@
         "yesterday": "Yesterday"
     },
     "messages": {
+        "editSuccess": "Message edited successfully",
+        "editFailed": "Failed to edit message",
+        "sendFailed": "Failed to send message",
+        "fileTooLarge": "The file is too large, 5MB max",
+        "uploadFailed": "File upload failed",
+        "editMessage": "Edit message",
+        "cancelEdit": "Cancel",
+        "saveEdit": "Save",
+        "sentImage": "Image attached in the conversation",
+        "viewFile": "View attached file",
+        "scrollToLatest": "Scroll to latest messages",
+        "attachFile": "Attach a file",
+        "attachmentHint": "Attachments: images, PDF, or Word documents",
+        "send": "Send",
+        "deleteFailed": "Failed to delete message",
+        "noResults": "No results found",
+        "noConversations": "No conversations yet",
+        "tryDifferent": "Try a different search term",
+        "startConversation": "Start a conversation with someone",
+        "safety": {
+            "tip1": "Don't pay in advance before seeing and checking the product.",
+            "tip2": "Meet in a public, well-known place.",
+            "tip3": "Never share passwords or verification codes with anyone.",
+            "tip4": "If something seems suspicious, use the report option in the conversation menu.",
+            "title": "Safe dealing tips"
+        },
+        "panel": {
+            "memberSince": "Member since",
+            "viewProfile": "View profile",
+            "sellerPosts": "Seller's ads",
+            "viewAll": "View all",
+            "noPosts": "This user has no active ads."
+        },
+        "deleteConversationConfirm": "Are you sure you want to delete this conversation?",
+        "conversationDeleted": "Conversation deleted",
+        "conversationDeleteFailed": "Failed to delete conversation",
+        "backToList": "Back to conversations",
+        "onlyImages": "Only image attachments are supported for now",
         "welcome": "Safqa chat - connect with other users easily and safely",
         "chooseChat": "Choose a conversation from the list to start chatting",
         "subtitle": "Stay in touch with users and follow your deals easily",
@@ -237,6 +473,21 @@
         "moderator": "Site moderator"
     },
     "login": {
+        "errors": {
+            "loginFailed": "Login failed, please try again",
+            "googleLoginError": "Google sign-in failed. Please try again.",
+            "signOutFailed": "Failed to sign out. Please try manually."
+        },
+        "signOutSuccess": "Signed out successfully. Please try logging in again.",
+        "metaDescription": "Sign in to your Safqa account to buy and sell items in Umm al-Fahm and the surrounding area.",
+        "metaKeywords": "Safqa, login, buy, sell, Umm al-Fahm, classifieds",
+        "hidePassword": "Hide password",
+        "showPassword": "Show password",
+        "reauthTitle": "Reauthentication Required",
+        "reauthBody": "Please sign out of Google and try again.",
+        "signOutGoogle": "Sign out of Google",
+        "backToHome": "Back to home",
+        "googleLinkRequiresLogin": "You already have an account with this email. Log in with your password first, then link Google from your account settings.",
         "resetPassword": "Reset password",
         "newPassword": "New password",
         "confirmPassword": "Confirm new password",
@@ -276,6 +527,19 @@
     },
 
     "register": {
+        "emailHint": "Use your real email: we will send a confirmation link to it.",
+        "completeDetailsTitle": "You must complete your details to continue registering.",
+        "selectCity": "Select city",
+        "selectStreet": "Select street",
+        "cancelRegistration": "Cancel registration",
+        "submitting": "Submitting...",
+        "continueRegistration": "Continue registration",
+        "profileImage": "Profile photo",
+        "profileImageHint": "Optional — you can add or change it later from your profile",
+        "changeImage": "Change photo",
+        "chooseImage": "Choose photo",
+        "hidePassword": "Hide password",
+        "showPassword": "Show password",
         "title": "Create a new account",
         "subtitle": "Join the Safqa community and start your trading journey today",
 
@@ -337,6 +601,9 @@
         "completeRegistration": "Complete registration",
 
         "success": {
+            "verifyEmail": "We sent a verification link to your email. Verify it to post ads.",
+            "recoveryRequired": "After verifying your email, add and verify a recovery email in your account settings: the password reset link is sent only there.",
+            "goHome": "Go to home",
             "title": "Registration successful!",
             "message": "Your account was created successfully. You can now log in and start using Safqa services.",
             "description": "Account created successfully",
@@ -345,6 +612,8 @@
         },
 
         "errors": {
+            "avatarType": "Choose a JPG, PNG or WebP image",
+            "avatarSize": "The image must be smaller than 5MB",
             "EMAIL_EXISTS": "An account with this email already exists. Please use another email.",
             "SLUG_EXISTS": "This username is already taken. Please choose another one.",
             "slugExists": "This username is already taken. Please choose another one.",
@@ -364,6 +633,10 @@
         },
 
         "validation": {
+            "firstNameMinLength": "First name must be at least 2 characters",
+            "lastNameMinLength": "Last name must be at least 2 characters",
+            "phone1Required": "Phone number is required",
+            "imageUrlInvalid": "Invalid image URL",
             "firstNameRequired": "First name is required",
             "firstNameMin": "First name must be at least 2 characters",
 
@@ -419,6 +692,29 @@
         "other": "Other"
     },
     "common": {
+        "unauthorized": "Your session has expired, please sign in again",
+        "loading": "Loading",
+        "yes": "Yes",
+        "refresh": "Refresh",
+        "all": "All",
+        "actions": "Actions",
+        "sending": "Sending...",
+        "unknown": "Unknown",
+        "retry": "Retry",
+        "clear": "Clear search",
+        "learnMore": "Learn more",
+        "backToTop": "Back to top",
+        "tryAgain": "Please try again in a little while.",
+        "loadMore": "Load more",
+        "errors": {
+            "fetchFailed": "Failed to load products"
+        },
+        "previous": "Previous",
+        "no": "No",
+        "noRatingsYet": "No ratings yet",
+        "productCard": "Product card",
+        "discountedPrice": "Discounted price",
+        "originalPrice": "Original price",
         "delete": "Delete",
         "share": "Share",
         "typing": "typing...",
@@ -461,6 +757,13 @@
         "views": "View",
         "products": "Product",
         "product": {
+            "sold": "Sold",
+            "memberSince": "Member since",
+            "viewSellerProfile": "View seller profile and ads",
+            "safetyTitle": "Safe buying tips",
+            "safety1": "Inspect the product in person before paying",
+            "safety2": "Meet the seller in a public place",
+            "safety3": "Don't transfer money in advance to anyone",
             "category": "Category",
             "priceOnRequest": "Price on Request",
             "sellerUnavailable": "Seller is currently unavailable",
@@ -658,6 +961,7 @@
             "saving": "Saving listing...",
             "footerNote": "Make sure the information is correct before publishing",
             "validation": {
+                "imageRequired": "Add a product image",
                 "productNameRequired": "Listing name is required",
                 "productNameMin": "Listing name must be at least 2 characters",
                 "categoryRequired": "Category is required",
@@ -700,6 +1004,10 @@
             }
         },
         "report": {
+            "checking": "Checking…",
+            "customReasonRequired": "Please enter the reason.",
+            "customReason": "Other reason",
+            "customReasonPlaceholder": "Write the reason for your report...",
             "title": "Report",
             "subtitle": "Please select a reason for reporting and add additional details if needed.",
             "reason": "Report reason",
@@ -735,6 +1043,7 @@
                 "ignore": "Ignore report"
             },
             "deletePost": {
+                "error": "Failed to delete the ad",
                 "title": "Delete {{productName}}",
                 "description": "Are you sure you want to delete the listing \"{{productName}}\"?"
             },
@@ -788,6 +1097,11 @@
     },
 
     "categories": {
+        "all": "All",
+        "eyebrow": "Browse by category",
+        "filterBy": "Filter ads by category",
+        "subCategories": "Subcategories",
+        "allCategories": "All categories",
         "title": "Categories",
         "searchPlaceholder": "Search categories",
         "noResults": "No matching categories",
@@ -1639,6 +1953,8 @@
             }
         },
         "services": {
+            "year": "year",
+            "years": "years",
             "title": "Services",
             "category": "Category",
             "subcategory": "Subcategory",
@@ -1717,6 +2033,9 @@
         "jobs": "Jobs"
     },
     "pages": {
+        "pending": {
+            "title": "Listings under review"
+        },
         "pageNotFound": {
             "title": "Page Not Found | Safqa",
             "description": "Sorry, we could not find this page. It may not exist.",
@@ -1726,6 +2045,11 @@
             "goBack": "Go Back"
         },
         "jobs": {
+            "card": {
+                "openDetails": "View details for {{title}}"
+            },
+            "noJobs": "No jobs added",
+            "noJobsYet": "{{name}} hasn't posted any jobs yet",
             "title": "Jobs",
             "description": "Explore job opportunities and connect with employers and job seekers.",
             "browseLabel": "Browse jobs and job seekers",
@@ -1981,6 +2305,8 @@
             }
         },
         "contact": {
+            "helpEyebrow": "Designed to help you",
+            "quickHelpSub": "Simple steps that take you from idea to deal, safely.",
             "title": "Contact us",
             "subtitle": "A safe and fast platform for buying and selling between users, with the largest selection of categories",
 
@@ -2036,6 +2362,7 @@
             "backToHome": "Back to home"
         },
         "privacy": {
+            "tocLabel": "Contents",
             "title": "Privacy policy | Safqa",
             "lastUpdated": "Last updated: {{date}}",
 
@@ -2579,6 +2906,22 @@
             }
         },
         "deleteAccount": {
+            "data": {
+                "account": "Your personal account details",
+                "listings": "All your published ads",
+                "images": "Images you uploaded",
+                "messages": "Your messages and conversations",
+                "title": "What will be deleted?",
+                "intro": "When you delete your account, the following data will be permanently deleted:"
+            },
+            "retention": {
+                "title": "Data retention",
+                "text": "We may keep some records for a limited period if required by law or for security and fraud prevention."
+            },
+            "warning": {
+                "title": "Warning: this action cannot be undone",
+                "text": "After deleting your account you won't be able to restore it or recover your ads and messages."
+            },
             "title": "Delete Safqa account",
             "subtitle": "You can delete your Safqa account and its associated data at any time.",
 
@@ -2646,6 +2989,12 @@
             "footer": "Safqa — a platform for buying and selling between users"
         },
         "usersManagement": {
+            "emptyState": {
+                "filteredTitle": "No matching users",
+                "title": "No users yet",
+                "filteredText": "Try changing your search or filters.",
+                "text": "Users will appear here once they register."
+            },
             "title": "User management",
             "subtitle": "Manage users, roles, permissions, account status, and user activity.",
 
@@ -2682,6 +3031,7 @@
             },
 
             "filters": {
+                "all": "All",
                 "title": "Filters",
                 "search": "Search for user",
                 "role": "Filter by role",
@@ -2691,6 +3041,9 @@
             },
 
             "bulk": {
+                "selectRole": "Select role",
+                "updateRole": "Update role",
+                "deleteConfirm": "Are you sure you want to delete the selected users?",
                 "selected": "{{count}} users selected",
                 "activate": "Activate",
                 "deactivate": "Deactivate",
@@ -2822,6 +3175,7 @@
         "logout": "Logout"
     },
     "profile": {
+        "linkGoogle": "Link Google account",
         "complete": "Profile completion",
         "completeNow": "Complete my details",
         "completeYourProfile": "Complete your profile",
@@ -2923,6 +3277,13 @@
     },
 
     "ads": {
+        "delete": "Delete ad",
+        "yourPromotions": "Your promotions",
+        "daysLeft": "{{count}} days",
+        "allTab": "All",
+        "noFeaturedAds": "No featured ads right now",
+        "upgradeToFeature": "Promote your ad to appear here",
+        "promoted": "Promoted",
         "createAd": "Promote an Ad",
         "financed": "Sponsored",
         "createAdDescription": "Increase your ad's visibility by promoting it. Choose your budget and campaign duration to start attracting more potential buyers.",
@@ -2978,6 +3339,7 @@
             "activeDaysLeft": "Active • {{count}} days left"
         },
         "purchase": {
+            "summary": "Order summary",
             "title": "Purchase a Promotion Package",
             "subtitle": "Complete the details below and proceed to payment.",
             "selectListing": "Select Your Ad",
@@ -2992,6 +3354,8 @@
             "invalidDateRange": "The end date must be after the start date."
         },
         "topAdsSection": {
+            "eyebrow": "Leaderboard",
+            "rankings": "Rankings",
             "title": "Top Ads",
             "subtitle": "The most viewed and engaging ads",
             "viewAll": "View All",
@@ -3094,6 +3458,9 @@
         "button": "Contact us"
     },
     "postCard": {
+        "genericProduct": "Product",
+        "sellerUnavailable": "The seller is currently unavailable",
+        "menuOptions": "Ad options",
         "seller": "Seller",
         "public": "Public",
         "share": "Share",
@@ -3174,7 +3541,55 @@
         }
     },
     "admin": {
+        "home": "Home",
+        "dashboardTitle": "Dashboard",
+        "center": "Admin center",
+        "backToHome": "Back to site",
+        "toggleSidebar": "Open menu",
+        "title": "Safqa admin center",
+        "subtitle": "Manage users, ads, security and notifications",
+        "jobs": {
+            "errors": {
+                "load": "Failed to load jobs",
+                "delete": "Failed to delete the job"
+            }
+        },
+        "status": {
+            "active": "Active",
+            "sold": "Sold",
+            "pending": "Pending"
+        },
+        "roles": {
+            "admin": "Admin",
+            "moderator": "Moderator",
+            "client": "Client"
+        },
+        "products": {
+            "searchPlaceholder": "Search products…",
+            "status": "Status",
+            "resultsCount": "{{count}} results",
+            "product": "Product",
+            "seller": "Seller",
+            "category": "Category",
+            "likes": "Likes",
+            "price": "Price",
+            "statusLabel": "Status",
+            "noResults": "No matching products"
+        },
+        "sellers": {
+            "searchPlaceholder": "Search sellers…",
+            "seller": "Seller",
+            "productsCount": "Products",
+            "engagement": "Engagement",
+            "totalValue": "Total value",
+            "role": "Role",
+            "noResults": "No matching sellers",
+            "productsLabel": "{{count}} products",
+            "average": "Average"
+        },
         "dashboard": {
+            "exportExcel": "Export to Excel",
+            "totalUsers": "Total users",
             "title": "Admin overview",
             "description": "Monitor Safqa activity and manage users and listings in one place.",
             "overview": "Overview",

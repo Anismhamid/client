@@ -349,7 +349,7 @@ const AISearch = () => {
                                         {filters.category && (
                                             <Chip
                                                 size='small'
-                                                label={`${t('search.filters.category')}: ${filters.category}`}
+                                                label={`${t('searchBox.filters.category')}: ${filters.category}`}
                                                 sx={{ borderRadius: 2 }}
                                             />
                                         )}
@@ -357,7 +357,7 @@ const AISearch = () => {
                                         {filters.brand && (
                                             <Chip
                                                 size='small'
-                                                label={`${t('search.filters.brand')}: ${filters.brand}`}
+                                                label={`${t('searchBox.filters.brand')}: ${filters.brand}`}
                                                 sx={{ borderRadius: 2 }}
                                             />
                                         )}
@@ -365,7 +365,7 @@ const AISearch = () => {
                                         {filters.model && (
                                             <Chip
                                                 size='small'
-                                                label={`${t('search.filters.model')}: ${filters.model}`}
+                                                label={`${t('searchBox.filters.model')}: ${filters.model}`}
                                                 sx={{ borderRadius: 2 }}
                                             />
                                         )}
@@ -373,7 +373,7 @@ const AISearch = () => {
                                         {filters.storage && (
                                             <Chip
                                                 size='small'
-                                                label={`${t('search.filters.storage')}: ${filters.storage}`}
+                                                label={`${t('searchBox.filters.storage')}: ${filters.storage}`}
                                                 sx={{ borderRadius: 2 }}
                                             />
                                         )}
@@ -381,7 +381,7 @@ const AISearch = () => {
                                         {filters.fuel && (
                                             <Chip
                                                 size='small'
-                                                label={`${t('search.filters.fuel')}: ${filters.fuel}`}
+                                                label={`${t('searchBox.filters.fuel')}: ${filters.fuel}`}
                                                 sx={{ borderRadius: 2 }}
                                             />
                                         )}
@@ -389,7 +389,7 @@ const AISearch = () => {
                                         {filters.condition && (
                                             <Chip
                                                 size='small'
-                                                label={`${t('search.filters.condition')}: ${filters.condition}`}
+                                                label={`${t('searchBox.filters.condition')}: ${filters.condition}`}
                                                 sx={{ borderRadius: 2 }}
                                             />
                                         )}

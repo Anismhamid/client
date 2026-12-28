@@ -351,7 +351,7 @@ const Home: FunctionComponent = () => {
                                     lineHeight: 1.15,
                                 }}
                             >
-                                {t('home.latestListings', 'أحدث الإعلانات قريبة منك')}
+                                {t('homePage.latestListings', 'أحدث الإعلانات قريبة منك')}
                             </Typography>
                             <Box
                                 aria-hidden

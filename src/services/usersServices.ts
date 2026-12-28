@@ -205,6 +205,13 @@ export const handleGoogleLogin = async (
     }
 };
 
+export const linkGoogleAccount = async (credentialToken: string) => {
+    const res = await api.post(`${usersApi}/google/link`, {
+        credentialToken,
+    });
+    return res.data;
+};
+
 // ============================================================
 // VERIFY GOOGLE TOKEN
 // ============================================================

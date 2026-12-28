@@ -32,14 +32,14 @@ const UsersEmptyState: FunctionComponent<UsersEmptyStateProps> = ({
 
             <Typography variant='h6' fontWeight={700} gutterBottom>
                 {filtered
-                    ? t('pages.usersManagement.empty.filteredTitle')
-                    : t('pages.usersManagement.empty.title')}
+                    ? t('pages.usersManagement.emptyState.filteredTitle')
+                    : t('pages.usersManagement.emptyState.title')}
             </Typography>
 
             <Typography color='text.secondary'>
                 {filtered
-                    ? t('pages.usersManagement.empty.filteredText')
-                    : t('pages.usersManagement.empty.text')}
+                    ? t('pages.usersManagement.emptyState.filteredText')
+                    : t('pages.usersManagement.emptyState.text')}
             </Typography>
         </Box>
     );

@@ -42,6 +42,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import { Navigate } from 'react-router-dom';
 
 import socket from '../../../socket/globalSocket';
+import { uploadImage } from '../../../services/uploadImage';
 import { useChat } from '../../../hooks/useChat';
 import { useUser } from '../../../hooks/useUSer';
 import { useChatWindow } from '../../../context/ChatWindowContext';
@@ -944,14 +945,26 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
             return;
         }
 
-        const formData = new FormData();
-
-        formData.append('file', file);
-
-        formData.append('toUserId', otherUser?._id ?? '');
+        if (!file.type.startsWith('image/')) {
+            showError(
+                t('messages.onlyImages', {
+                    defaultValue: 'المرفقات المدعومة حالياً هي الصور فقط',
+                }),
+            );
+            if (fileInputRef.current) fileInputRef.current.value = '';
+            return;
+        }
 
         try {
-            const res = await api.post(`/messages/upload`, formData);
+            // Signed direct-to-Cloudinary upload, then send the
+            // message with the attachment URL.
+            const uploaded = await uploadImage(file, { type: 'message' });
+            const res = await api.post(`/messages`, {
+                toUserId: otherUser?._id ?? '',
+                message: '',
+                fileUrl: uploaded.url,
+                fileType: file.type,
+            });
 
             if (res.data.message) {
                 addMessageForUser(otherUser._id as string, res.data.message);
@@ -1853,7 +1866,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                     aria-label={t('messages.attachFile') || 'Attach a file'}
                     ref={fileInputRef}
                     onChange={handleFileChange}
-                    accept='image/*,.pdf,.doc,.docx'
+                    accept='image/*'
                 />
 
                 <Box

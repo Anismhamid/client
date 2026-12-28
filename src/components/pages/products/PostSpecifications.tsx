@@ -453,7 +453,7 @@ export default function PostSpecifications({
                       'categories.services.subcategory',
                       'الفئة الفرعية',
                   )
-                : t('product.subcategory', {
+                : t('productSpecs.subcategory', {
                       defaultValue: 'الفئة الفرعية',
                   }),
             value: translatedSubcategory,
@@ -589,7 +589,7 @@ export default function PostSpecifications({
         number: true,
     });
     add('operatingHours', 'ساعات التشغيل', product.operatingHours, {
-        unit: t('product.hours', { defaultValue: 'ساعة' }),
+        unit: t('productSpecs.hours', { defaultValue: 'ساعة' }),
         number: true,
     });
     add('enginePower', 'قوة المحرك', product.enginePower, {
@@ -600,7 +600,7 @@ export default function PostSpecifications({
         translateValue: true,
     });
     add('weight', 'الوزن', product.weight, {
-        unit: t('product.kg', { defaultValue: 'كجم' }),
+        unit: t('productSpecs.kg', { defaultValue: 'كجم' }),
         number: true,
     });
     add('power', 'القدرة', product.power, {
@@ -726,14 +726,14 @@ export default function PostSpecifications({
         translateValue: true,
     });
     add('propertyAge', 'عمر العقار', product.propertyAge, {
-        unit: t('product.years', { defaultValue: 'سنوات' }),
+        unit: t('productSpecs.years', { defaultValue: 'سنوات' }),
         number: true,
     });
 
     // PETS
     add('breed', 'السلالة', product.breed);
     add('age', 'العمر', product.age, {
-        unit: t('product.months', { defaultValue: 'شهر' }),
+        unit: t('productSpecs.months', { defaultValue: 'شهر' }),
         number: true,
     });
     add('gender', 'الجنس', product.gender, {
@@ -818,7 +818,7 @@ export default function PostSpecifications({
             <Stack spacing={2.5}>
                 <Box>
                     <Typography variant="h6" sx={{ fontWeight: 900 }}>
-                        {t('product.specifications', {
+                        {t('productSpecs.specifications', {
                             defaultValue: 'مواصفات المنتج',
                         })}
                     </Typography>
@@ -828,7 +828,7 @@ export default function PostSpecifications({
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                     >
-                        {t('product.specificationsSubtitle', {
+                        {t('productSpecs.specificationsSubtitle', {
                             defaultValue: 'تفاصيل ومواصفات المنتج',
                         })}
                     </Typography>

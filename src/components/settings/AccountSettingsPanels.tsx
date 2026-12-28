@@ -16,13 +16,16 @@ import { useUser } from '../../hooks/useUSer';
 import {
     changeMyPassword,
     exportMyData,
+    linkGoogleAccount,
     updateAccountSettings,
     AccountSettings,
 } from '../../services/usersServices';
+import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
 import { showError, showSuccess } from '../../atoms/toasts/ReactToast';
 import { loadLanguage, Lang } from '../../locales/i18n';
 
 export type SettingsPanelKey =
+    | 'google'
     | 'password'
     | 'privacy'
     | 'mail'
@@ -320,11 +323,95 @@ const ExportPanel: FunctionComponent = () => {
     );
 };
 
+
+/* ── Link Google ─────────────────────────────────────────────── */
+const GooglePanel: FunctionComponent = () => {
+    const { auth, refreshAuth } = useUser();
+    const { t } = useTranslation();
+    const [linking, setLinking] = useState(false);
+
+    if (auth.googleId) {
+        return (
+            <Typography variant='body2'>
+                {t('settings.googleLinked', {
+                    defaultValue:
+                        'حساب Google مربوط بحسابك، وتقدر تسجّل دخولك فيه مباشرة.',
+                })}
+            </Typography>
+        );
+    }
+
+    const onSuccess = async (response: CredentialResponse) => {
+        if (!response.credential) return;
+        setLinking(true);
+        try {
+            await linkGoogleAccount(response.credential);
+            await refreshAuth();
+            showSuccess(
+                t('settings.googleLinkDone', {
+                    defaultValue:
+                        'تم ربط حساب Google، وصار بريدك مؤكداً وبريد الاسترداد جاهزاً.',
+                }),
+            );
+        } catch (err) {
+            const code = (
+                err as { response?: { data?: { code?: string } } }
+            )?.response?.data?.code;
+            showError(
+                code === 'GOOGLE_EMAIL_MISMATCH'
+                    ? t('settings.googleEmailMismatch', {
+                          defaultValue:
+                              'بريد حساب Google لازم يكون نفس بريد حسابك في صفقة.',
+                      })
+                    : code === 'GOOGLE_ALREADY_LINKED'
+                      ? t('settings.googleAlreadyLinked', {
+                            defaultValue:
+                                'حساب Google هذا مربوط بمستخدم آخر.',
+                        })
+                      : errorMessage(
+                            err,
+                            t('settings.googleLinkFailed', {
+                                defaultValue: 'تعذّر ربط حساب Google',
+                            }),
+                        ),
+            );
+        } finally {
+            setLinking(false);
+        }
+    };
+
+    return (
+        <Stack spacing={2} alignItems='flex-start'>
+            <Typography variant='body2' color='text.secondary'>
+                {t('settings.googleLinkHint', {
+                    defaultValue:
+                        'اربط حساب Google بنفس بريد حسابك لتسجّل دخولك فيه مباشرة، ويصبح بريدك مؤكداً وبريد الاسترداد جاهزاً.',
+                })}
+            </Typography>
+            {linking ? (
+                <CircularProgress size={24} />
+            ) : (
+                <GoogleLogin
+                    onSuccess={onSuccess}
+                    onError={() =>
+                        showError(
+                            t('settings.googleLinkFailed', {
+                                defaultValue: 'تعذّر ربط حساب Google',
+                            }),
+                        )
+                    }
+                />
+            )}
+        </Stack>
+    );
+};
+
 const AccountSettingsPanel: FunctionComponent<{
     panel: SettingsPanelKey;
 }> = ({ panel }) => {
     const { t } = useTranslation();
 
+    if (panel === 'google') return <GooglePanel />;
     if (panel === 'password') return <PasswordPanel />;
     if (panel === 'privacy') {
         return (

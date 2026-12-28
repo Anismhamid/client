@@ -27,7 +27,7 @@ export const uploadImage = async (
     // `type` is required: the server rejects signing requests without it
     // (400 INVALID_UPLOAD_TYPE), which silently broke every ad upload
     // when callers omitted it.
-    opts: { adId?: string; type: 'ad' | 'profile' },
+    opts: { adId?: string; type: 'ad' | 'profile' | 'message' },
 ) => {
     if (!CLOUDINARY_API) {
         throw new Error(

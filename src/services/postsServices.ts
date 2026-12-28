@@ -56,60 +56,6 @@ export const getRelatedPosts = async (
 };
 
 /**
- * Fetches related posts with advanced filtering, price range, and sorting options.
- *
- * @param category - Category name to filter by
- * @param currentPostId - Optional post ID to exclude from results
- * @param options - Additional query parameters for pagination, sorting, and price range
- * @returns An array of related Posts matching the criteria
- */
-export const getRelatedPostsAdvanced = async (
-    category: string,
-    currentPostId?: string,
-    options?: {
-        limit?: number;
-        sortBy?: 'price' | 'rating' | 'createdAt';
-        sortOrder?: 'asc' | 'desc';
-        minPrice?: number;
-        maxPrice?: number;
-    },
-): Promise<Posts[]> => {
-    try {
-        const params = new URLSearchParams({
-            category,
-            limit: (options?.limit ?? 4).toString(),
-
-            ...(options?.sortBy && {
-                sortBy: options.sortBy,
-            }),
-
-            ...(options?.sortOrder && {
-                sortOrder: options.sortOrder,
-            }),
-
-            ...(options?.minPrice !== undefined && {
-                minPrice: options.minPrice.toString(),
-            }),
-
-            ...(options?.maxPrice !== undefined && {
-                maxPrice: options.maxPrice.toString(),
-            }),
-
-            ...(currentPostId && {
-                excludeId: currentPostId,
-            }),
-        });
-
-        const response = await api.get(`/posts/related?${params.toString()}`);
-
-        return response.data?.posts || response.data?.data || [];
-    } catch (error) {
-        console.error('Error in getRelatedPostsAdvanced:', error);
-        return [];
-    }
-};
-
-/**
  * Updates an existing post by its ID.
  *
  * @param postId - The unique identifier of the post to update

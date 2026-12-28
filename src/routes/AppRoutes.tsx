@@ -278,6 +278,30 @@ const AdminGuard: FunctionComponent<AdminGuardProps> = ({ children }) => {
     return <>{children}</>;
 };
 
+
+const AuthGuard: FunctionComponent<AdminGuardProps> = ({ children }) => {
+    const { auth, isAuthLoading } = useUser();
+    const location = useLocation();
+
+    if (isAuthLoading) {
+        return <Loader />;
+    }
+
+    if (!auth?._id) {
+        try {
+            sessionStorage.setItem(
+                'safqa:returnTo',
+                location.pathname + location.search,
+            );
+        } catch {
+            /* storage unavailable */
+        }
+        return <Navigate to={path.Login} replace />;
+    }
+
+    return <>{children}</>;
+};
+
 const CustomerProfileIndexRedirect: FunctionComponent = () => {
     const { auth, isAuthLoading } = useUser();
 
@@ -376,7 +400,7 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
                 element={<AccessibilityStatement />}
             />
 
-            <Route path={path.smartSearch} element={<SavedSearchesPage />} />
+            <Route path={path.smartSearch} element={<AuthGuard><SavedSearchesPage /></AuthGuard>} />
 
             <Route path={path.Nearby} element={<NearbyDealsPage />} />
 
@@ -385,18 +409,18 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
             <Route path={path.Guide} element={<UserGuidePage />} />
 
             <Route path='/blog' element={<BlogList />} />
-            <Route path='/blog/new' element={<BlogEditor />} />
-            <Route path="/blog/manage" element={<BlogManage />} />
+            <Route path='/blog/new' element={<AuthGuard><BlogEditor /></AuthGuard>} />
+            <Route path="/blog/manage" element={<AuthGuard><BlogManage /></AuthGuard>} />
             <Route path='/blog/:slug' element={<BlogPostPage />} />
-            <Route path='/blog/edit/:id' element={<BlogEditor />} />
+            <Route path='/blog/edit/:id' element={<AuthGuard><BlogEditor /></AuthGuard>} />
 
             {/* =================================================
              * ACCOUNT
              * ================================================= */}
 
-            <Route path={path.Profile} element={<Profile />} />
+            <Route path={path.Profile} element={<AuthGuard><Profile /></AuthGuard>} />
 
-            <Route path={`${path.Profile}/:id`} element={<Profile />} />
+            <Route path={`${path.Profile}/:id`} element={<AuthGuard><Profile /></AuthGuard>} />
 
             <Route
                 path='/users/customer'
@@ -404,11 +428,11 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
             />
             <Route path={path.CustomerProfile} element={<CustomerProfile />} />
 
-            <Route path={path.Favorite} element={<Favorite />} />
+            <Route path={path.Favorite} element={<AuthGuard><Favorite /></AuthGuard>} />
 
-            <Route path={path.BlockedUsers} element={<BlockedUsers />} />
+            <Route path={path.BlockedUsers} element={<AuthGuard><BlockedUsers /></AuthGuard>} />
 
-            <Route path={path.DeleteAccount} element={<DeleteAccount />} />
+            <Route path={path.DeleteAccount} element={<AuthGuard><DeleteAccount /></AuthGuard>} />
 
             {/* =================================================
              * ADS
@@ -416,12 +440,12 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
 
             <Route
                 path={path.FeaturedAdsDashboard}
-                element={<FeaturedAdsDashboard />}
+                element={<AuthGuard><FeaturedAdsDashboard /></AuthGuard>}
             />
 
-            <Route path={path.PendingPosts} element={<PendingPosts />} />
+            <Route path={path.PendingPosts} element={<AdminGuard><PendingPosts /></AdminGuard>} />
 
-            <Route path={path.MyAdsDashboard} element={<MyAdsDashboard />} />
+            <Route path={path.MyAdsDashboard} element={<AuthGuard><MyAdsDashboard /></AuthGuard>} />
 
             <Route
                 path={path.FeaturedAds}
@@ -437,16 +461,18 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
              * CHAT
              * ================================================= */}
 
-            <Route path={path.Messages} element={<Messages />} />
+            <Route path={path.Messages} element={<AuthGuard><Messages /></AuthGuard>} />
 
             <Route
                 path={path.userTouserMessage}
                 element={
-                    <ChatBoxWrapper user={auth as unknown as UserMessage} />
+                    <AuthGuard>
+                        <ChatBoxWrapper user={auth as unknown as UserMessage} />
+                    </AuthGuard>
                 }
             />
 
-            <Route path={path.MessagesPage} element={<MessagesPage />} />
+            <Route path={path.MessagesPage} element={<AuthGuard><MessagesPage /></AuthGuard>} />
 
             {/* =================================================
              * JOBS
@@ -454,9 +480,9 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
 
             <Route path={path.jobs} element={<JobsPage />} />
 
-            <Route path={path.createJob} element={<CreateJob />} />
+            <Route path={path.createJob} element={<AuthGuard><CreateJob /></AuthGuard>} />
 
-            <Route path={path.editJob} element={<EditJob />} />
+            <Route path={path.editJob} element={<AuthGuard><EditJob /></AuthGuard>} />
 
             <Route path='/jobs/:id' element={<JobDetails />} />
 
@@ -504,7 +530,7 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
              * PAYMENT
              * ================================================= */}
 
-            <Route path='/payment/success' element={<PaymentSuccess />} />
+            <Route path='/payment/success' element={<AuthGuard><PaymentSuccess /></AuthGuard>} />
 
             {/* =================================================
              * PASSWORD

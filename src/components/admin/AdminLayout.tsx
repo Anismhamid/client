@@ -94,7 +94,7 @@ const pageVariants = {
 
 const ADMIN_MENU: AdminMenuItem[] = [
     {
-        labelKey: 'admin.dashboard',
+        labelKey: 'admin.dashboardTitle',
         fallbackLabel: 'لوحة التحكم',
         path: path.Admin,
         icon: <Dashboard />,
@@ -271,7 +271,7 @@ const AdminLayout = () => {
         // Dashboard
         if (location.pathname === path.Admin) {
             result.push({
-                label: t('admin.dashboard', 'لوحة التحكم'),
+                label: t('admin.dashboardTitle', 'لوحة التحكم'),
             });
 
             return result;
