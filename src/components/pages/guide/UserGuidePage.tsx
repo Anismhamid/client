@@ -281,13 +281,13 @@ const UserGuidePage: FunctionComponent = () => {
     const startCard = (title: string, steps: string[], icon: ReactNode, to: string, cta: string) => (
         <Card sx={{ height: '100%', borderRadius: 5, border: '1px solid', borderColor: alpha(GOLD, 0.35), boxShadow: `0 22px 45px -28px ${alpha('#5c3a12', 0.55)}` }}>
             <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
-                <Stack direction='row' spacing={1.5} alignItems='center' sx={{ mb: 2 }}>
+                <Stack direction='row' alignItems='center' sx={{ mb: 2, gap: 1.5 }}>
                     <Box sx={{ width: 48, height: 48, borderRadius: 3, display: 'grid', placeItems: 'center', color: '#fff', background: GRADIENT }}>{icon}</Box>
                     <Typography variant='h6' fontWeight={900}>{title}</Typography>
                 </Stack>
                 <Stack spacing={1.25} sx={{ mb: 2.5 }}>
                     {steps.map((s, i) => (
-                        <Stack key={s} direction='row' spacing={1.25} alignItems='flex-start'>
+                        <Stack key={s} direction='row' alignItems='flex-start' sx={{ gap: 1.25 }}>
                             <Chip label={i + 1} size='small' sx={{ fontWeight: 900, color: '#fff', background: GRADIENT }} />
                             <Typography variant='body2' color='text.secondary' sx={{ lineHeight: 1.7 }}>{s}</Typography>
                         </Stack>
@@ -302,7 +302,7 @@ const UserGuidePage: FunctionComponent = () => {
 
     return (
         <Box sx={{ background: theme.palette.mode === 'dark' ? 'radial-gradient(900px 420px at 85% -5%, rgba(184,134,11,.22), transparent 60%), linear-gradient(180deg,#241a10,#171310)' : 'radial-gradient(900px 420px at 85% -5%, rgba(184,134,11,.20), transparent 60%), linear-gradient(180deg,#fff8ea,#fdfaf4)', pb: { xs: 6, md: 9 } }}>
-            <Container maxWidth='lg' sx={{ pt: { xs: 4, md: 7 } }}>
+            <Container maxWidth='lg' sx={{ pt: { xs: 12, md: 16 } }}>
                 <Stack alignItems='center' textAlign='center' spacing={2} sx={{ maxWidth: 820, mx: 'auto' }}>
                     <Chip label={ui.badge[lang]} sx={{ fontWeight: 900, color: '#fff', background: GRADIENT, px: 1 }} />
                     <Typography variant='h3' component='h1' fontWeight={950} sx={{ fontSize: { xs: '2rem', md: '3rem' }, lineHeight: 1.15, color: theme.palette.mode === 'dark' ? '#f5e6c8' : BROWN }}>
