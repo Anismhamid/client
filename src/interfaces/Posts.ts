@@ -121,7 +121,6 @@ export type SellerUser = {
 //     in_stock: boolean;
 
 //     status?: 'pending' | 'accepted' | 'rejected' | 'sold';
-    rejectionReason?: string;
 // }
 
 export interface Posts {
@@ -156,6 +155,7 @@ export interface Posts {
     reviews?: Review[];
     in_stock: boolean;
     status?: 'pending' | 'accepted' | 'rejected' | 'sold';
+    rejectionReason?: string;
 
     // ✅ حقول الخدمات (Services)
     serviceTitle?: string;
