@@ -56,7 +56,7 @@ export const useUsers = (t: (key: string) => string) => {
 
             setUsers((prev) =>
                 prev.map((user) =>
-                    user._id === userId
+                    user._id === userId || user.email === userId
                         ? {
                               ...user,
                               role: role as User['role'],
@@ -64,6 +64,7 @@ export const useUsers = (t: (key: string) => string) => {
                         : user,
                 ),
             );
+            void loadUsers();
         } catch (error) {
             const serverMessage = (error as { response?: { data?: { message?: string; code?: string } } })
                 ?.response?.data;
