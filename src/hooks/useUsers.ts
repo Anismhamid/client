@@ -68,7 +68,7 @@ export const useUsers = () => {
 
             const data = response;
 
-            setUsers(data as AdminUserOption[]);
+            setUsers(Array.isArray(data) ? (data as AdminUserOption[]) : []);
         } catch (error) {
             console.error('[useUsers] failed:', error);
 
