@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../../version';
 import { FunctionComponent, SyntheticEvent } from 'react';
 import {
     Box,
@@ -566,7 +567,7 @@ const MobileDrawer: FunctionComponent<MobileDrawerProps> = ({
                                 color='text.disabled'
                                 display='block'
                             >
-                                {t('footer.version', { version: '2.6.1' })}
+                                {t('footer.version', { version: APP_VERSION })}
                             </Typography>
                         </Box>
                     </Grid>

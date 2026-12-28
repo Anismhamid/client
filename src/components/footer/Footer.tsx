@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../version';
 import { FunctionComponent } from 'react';
 import {
     Box,
@@ -241,7 +242,7 @@ const Footer: FunctionComponent = () => {
                         display='block'
                         mt={1}
                     >
-                        {t('footer.version', { version: '3.8.5' })}
+                        {t('footer.version', { version: APP_VERSION })}
                     </Typography>
                 </Box>
             </Container>
