@@ -13,7 +13,8 @@ import {
 import { FunctionComponent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { m } from 'framer-motion';
-import { LocalOffer, Share, Storefront } from '@mui/icons-material';
+import { DeleteOutline, LocalOffer, Share, Storefront } from '@mui/icons-material';
+import { deletePost } from '../../../../services/postsServices';
 import { Posts } from '../../../../interfaces/Posts';
 import { User } from '../../../../interfaces/chat/usersMessages';
 import { productsPathes } from '../../../../routes/routes';
@@ -198,6 +199,27 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
                                                     />
                                                 )}
                                         </Box>
+                                        {product.status === 'rejected' && (
+                                            <Box sx={{ px: 2, pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <Typography variant='body2' color='error' sx={{ flex: 1 }}>
+                                                    {product.rejectionReason
+                                                        ? `${t('common.rejectionReason', { defaultValue: 'سبب الرفض' })}: ${product.rejectionReason}`
+                                                        : t('common.rejectedNoReason', { defaultValue: 'تم رفض الإعلان' })}
+                                                </Typography>
+                                                <IconButton
+                                                    aria-label={t('ads.common.delete', { defaultValue: 'حذف' })}
+                                                    color='error'
+                                                    size='small'
+                                                    onClick={async () => {
+                                                        if (!product._id) return;
+                                                        await deletePost(product._id);
+                                                        setItems((prev) => prev.filter((p) => p._id !== product._id));
+                                                    }}
+                                                >
+                                                    <DeleteOutline fontSize='small' />
+                                                </IconButton>
+                                            </Box>
+                                        )}
 
                                         {/* صورة المنتج */}
                                         <Box

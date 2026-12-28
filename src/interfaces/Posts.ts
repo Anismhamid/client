@@ -121,6 +121,7 @@ export type SellerUser = {
 //     in_stock: boolean;
 
 //     status?: 'pending' | 'accepted' | 'rejected' | 'sold';
+    rejectionReason?: string;
 // }
 
 export interface Posts {
