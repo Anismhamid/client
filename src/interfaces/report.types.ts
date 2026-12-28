@@ -24,6 +24,10 @@ export type UserReportReason =
     | 'hate_speech'
     | 'nudity'
     | 'copyright'
+    | 'prohibited_item'
+    | 'misleading'
+    | 'privacy'
+    | 'defamation'
     | 'other';
 
 /* =========================

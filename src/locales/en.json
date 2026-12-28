@@ -1061,6 +1061,10 @@
                 "hate_speech": "Hate speech",
                 "nudity": "Nudity or sexual content",
                 "copyright": "Copyright infringement",
+                "prohibited_item": "Prohibited item",
+                "misleading": "Misleading listing",
+                "privacy": "Personal information without consent",
+                "defamation": "Threat or defamation",
                 "other": "Other reason"
             }
         },
