@@ -149,7 +149,7 @@ const useSocketEvents = () => {
 
             playNotificationSound();
 
-            const message = `${user.email} ${user.role} مستخدم جديد تم تسجيله`;
+            const message = `${user.slug ?? ''} ${user.role} مستخدم جديد تم تسجيله`;
 
             showInfo(message);
 
@@ -169,10 +169,10 @@ const useSocketEvents = () => {
 
             const message =
                 user.role === RoleType.Admin
-                    ? `${user.email} مستخدم أدمن سجل الدخول`
+                    ? `${user.slug ?? ''} مستخدم أدمن سجل الدخول`
                     : user.role === RoleType.Moderator
-                      ? `${user.email} مستخدم مشرف سجل الدخول`
-                      : `${user.email} مستخدم سجل الدخول`;
+                      ? `${user.slug ?? ''} مستخدم مشرف سجل الدخول`
+                      : `${user.slug ?? ''} مستخدم سجل الدخول`;
 
             showInfo(message);
 
