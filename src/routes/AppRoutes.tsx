@@ -302,6 +302,17 @@ const AuthGuard: FunctionComponent<AdminGuardProps> = ({ children }) => {
     return <>{children}</>;
 };
 
+const GuestGuard: FunctionComponent<AdminGuardProps> = ({ children }) => {
+    const { auth, isAuthLoading } = useUser();
+    if (isAuthLoading) {
+        return <Loader />;
+    }
+    if (auth?._id) {
+        return <Navigate to={path.Home} replace />;
+    }
+    return <>{children}</>;
+};
+
 const CustomerProfileIndexRedirect: FunctionComponent = () => {
     const { auth, isAuthLoading } = useUser();
 
@@ -380,9 +391,9 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
 
             <Route path={path.Home} element={<Home />} />
 
-            <Route path={path.Login} element={<Login />} />
+            <Route path={path.Login} element={<GuestGuard><Login /></GuestGuard>} />
 
-            <Route path={path.Register} element={<Register />} />
+            <Route path={path.Register} element={<GuestGuard><Register /></GuestGuard>} />
 
             <Route path={path.About} element={<About />} />
 
