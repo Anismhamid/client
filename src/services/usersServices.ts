@@ -454,7 +454,7 @@ export const getAllUsers = async () => {
             error,
         );
 
-        return null;
+        return [];
     }
 };
 

@@ -24,7 +24,7 @@ export const useUsers = (t: (key: string) => string) => {
         try {
             const data = await getAllUsers();
 
-            setUsers(data);
+            setUsers(Array.isArray(data) ? data : []);
         } catch (error) {
             showError(
                 error instanceof Error
