@@ -13,7 +13,7 @@ import {
 import { FunctionComponent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { m } from 'framer-motion';
-import { DeleteOutline, LocalOffer, Share, Storefront } from '@mui/icons-material';
+import { DeleteOutline, EditOutlined, LocalOffer, Share, Storefront } from '@mui/icons-material';
 import { deletePost } from '../../../../services/postsServices';
 import { Posts } from '../../../../interfaces/Posts';
 import { User } from '../../../../interfaces/chat/usersMessages';
@@ -206,6 +206,15 @@ const ProductsTab: FunctionComponent<ProductsTabProps> = ({
                                                         ? `${t('common.rejectionReason', { defaultValue: 'سبب الرفض' })}: ${product.rejectionReason}`
                                                         : t('common.rejectedNoReason', { defaultValue: 'تم رفض الإعلان' })}
                                                 </Typography>
+                                                <IconButton
+                                                    component={Link}
+                                                    to={productUrl}
+                                                    aria-label={t('common.editAndResubmit', { defaultValue: 'عدّل وأعد الإرسال للمراجعة' })}
+                                                    color='primary'
+                                                    size='small'
+                                                >
+                                                    <EditOutlined fontSize='small' />
+                                                </IconButton>
                                                 <IconButton
                                                     aria-label={t('ads.common.delete', { defaultValue: 'حذف' })}
                                                     color='error'
