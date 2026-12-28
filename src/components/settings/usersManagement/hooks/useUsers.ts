@@ -65,9 +65,11 @@ export const useUsers = (t: (key: string) => string) => {
                 ),
             );
         } catch (error) {
+            const serverMessage = (error as { response?: { data?: { message?: string; code?: string } } })
+                ?.response?.data;
             showError(
-                error instanceof Error
-                    ? error.message
+                serverMessage?.message
+                    ? `${serverMessage.message} (${serverMessage.code ?? ''})`
                     : t('pages.usersManagement.errors.role'),
             );
         }
