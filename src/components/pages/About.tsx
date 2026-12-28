@@ -1,4 +1,4 @@
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useEffect, useState } from 'react';
 import {
     Box,
     Typography,
@@ -24,8 +24,23 @@ import {
 } from '@mui/icons-material';
 import { m } from 'framer-motion';
 import { absoluteSiteUrl } from '../../../utils/siteUrl';
+import api from '../../services/api';
 
 const About: FunctionComponent = () => {
+    const [realStats, setRealStats] = useState<{
+        posts: number;
+        users: number;
+    } | null>(null);
+    useEffect(() => {
+        api.get('/posts/stats')
+            .then((res) =>
+                setRealStats({
+                    posts: res.data.posts,
+                    users: res.data.users,
+                }),
+            )
+            .catch(() => setRealStats(null));
+    }, []);
     const navigate = useNavigate();
     const { t } = useTranslation();
     const theme = useTheme();
@@ -593,7 +608,7 @@ const About: FunctionComponent = () => {
                                                 zIndex: 1,
                                             }}
                                         >
-                                            10K+
+                                            {realStats ? realStats.users : '—'}
                                         </Typography>
                                         <Typography
                                             variant='h6'
@@ -617,7 +632,7 @@ const About: FunctionComponent = () => {
                                                 zIndex: 1,
                                             }}
                                         >
-                                            50K+
+                                            {realStats ? realStats.posts : '—'}
                                         </Typography>
                                         <Typography
                                             variant='h6'
@@ -631,57 +646,7 @@ const About: FunctionComponent = () => {
                                         </Typography>
                                     </Box>
                                 </Grid>
-                                <Grid size={{ xs: 6, sm: 3 }}>
-                                    <Box>
-                                        <Typography
-                                            variant='h2'
-                                            sx={{
-                                                fontWeight: 800,
-                                                position: 'relative',
-                                                zIndex: 1,
-                                            }}
-                                        >
-                                            95%
-                                        </Typography>
-                                        <Typography
-                                            variant='h6'
-                                            sx={{
-                                                opacity: 0.9,
-                                                position: 'relative',
-                                                zIndex: 1,
-                                            }}
-                                        >
-                                            {t(
-                                                'pages.about.stats.satisfaction',
-                                            )}
-                                        </Typography>
-                                    </Box>
-                                </Grid>
-                                <Grid size={{ xs: 6, sm: 3 }}>
-                                    <Box>
-                                        <Typography
-                                            variant='h2'
-                                            sx={{
-                                                fontWeight: 800,
-                                                position: 'relative',
-                                                zIndex: 1,
-                                            }}
-                                        >
-                                            24/7
-                                        </Typography>
-                                        <Typography
-                                            variant='h6'
-                                            sx={{
-                                                opacity: 0.9,
-                                                position: 'relative',
-                                                zIndex: 1,
-                                            }}
-                                        >
-                                            {t('pages.about.stats.support')}
-                                        </Typography>
-                                    </Box>
-                                </Grid>
-                            </Grid>
+                                                            </Grid>
                         </Paper>
                     </m.div>
 

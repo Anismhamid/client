@@ -8,6 +8,7 @@ import { m, useInView } from 'framer-motion';
 import handleRTL from '../../../locales/handleRTL';
 import { useTranslation } from 'react-i18next';
 import SealBadge from './SealBadge';
+import api from '../../../services/api';
 
 interface StatsStripProps {
     postsCount: number | null;
@@ -50,6 +51,20 @@ const AnimatedStatNumber = ({ value, active }: { value: string; active: boolean 
 };
 
 const StatsStrip = ({ postsCount }: StatsStripProps) => {
+    const [realStats, setRealStats] = useState<{
+        posts: number;
+        users: number;
+    } | null>(null);
+    useEffect(() => {
+        api.get('/posts/stats')
+            .then((res) =>
+                setRealStats({
+                    posts: res.data.posts,
+                    users: res.data.users,
+                }),
+            )
+            .catch(() => setRealStats(null));
+    }, []);
     const direction = handleRTL();
     const { t } = useTranslation();
     const ref = useRef(null);
@@ -57,12 +72,29 @@ const StatsStrip = ({ postsCount }: StatsStripProps) => {
 
     const STATS = (count: number | null) => [
         {
-            num: count === null ? '—' : `${count}+`,
+            num:
+                realStats === null
+                    ? count === null
+                        ? '—'
+                        : `${count}`
+                    : `${realStats.posts}`,
             label: t('ActivePost'),
             Icon: TrendingUpRoundedIcon,
         },
-        { num: '24/7', label: t('ContinuousSupport'), Icon: SupportAgentRoundedIcon },
-        { num: '100%', label: t('SafeAndReliable'), Icon: VerifiedUserRoundedIcon },
+        {
+            num: realStats === null ? '—' : `${realStats.users}`,
+            label: t('pages.about.stats.users', {
+                defaultValue: 'مستخدم مسجل',
+            }),
+            Icon: VerifiedUserRoundedIcon,
+        },
+        {
+            num: '8–17',
+            label: t('stats.supportHours', {
+                defaultValue: 'دعم الأحد–الخميس',
+            }),
+            Icon: SupportAgentRoundedIcon,
+        },
     ];
 
     return (

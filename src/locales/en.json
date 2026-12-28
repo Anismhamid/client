@@ -913,7 +913,7 @@
             "messages": "Chats"
         },
         "trust": {
-            "support": "24/7 Support",
+            "support": "Sun–Thu support",
             "verifiedDeals": "Trusted Deals"
         }
     },
@@ -2313,7 +2313,7 @@
             "title": "Contact us",
             "subtitle": "A safe and fast platform for buying and selling between users, with the largest selection of categories",
 
-            "supportTitle": "Safqa support 24/7",
+            "supportTitle": "Safqa support",
             "intro": "On Safqa, every buy and sell is a new opportunity. Our team is always available to ensure a smooth, safe, and fast experience for all users.",
 
             "securityTitle": "Maximum security",
@@ -2339,7 +2339,7 @@
             "workingHours": "Working hours",
 
             "customerSupport": "Customer support",
-            "supportHours": "Available 24/7 all week",
+            "supportHours": "Sunday–Thursday 08:00–17:00",
 
             "salesTeam": "Professional sales team",
             "salesHours": "8 AM – 8 PM",
