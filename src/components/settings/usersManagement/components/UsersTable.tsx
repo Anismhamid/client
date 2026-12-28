@@ -46,7 +46,7 @@ interface UsersTableProps {
     onSelectionChange: (ids: string[]) => void;
     onEdit: (userId: string) => void;
     onDelete: (userId: string) => void;
-    onRoleChange: (email: string, role: string) => Promise<void>;
+    onRoleChange: (userId: string, role: string) => Promise<void>;
     onAccountStatusChange: (userId: string, isActive: boolean) => Promise<boolean>;
     onPermissionChange: (
         userId: string,

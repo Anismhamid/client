@@ -16,7 +16,7 @@ import RoleType from '../../../../interfaces/UserType';
 interface Props {
     user: User;
     onChange: (
-        email: string,
+        userId: string,
         role: string,
     ) => Promise<void>;
 }
@@ -31,7 +31,7 @@ const UserRoleSelect: FunctionComponent<Props> = ({
         event: SelectChangeEvent,
     ) => {
         void onChange(
-            user.email,
+            user._id!,
             event.target.value,
         );
     };

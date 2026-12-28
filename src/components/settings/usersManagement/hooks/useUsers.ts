@@ -45,15 +45,18 @@ export const useUsers = (t: (key: string) => string) => {
     // =========================
 
     const updateUserRole = async (
-        email: string,
+        userId: string,
         role: string,
     ) => {
         try {
-            await patchUserRole(email, role);
+            const result = await patchUserRole(userId, role);
+            if (!result) {
+                throw new Error('role update failed');
+            }
 
             setUsers((prev) =>
                 prev.map((user) =>
-                    user.email === email
+                    user._id === userId
                         ? {
                               ...user,
                               role: role as User['role'],

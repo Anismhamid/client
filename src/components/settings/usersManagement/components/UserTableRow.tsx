@@ -28,7 +28,7 @@ interface Props {
     ) => void;
 
     onRoleChange: (
-        email: string,
+        userId: string,
         role: string,
     ) => Promise<void>;
 }

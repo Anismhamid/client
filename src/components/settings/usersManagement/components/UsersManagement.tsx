@@ -126,7 +126,7 @@ const UsersManagement: FunctionComponent = () => {
         );
 
         await Promise.all(
-            selectedUsers.map((user) => updateUserRole(user.email, selectedRole)),
+            selectedUsers.map((user) => updateUserRole(user._id!, selectedRole)),
         );
 
         clearSelection();
