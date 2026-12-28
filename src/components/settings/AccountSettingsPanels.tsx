@@ -329,6 +329,7 @@ const GooglePanel: FunctionComponent = () => {
     const { auth, refreshAuth } = useUser();
     const { t } = useTranslation();
     const [linking, setLinking] = useState(false);
+    const [currentPassword, setCurrentPassword] = useState('');
 
     if (auth.googleId) {
         return (
@@ -343,25 +344,41 @@ const GooglePanel: FunctionComponent = () => {
 
     const onSuccess = async (response: CredentialResponse) => {
         if (!response.credential) return;
+        if (!currentPassword) {
+            showError(
+                t('settings.googlePasswordRequired', {
+                    defaultValue: 'أدخل كلمة سرك الحالية أولاً لتأكيد الربط',
+                }),
+            );
+            return;
+        }
         setLinking(true);
         try {
-            await linkGoogleAccount(response.credential);
+            const result = await linkGoogleAccount(
+                response.credential,
+                currentPassword,
+            );
             await refreshAuth();
+            setCurrentPassword('');
             showSuccess(
-                t('settings.googleLinkDone', {
-                    defaultValue:
-                        'تم ربط حساب Google، وصار بريدك مؤكداً وبريد الاسترداد جاهزاً.',
-                }),
+                result?.signInEnabled
+                    ? t('settings.googleLinkDone', {
+                          defaultValue:
+                              'تم ربط حساب Google، وصار بريدك مؤكداً وبريد الاسترداد جاهزاً.',
+                      })
+                    : t('settings.googleRecoveryOnly', {
+                          defaultValue:
+                              'حفظنا بريد Google كبريد استرداد مؤكد. الدخول بهذا الحساب غير مفعّل لأن بريده مختلف عن بريد حسابك.',
+                      }),
             );
         } catch (err) {
             const code = (
                 err as { response?: { data?: { code?: string } } }
             )?.response?.data?.code;
             showError(
-                code === 'GOOGLE_EMAIL_MISMATCH'
-                    ? t('settings.googleEmailMismatch', {
-                          defaultValue:
-                              'بريد حساب Google لازم يكون نفس بريد حسابك في صفقة.',
+                code === 'WRONG_CURRENT_PASSWORD'
+                    ? t('settings.wrongCurrentPassword', {
+                          defaultValue: 'كلمة السر الحالية غير صحيحة',
                       })
                     : code === 'GOOGLE_ALREADY_LINKED'
                       ? t('settings.googleAlreadyLinked', {
@@ -385,9 +402,19 @@ const GooglePanel: FunctionComponent = () => {
             <Typography variant='body2' color='text.secondary'>
                 {t('settings.googleLinkHint', {
                     defaultValue:
-                        'اربط حساب Google بنفس بريد حسابك لتسجّل دخولك فيه مباشرة، ويصبح بريدك مؤكداً وبريد الاسترداد جاهزاً.',
+                        'اربط حساب Google: إذا كان بنفس بريد حسابك تقدر تسجّل دخولك فيه، وإذا كان ببريد مختلف يُحفظ كبريد استرداد مؤكد فقط بدون دخول. أكّد بكلمة سرك الحالية أولاً.',
                 })}
             </Typography>
+            <TextField
+                label={t('changeEmail.currentPassword', {
+                    defaultValue: 'كلمة السر الحالية',
+                })}
+                type='password'
+                autoComplete='current-password'
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                fullWidth
+            />
             {linking ? (
                 <CircularProgress size={24} />
             ) : (

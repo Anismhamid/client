@@ -101,6 +101,9 @@
         "currentPassword": "Current password"
     },
     "settings": {
+        "googlePasswordRequired": "Enter your current password first to confirm linking",
+        "googleRecoveryOnly": "Google email saved as verified recovery email. Sign-in with it is not enabled because its email differs from your account email.",
+        "wrongCurrentPassword": "Current password is incorrect",
         "passwordTooShort": "The new password must be at least 8 characters",
         "passwordMismatch": "The new passwords do not match",
         "passwordChanged": "Password changed, and we signed out your other devices.",

@@ -101,6 +101,9 @@
         "currentPassword": "הסיסמה הנוכחית"
     },
     "settings": {
+        "googlePasswordRequired": "הזן תחילה את הסיסמה הנוכחית לאישור הקישור",
+        "googleRecoveryOnly": "שמרנו את דוא\"ל Google כדוא\"ל שחזור מאומת. ההתחברות איתו אינה מופעלת כי הדוא\"ל שונה.",
+        "wrongCurrentPassword": "הסיסמה הנוכחית שגויה",
         "passwordTooShort": "הסיסמה החדשה חייבת להכיל לפחות 8 תווים",
         "passwordMismatch": "הסיסמאות החדשות אינן תואמות",
         "passwordChanged": "הסיסמה שונתה, וניתקנו את שאר המכשירים.",
