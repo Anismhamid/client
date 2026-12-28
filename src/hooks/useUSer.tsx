@@ -122,6 +122,31 @@ export const UserProvider: FunctionComponent<UserProviderProps> = ({
         void Promise.resolve().then(refreshAuth);
     }, [refreshAuth]);
 
+    // Revalidate the session periodically and on tab focus, so a
+    // role change / disable / password change by an admin ends
+    // this session promptly instead of only on the next API call.
+    useEffect(() => {
+        const check = () => {
+            void getCurrentUser().then((user) => {
+                if (!user) {
+                    setAuth((prev) => {
+                        if (prev?._id) {
+                            setIsLoggedIn(false);
+                            return emptyAuthValues;
+                        }
+                        return prev;
+                    });
+                }
+            }).catch(() => undefined);
+        };
+        const id = window.setInterval(check, 30000);
+        window.addEventListener('focus', check);
+        return () => {
+            window.clearInterval(id);
+            window.removeEventListener('focus', check);
+        };
+    }, []);
+
     /**
      * Handle centralized authentication logout events.
      *
