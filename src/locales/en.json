@@ -2726,7 +2726,7 @@
 
                 "reporting": {
                     "title": "Reporting Violations",
-                    "text": "You can report any violating listing or user using the report button in the app or by contacting us. We will review reports within a reasonable time."
+                    "text": "You can report any violating listing or user using the report button in the app or by contacting us. We will review reports within a reasonable time. If we take action on your content we will notify you, and you may appeal the decision quoting the report number. Safqa may reject or remove violating listings and suspend violating accounts, and cooperates with the competent authorities as required by law."
                 },
 
                 "changes": {
@@ -2758,7 +2758,7 @@
 
                     "platform": {
                         "title": "Nature of the Platform",
-                        "text": "Safqa is a C2C (user-to-user) platform that allows users to list and buy products directly from each other. We do not store products or provide delivery or pickup services."
+                        "text": "Safqa is a C2C (user-to-user) platform that allows users to list and buy products directly from each other. Safqa is not a party to the sale, does not receive the price of goods, does not store products or provide delivery or pickup services, and does not guarantee the quality or ownership of goods or the accuracy of user information. The listing owner is responsible for their listing and their agreements with other users."
                     },
 
                     "legalAddress": {

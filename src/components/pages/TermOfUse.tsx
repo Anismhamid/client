@@ -22,7 +22,7 @@ const RED = '#B0413E';
 const BRAND_GRADIENT = `linear-gradient(135deg, ${GOLD} 0%, ${BROWN} 100%)`;
 const PARCHMENT = '#FAF7F0';
 
-const LAST_UPDATED = '30/08/2026';
+const LAST_UPDATED = '28/12/2026';
 const CURRENT_URL = absoluteSiteUrl('/term-of-use');
 
 /** A circular "wax seal" badge — the page's signature element */
