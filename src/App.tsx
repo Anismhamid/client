@@ -724,7 +724,7 @@ function App() {
                     transition: 'margin-inline-end 220ms ease',
                 }}
             >
-                <Suspense fallback={<Loader />}>
+                <Suspense fallback={<Loader compact />}>
                     <main id='main-content' tabIndex={-1}>
                         <AppRoutes auth={auth} />
                     </main>

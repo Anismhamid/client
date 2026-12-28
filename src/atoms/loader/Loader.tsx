@@ -3,7 +3,7 @@ import Style from './loader.module.css';
 import { Box, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
-const Loader: FunctionComponent = () => {
+const Loader: FunctionComponent<{ compact?: boolean }> = ({ compact }) => {
     const { t } = useTranslation();
     const theme = useTheme();
     return (
@@ -11,7 +11,7 @@ const Loader: FunctionComponent = () => {
             role='status'
             aria-live='polite'
             className={Style.wrapper}
-            sx={{ bgcolor: theme.palette.background.default, py: 20 }}
+            sx={{ bgcolor: theme.palette.background.default, py: compact ? 6 : 20 }}
         >
             <Box
                 display='flex'
@@ -53,6 +53,7 @@ const Loader: FunctionComponent = () => {
                     <div className={Style.dot} />
                 </div>
 
+                {!compact && (
                 <Typography
                     variant='h5'
                     align='center'
@@ -70,6 +71,7 @@ const Loader: FunctionComponent = () => {
                 >
                     {t('loader.message')}
                 </Typography>
+                )}
             </Box>
         </Box>
     );

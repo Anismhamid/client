@@ -2353,6 +2353,8 @@
             "followUs": "Follow the latest deals and offers",
             "socialDesc": "Be the first to know about exclusive offers and featured deals on Safqa",
 
+            "form": {"title": "Send us a message", "name": "Name", "email": "Email", "message": "Your message", "send": "Send", "success": "Your message was sent, thank you", "error": "Could not send your message, please try again"},
+
             "quickHelp": "Quick help",
 
             "howToSell": "Sell quickly and easily",

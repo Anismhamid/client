@@ -42,6 +42,7 @@ import type { SvgIconComponent } from '@mui/icons-material';
 import { Link as RouterLink } from 'react-router-dom';
 import handleRTL from '../../locales/handleRTL';
 import { path } from '../../routes/routes';
+import ContactForm from './ContactForm';
 
 const Contact: FunctionComponent = () => {
     const { t } = useTranslation();
@@ -410,6 +411,10 @@ const Contact: FunctionComponent = () => {
                                 </Button>
                             </Box>
                         </Paper>
+                    </Grid>
+
+                    <Grid size={{ xs: 12 }}>
+                        <ContactForm />
                     </Grid>
 
                     {/* Quick Help */}
