@@ -53,7 +53,7 @@ const Loader: FunctionComponent<{ compact?: boolean }> = ({ compact }) => {
                     <div className={Style.dot} />
                 </div>
 
-                {!compact && (
+                {!compact && (<>
                 <Typography
                     variant='h5'
                     align='center'
@@ -71,7 +71,7 @@ const Loader: FunctionComponent<{ compact?: boolean }> = ({ compact }) => {
                 >
                     {t('loader.message')}
                 </Typography>
-                )}
+                </>)}
             </Box>
         </Box>
     );
