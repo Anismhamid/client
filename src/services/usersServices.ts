@@ -504,7 +504,7 @@ export const patchUserRole = async (
             error,
         );
 
-        return null;
+        throw error;
     }
 };
 
