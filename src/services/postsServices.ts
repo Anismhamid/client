@@ -318,9 +318,9 @@ export const approvePost = async (postId: string) => {
  * @returns Server response data confirming rejection
  * @throws Error if rejection fails
  */
-export const rejectPost = async (postId: string) => {
+export const rejectPost = async (postId: string, reason?: string) => {
     try {
-        const response = await api.patch(`/posts/${postId}/reject`);
+        const response = await api.patch(`/posts/${postId}/reject`, { reason });
 
         return response.data;
     } catch (error: any) {

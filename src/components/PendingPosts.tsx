@@ -7,7 +7,12 @@ import {
     CardMedia,
     Chip,
     Container,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     Grid,
+    TextField,
     Skeleton,
     Stack,
     Typography,
@@ -32,6 +37,8 @@ const PendingPosts: FunctionComponent = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
     const [actioningId, setActioningId] = useState<string | null>(null);
+    const [rejectTarget, setRejectTarget] = useState<string | null>(null);
+    const [rejectReason, setRejectReason] = useState('');
 
     useEffect(() => {
         const fetchPendingPosts = async () => {
@@ -73,7 +80,9 @@ const PendingPosts: FunctionComponent = () => {
         try {
             setActioningId(postId);
 
-            await rejectPost(postId);
+            await rejectPost(postId, rejectReason.trim());
+            setRejectTarget(null);
+            setRejectReason('');
 
             setPosts((prev) => prev.filter((post) => post._id !== postId));
             showSuccess('تم رفض الإعلان');
@@ -250,7 +259,7 @@ const PendingPosts: FunctionComponent = () => {
                                             startIcon={<CancelIcon />}
                                             disabled={actioningId === post._id}
                                             onClick={() =>
-                                                handleReject(post._id as string)
+                                                setRejectTarget(post._id as string)
                                             }
                                         >
                                             رفض
@@ -262,6 +271,33 @@ const PendingPosts: FunctionComponent = () => {
                     ))}
                 </Grid>
             </Container>
+            <Dialog open={Boolean(rejectTarget)} onClose={() => setRejectTarget(null)} fullWidth maxWidth='sm'>
+                <DialogTitle>سبب رفض الإعلان</DialogTitle>
+                <DialogContent>
+                    <TextField
+                        autoFocus
+                        fullWidth
+                        multiline
+                        minRows={3}
+                        label='السبب (بيوصل لصاحب الإعلان)'
+                        placeholder='مثال: الصور غير واضحة، أو السعر غير منطقي، أو منتج ممنوع…'
+                        value={rejectReason}
+                        onChange={(e) => setRejectReason(e.target.value)}
+                        sx={{ mt: 1 }}
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setRejectTarget(null)}>إلغاء</Button>
+                    <Button
+                        color='error'
+                        variant='contained'
+                        disabled={!rejectReason.trim() || actioningId === rejectTarget}
+                        onClick={() => rejectTarget && handleReject(rejectTarget)}
+                    >
+                        رفض مع السبب
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 };
