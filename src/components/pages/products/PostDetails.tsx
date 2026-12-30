@@ -470,6 +470,22 @@ const PostDetails: FunctionComponent = () => {
 
             try {
                 const loadedPost = await getPostById(id);
+
+                // getPostById returns null on 404 (e.g. deleted listing);
+                // never store it, or derived reads like post.reviews crash
+                // before the not-found card can render.
+                if (!loadedPost?._id) {
+                    if (silent) {
+                        showError(t('common.product.loadError'));
+                    } else {
+                        setError(
+                            t('common.product.notFound') ||
+                                'المنتج غير موجود',
+                        );
+                    }
+                    return;
+                }
+
                 setPost(loadedPost);
             } catch (fetchError) {
                 console.error('Error fetching post:', fetchError);
@@ -686,14 +702,24 @@ const PostDetails: FunctionComponent = () => {
                         t('common.product.notFound') ||
                         'المنتج غير موجود'}
                 </Typography>
-                <Button
-                    variant='contained'
-                    startIcon={<ArrowBackIcon aria-hidden='true' />}
-                    onClick={() => navigate(-1)}
-                    sx={{ mt: 3, background: BRAND_GRADIENT }}
+                <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    spacing={2}
+                    justifyContent='center'
+                    sx={{ mt: 3 }}
                 >
-                    {t('backOneStep')}
-                </Button>
+                    <Button
+                        variant='contained'
+                        startIcon={<ArrowBackIcon aria-hidden='true' />}
+                        onClick={() => navigate(path.Home)}
+                        sx={{ background: BRAND_GRADIENT }}
+                    >
+                        {t('home', 'الرئيسية')}
+                    </Button>
+                    <Button variant='outlined' onClick={() => navigate(-1)}>
+                        {t('backOneStep')}
+                    </Button>
+                </Stack>
                 </Paper>
             </Container>
         );
