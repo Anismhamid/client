@@ -752,9 +752,22 @@ const PostDetails: FunctionComponent = () => {
                             ? `radial-gradient(720px 420px at 88% -80px, ${alpha(BRAND_COLOR, 0.2)}, transparent 62%), radial-gradient(560px 380px at 0% 22%, ${alpha(BRAND_DARK, 0.22)}, transparent 60%)`
                             : `radial-gradient(720px 420px at 88% -80px, ${alpha(BRAND_COLOR, 0.18)}, transparent 62%), radial-gradient(560px 380px at 0% 22%, ${alpha('#F5D48A', 0.35)}, transparent 60%)`,
                     pb: { xs: 16, lg: 8 },
+                    width: '100%',
+                    maxWidth: '100%',
+                    minWidth: 0,
+                    overflowX: 'clip',
                 }}
             >
-                <Container maxWidth='xl' sx={{ pt: { xs: 2, md: 3 } }}>
+                <Container
+                    maxWidth='xl'
+                    sx={{
+                        pt: { xs: 2, md: 3 },
+                        px: { xs: 1.5, sm: 3 },
+                        width: '100%',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
+                    }}
+                >
                     {/* ───────── HEADER (SELLER TOP BAR) ───────── */}
                     <Paper
                         elevation={0}
@@ -948,8 +961,12 @@ const PostDetails: FunctionComponent = () => {
                                 spacing={1}
                                 flexWrap='wrap'
                                 sx={{
-                                    flexShrink: 0,
+                                    flexShrink: 1,
+                                    minWidth: 0,
+                                    width: { xs: '100%', md: 'auto' },
                                     '& .MuiButton-root': {
+                                        flex: { xs: '1 1 0', md: '0 1 auto' },
+                                        minWidth: 0,
                                         minHeight: 44,
                                         borderRadius: '14px',
                                         py: 1,
@@ -1107,14 +1124,27 @@ const PostDetails: FunctionComponent = () => {
                         }
                         sx={{
                             mb: 2.5,
-                            width: 'fit-content',
+                            width: { xs: '100%', sm: 'fit-content' },
                             maxWidth: '100%',
+                            minWidth: 0,
+                            boxSizing: 'border-box',
                             px: 1,
                             py: 0.5,
                             borderRadius: 99,
                             border: `1px solid ${alpha(BRAND_COLOR, 0.16)}`,
                             bgcolor: alpha(BRAND_COLOR, 0.05),
-                            '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' },
+                            '& .MuiBreadcrumbs-ol': {
+                                flexWrap: 'wrap',
+                                minWidth: 0,
+                            },
+                            '& .MuiBreadcrumbs-li': {
+                                minWidth: 0,
+                                maxWidth: '100%',
+                            },
+                            '& .MuiButton-root': {
+                                minWidth: 0,
+                                maxWidth: '100%',
+                            },
                         }}
                     >
                         <Button
@@ -1154,7 +1184,11 @@ const PostDetails: FunctionComponent = () => {
                         <Typography
                             variant='body2'
                             noWrap
-                            sx={{ fontWeight: 700, maxWidth: 200 }}
+                            sx={{
+                                fontWeight: 700,
+                                maxWidth: { xs: 110, sm: 200 },
+                                minWidth: 0,
+                            }}
                         >
                             {post.product_name}
                         </Typography>
@@ -1177,7 +1211,7 @@ const PostDetails: FunctionComponent = () => {
                         }}
                     >
                         {/* ───────── GALLERY ───────── */}
-                        <Box sx={{ gridArea: 'gallery' }}>
+                        <Box sx={{ gridArea: 'gallery', minWidth: 0, maxWidth: '100%' }}>
                             <Paper
                                 elevation={0}
                                 sx={{
@@ -1365,7 +1399,14 @@ const PostDetails: FunctionComponent = () => {
                         </Box>
 
                         {/* ───────── BUY BOX (sticky) ───────── */}
-                        <Box sx={{ gridArea: 'buy', alignSelf: 'stretch' }}>
+                        <Box
+                            sx={{
+                                gridArea: 'buy',
+                                alignSelf: 'stretch',
+                                minWidth: 0,
+                                maxWidth: '100%',
+                            }}
+                        >
                             <Stack
                                 spacing={2.5}
                                 sx={{
@@ -2213,7 +2254,14 @@ const PostDetails: FunctionComponent = () => {
                         </Box>
 
                         {/* ───────── DETAILS + REVIEWS ───────── */}
-                        <Stack spacing={3} sx={{ gridArea: 'details' }}>
+                        <Stack
+                            spacing={3}
+                            sx={{
+                                gridArea: 'details',
+                                minWidth: 0,
+                                maxWidth: '100%',
+                            }}
+                        >
                             <Paper
                                 elevation={0}
                                 sx={{ ...sectionCardSx, p: { xs: 2, md: 3 } }}
@@ -2587,6 +2635,8 @@ const PostDetails: FunctionComponent = () => {
                         position: 'fixed',
                         left: 12,
                         right: 12,
+                        maxWidth: 'calc(100% - 24px)',
+                        boxSizing: 'border-box',
                         bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
                         zIndex: 1100,
                         px: 1.5,
@@ -2676,6 +2726,7 @@ const PostDetails: FunctionComponent = () => {
                                 py: 1.1,
                                 gap: 0.5,
                                 whiteSpace: 'nowrap',
+                                minWidth: 0,
                             }}
                         >
                             {t('common.product.contactSeller')}
@@ -2710,13 +2761,22 @@ const PostDetails: FunctionComponent = () => {
                 open={imageDialogOpen}
                 onClose={() => setImageDialogOpen(false)}
                 aria-label={post.product_name}
-                sx={{ zIndex: 9999, '& .MuiDialog-paper': { bgcolor: '#000' } }}
+                sx={{
+                    zIndex: 9999,
+                    '& .MuiDialog-paper': {
+                        bgcolor: '#000',
+                        width: '100%',
+                        maxWidth: '100%',
+                        margin: 0,
+                    },
+                }}
             >
                 <Box
                     sx={{
                         position: 'relative',
-                        width: '100vw',
-                        height: '100vh',
+                        width: '100%',
+                        maxWidth: '100%',
+                        height: '100dvh',
                         bgcolor: '#000',
                         overflow: 'hidden',
                     }}
@@ -2752,12 +2812,12 @@ const PostDetails: FunctionComponent = () => {
                                 <>
                                     <TransformComponent
                                         wrapperStyle={{
-                                            width: '100vw',
-                                            height: '100vh',
+                                            width: '100%',
+                                            height: '100%',
                                         }}
                                         contentStyle={{
-                                            width: '100vw',
-                                            height: '100vh',
+                                            width: '100%',
+                                            height: '100%',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
