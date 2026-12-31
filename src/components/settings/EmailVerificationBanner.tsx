@@ -45,7 +45,8 @@ const EmailVerificationBanner: FunctionComponent = () => {
         );
     }
 
-    if (auth.emailVerified) return null;
+    // Verified recovery email suffices to post (2026-12-31).
+    if (auth.emailVerified || auth.recoveryEmailVerified) return null;
     if (auth.role === 'Admin' || auth.role === 'Moderator') return null;
 
     const handleResend = async () => {
@@ -87,17 +88,11 @@ const EmailVerificationBanner: FunctionComponent = () => {
                 </Button>
             }
         >
-            {auth.recoveryEmailVerified
-                ? t('verifyEmail.bannerRecoveryDone', {
-                      email: auth.email,
-                      defaultValue:
-                          'بريدك الإلكتروني {{email}} غير مؤكد بعد. أكّده لتقدر تنشر إعلانات. بريد الاسترداد عندك مؤكد وجاهز لاستعادة كلمة السر.',
-                  })
-                : t('verifyEmail.banner', {
-                      email: auth.email,
-                      defaultValue:
-                          'بريدك الإلكتروني {{email}} غير مؤكد بعد. أكّده لتقدر تنشر إعلانات، ولازم أيضاً تضيف بريد استرداد وتأكده من الإعدادات لاستعادة كلمة السر.',
-                  })}
+            {t('verifyEmail.banner', {
+                email: auth.email,
+                defaultValue:
+                    'بريدك الإلكتروني {{email}} غير مؤكد بعد. أكّده أو أضف بريد استرداد مؤكد من الإعدادات لتقدر تنشر إعلانات.',
+            })}
         </Alert>
     );
 };

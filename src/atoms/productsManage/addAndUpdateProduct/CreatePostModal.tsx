@@ -297,6 +297,7 @@ const AddProductModal: FunctionComponent<AddProductModalProps> = ({
         isLoggedIn &&
         auth?._id &&
         !auth.emailVerified &&
+        !auth.recoveryEmailVerified &&
         auth.role !== 'Admin' &&
         auth.role !== 'Moderator';
 

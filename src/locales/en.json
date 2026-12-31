@@ -23,8 +23,8 @@
         "goLogin": "Sign in",
         "addRecovery": "Add recovery email",
         "recoveryRequired": "You must add and verify a recovery email: the password reset link is sent only there, and without it you may lose access to your account.",
-        "bannerRecoveryDone": "Your email {{email}} is not verified yet. Verify it to post ads. Your recovery email is verified and ready for password reset.",
-        "banner": "Your email {{email}} is not verified yet. Verify it to post ads, and also add and verify a recovery email in settings for password reset."
+        "bannerRecoveryDone": "Your email {{email}} is not verified yet, but your recovery email is verified — you can post ads.",
+        "banner": "Your email {{email}} is not verified yet. Verify it or add a verified recovery email in settings to post ads."
     },
     "wizard": {
         "arrayHint": "Type the value and press Enter to add",
