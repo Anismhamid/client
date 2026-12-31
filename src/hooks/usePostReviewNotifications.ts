@@ -81,6 +81,8 @@ const notificationRoutes: Record<string, string> = {
     myPosts: path.MyAdsDashboard,
     profile: path.Profile,
     notifications: path.Home,
+    guide: path.Guide,
+    '/guide': path.Guide,
 };
 
 const getNotificationRoute = (screen?: string | null): string | null => {
