@@ -205,13 +205,9 @@ export const handleGoogleLogin = async (
     }
 };
 
-export const linkGoogleAccount = async (
-    credentialToken: string,
-    currentPassword: string,
-) => {
+export const linkGoogleAccount = async (credentialToken: string) => {
     const res = await api.post(`${usersApi}/google/link`, {
         credentialToken,
-        currentPassword,
     });
     return res.data;
 };

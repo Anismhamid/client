@@ -329,7 +329,6 @@ const GooglePanel: FunctionComponent = () => {
     const { auth, refreshAuth } = useUser();
     const { t } = useTranslation();
     const [linking, setLinking] = useState(false);
-    const [currentPassword, setCurrentPassword] = useState('');
 
     if (auth.googleId) {
         return (
@@ -344,53 +343,32 @@ const GooglePanel: FunctionComponent = () => {
 
     const onSuccess = async (response: CredentialResponse) => {
         if (!response.credential) return;
-        if (!currentPassword) {
-            showError(
-                t('settings.googlePasswordRequired', {
-                    defaultValue: 'أدخل كلمة سرك الحالية أولاً لتأكيد الربط',
-                }),
-            );
-            return;
-        }
         setLinking(true);
         try {
-            const result = await linkGoogleAccount(
-                response.credential,
-                currentPassword,
-            );
+            await linkGoogleAccount(response.credential);
             await refreshAuth();
-            setCurrentPassword('');
             showSuccess(
-                result?.signInEnabled
-                    ? t('settings.googleLinkDone', {
-                          defaultValue:
-                              'تم ربط حساب Google، وصار بريدك مؤكداً وبريد الاسترداد جاهزاً.',
-                      })
-                    : t('settings.googleRecoveryOnly', {
-                          defaultValue:
-                              'حفظنا بريد Google كبريد استرداد مؤكد. الدخول بهذا الحساب غير مفعّل لأن بريده مختلف عن بريد حسابك.',
-                      }),
+                t('settings.googleRecoveryOnly', {
+                    defaultValue:
+                        'حفظنا بريد Google كبريد استرداد مؤكد لحسابك. هو للاسترداد فقط، وما بيصير وسيلة دخول.',
+                }),
             );
         } catch (err) {
             const code = (
                 err as { response?: { data?: { code?: string } } }
             )?.response?.data?.code;
             showError(
-                code === 'WRONG_CURRENT_PASSWORD'
-                    ? t('settings.wrongCurrentPassword', {
-                          defaultValue: 'كلمة السر الحالية غير صحيحة',
+                code === 'GOOGLE_ALREADY_LINKED'
+                    ? t('settings.googleAlreadyLinked', {
+                          defaultValue:
+                              'حساب Google هذا مربوط بمستخدم آخر.',
                       })
-                    : code === 'GOOGLE_ALREADY_LINKED'
-                      ? t('settings.googleAlreadyLinked', {
-                            defaultValue:
-                                'حساب Google هذا مربوط بمستخدم آخر.',
-                        })
-                      : errorMessage(
-                            err,
-                            t('settings.googleLinkFailed', {
-                                defaultValue: 'تعذّر ربط حساب Google',
-                            }),
-                        ),
+                    : errorMessage(
+                          err,
+                          t('settings.googleLinkFailed', {
+                              defaultValue: 'تعذّر ربط حساب Google',
+                          }),
+                      ),
             );
         } finally {
             setLinking(false);
@@ -402,19 +380,9 @@ const GooglePanel: FunctionComponent = () => {
             <Typography variant='body2' color='text.secondary'>
                 {t('settings.googleLinkHint', {
                     defaultValue:
-                        'اربط حساب Google: إذا كان بنفس بريد حسابك تقدر تسجّل دخولك فيه، وإذا كان ببريد مختلف يُحفظ كبريد استرداد مؤكد فقط بدون دخول. أكّد بكلمة سرك الحالية أولاً.',
+                        'اختر حساب Google الشخصي، وبيصير بريده بريد استرداد مؤكد لحسابك بصفقة — للاسترداد فقط، ومش وسيلة دخول. بدون كلمة سر.',
                 })}
             </Typography>
-            <TextField
-                label={t('changeEmail.currentPassword', {
-                    defaultValue: 'كلمة السر الحالية',
-                })}
-                type='password'
-                autoComplete='current-password'
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                fullWidth
-            />
             {linking ? (
                 <CircularProgress size={24} />
             ) : (

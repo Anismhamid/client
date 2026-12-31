@@ -102,7 +102,7 @@
     },
     "settings": {
         "googlePasswordRequired": "Enter your current password first to confirm linking",
-        "googleRecoveryOnly": "Google email saved as verified recovery email. Sign-in with it is not enabled because its email differs from your account email.",
+        "googleRecoveryOnly": "Google email saved as your verified recovery email. It is for recovery only, not for signing in.",
         "wrongCurrentPassword": "Current password is incorrect",
         "passwordTooShort": "The new password must be at least 8 characters",
         "passwordMismatch": "The new passwords do not match",
@@ -132,7 +132,7 @@
         "googleEmailMismatch": "The Google email must match your Safqa account email.",
         "googleAlreadyLinked": "This Google account is linked to another user.",
         "googleLinkFailed": "Could not link your Google account",
-        "googleLinkHint": "Link a Google account with the same email to sign in directly; your email becomes verified and recovery email is set."
+        "googleLinkHint": "Pick your personal Google account and its email becomes your verified Safqa recovery email — for recovery only, not for signing in. No password needed."
     },
     "notifications": {
         "title": "Notifications",

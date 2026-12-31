@@ -102,7 +102,7 @@
     },
     "settings": {
         "googlePasswordRequired": "הזן תחילה את הסיסמה הנוכחית לאישור הקישור",
-        "googleRecoveryOnly": "שמרנו את דוא\"ל Google כדוא\"ל שחזור מאומת. ההתחברות איתו אינה מופעלת כי הדוא\"ל שונה.",
+        "googleRecoveryOnly": "שמרנו את דוא\"ל Google כדוא\"ל שחזור מאומת לחשבונך. הוא לשחזור בלבד, לא להתחברות.",
         "wrongCurrentPassword": "הסיסמה הנוכחית שגויה",
         "passwordTooShort": "הסיסמה החדשה חייבת להכיל לפחות 8 תווים",
         "passwordMismatch": "הסיסמאות החדשות אינן תואמות",
@@ -132,7 +132,7 @@
         "googleEmailMismatch": "דוא\"ל חשבון Google חייב להיות זהה לדוא\"ל חשבונך בספקה.",
         "googleAlreadyLinked": "חשבון Google זה מקושר למשתמש אחר.",
         "googleLinkFailed": "לא ניתן לקשר את חשבון Google",
-        "googleLinkHint": "קשר חשבון Google עם אותו דוא\"ל כדי להתחבר ישירות, לאמת את הדוא\"ל ולהכין דוא\"ל שחזור."
+        "googleLinkHint": "בחר את חשבון Google האישי שלך, והדוא\"ל שלו יהפוך לדוא\"ל שחזור מאומת בחשבון Safqa — לשחזור בלבד, לא להתחברות. בלי סיסמה."
     },
     "notifications": {
         "title": "התראות",
