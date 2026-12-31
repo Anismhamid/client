@@ -13,6 +13,10 @@ export interface AppNotificationData {
 
     rejectionReason?: string;
 
+    screen?: string;
+
+    url?: string;
+
     [key: string]: unknown;
 }
 

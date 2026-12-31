@@ -256,6 +256,19 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
 
             handleCloseNotifications();
 
+            const screenValue = notification.data?.screen;
+            const urlValue = notification.data?.url;
+
+            if (
+                notification.type === 'welcome' ||
+                screenValue === 'guide' ||
+                screenValue === path.Guide ||
+                urlValue === path.Guide
+            ) {
+                navigate(path.Guide);
+                return;
+            }
+
             if (notification.type === 'admin') {
                 const screen = notification.data?.screen;
 

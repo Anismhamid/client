@@ -7,6 +7,9 @@ import { useNavigate } from 'react-router-dom';
 const NotificationListener = () => {
     const navigate = useNavigate();
 
+    const resolveScreen = (screen?: string) =>
+        screen === 'guide' ? '/guide' : screen;
+
     useEffect(() => {
         if (!Capacitor.isNativePlatform()) return;
 
@@ -26,7 +29,7 @@ const NotificationListener = () => {
                 onClick: () => {
                     // التنقل عند الضغط على الإشعار
                     if (notification.data?.screen) {
-                        navigate(notification.data.screen);
+                        navigate(resolveScreen(notification.data.screen) as string);
                     } else if (
                         notification.data?.type === 'chat' &&
                         notification.data?.userId
@@ -59,7 +62,7 @@ const NotificationListener = () => {
 
             // التنقل حسب نوع الإشعار
             if (data?.screen) {
-                navigate(data.screen);
+                navigate(resolveScreen(data.screen) as string);
             } else if (data?.type === 'chat' && data?.userId) {
                 navigate(`/chat`);
             } else if (data?.type === 'order' && data?.orderId) {

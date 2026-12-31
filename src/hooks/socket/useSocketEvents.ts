@@ -22,7 +22,7 @@ import useNotificationSound from './useNotificationSound';
 
 import { Posts } from '../../interfaces/Posts';
 
-import { productsPathes } from '../../routes/routes';
+import { path, productsPathes } from '../../routes/routes';
 
 import { useChat } from '../useChat';
 
@@ -39,11 +39,7 @@ export interface ServerNotification {
 
     user?: string;
 
-    type:
-        | 'post_approved'
-        | 'post_rejected'
-        | 'post_pending_review'
-        | 'post_liked';
+    type: string;
 
     title: string;
 
@@ -51,6 +47,8 @@ export interface ServerNotification {
 
     data?: {
         postId?: string;
+        screen?: string;
+        url?: string;
     };
 
     readAt: string | null;
@@ -255,8 +253,20 @@ const useSocketEvents = () => {
                     showInfo(text);
                     break;
 
+                case 'welcome':
+                    showInfo(text, () => navigate(path.Guide));
+                    break;
+
                 default:
-                    showInfo(text);
+                    if (
+                        notification.data?.screen === 'guide' ||
+                        notification.data?.screen === path.Guide ||
+                        notification.data?.url === path.Guide
+                    ) {
+                        showInfo(text, () => navigate(path.Guide));
+                    } else {
+                        showInfo(text);
+                    }
             }
 
             // -----------------------------------------------------------------

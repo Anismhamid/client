@@ -27,10 +27,11 @@ export const showError = (message: string) => {
 	});
 };
 
-export const showInfo = (message: string) => {
+export const showInfo = (message: string, onClick?: () => void) => {
 	toast.info(message, {
 		position: "bottom-right",
-		autoClose: 2000,
+		autoClose: onClick ? 10000 : 2000,
+		onClick,
 		hideProgressBar: true,
 		closeOnClick: true,
 		rtl: true,
