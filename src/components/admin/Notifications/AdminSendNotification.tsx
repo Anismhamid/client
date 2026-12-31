@@ -417,6 +417,8 @@ const AdminSendNotification = () => {
 
                         <MenuItem value={path.Profile}>الملف الشخصي</MenuItem>
 
+                        <MenuItem value={path.Guide}>دليل الاستخدام</MenuItem>
+
                         {/* <MenuItem value={path.Notifications}>الإشعارات</MenuItem> */}
                     </Select>
                 </FormControl>
