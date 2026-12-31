@@ -44,7 +44,6 @@ import { useTranslation } from 'react-i18next';
 
 import SealBadge from './SealBadge';
 import { BRAND } from '../../navbar/theme/brand';
-import { CATEGORIES } from '../../../interfaces/categories';
 import { productsAndCategories } from '../../navbar/navCategoryies';
 
 export interface CategoryItem {
@@ -133,26 +132,30 @@ const CategoryBar = ({
     );
 
     const chips = useMemo<CategoryChip[]>(() => {
-        const counts = new Map(categories.map((c) => [c.name, c.count]));
-        const defined = Object.values(CATEGORIES);
-        const extras = categories
-            .map((c) => c.name)
-            .filter((name) => !(defined as readonly string[]).includes(name));
+        // بس الفئات اللي فيها إعلانات فعلاً (مرتبة بالأكثر) + «كل
+        // الفئات» دايماً. قبل هيك كل الفئات المعرفة بتنعرض وأغلبها 0
+        // وبتزحم القسم. الفئة المختارة بتضل ظاهرة حتى لو صارت 0
+        // بعد تحديث، عشان ما يضل فلتر شغال بدون chip يبينه.
         const allLabel =
             i18n.language?.startsWith('he')
                 ? 'כל הקטגוריות'
                 : i18n.language?.startsWith('en')
                   ? 'All categories'
                   : 'كل الفئات';
+        const visible = categories
+            .filter((c) => c.count > 0 || c.name === selected)
+            .sort((a, b) => b.count - a.count);
         return [
             { key: null, label: allLabel, count: total },
-            ...[...defined, ...extras].map((name) => ({
-                key: name,
-                label: t(`categories.${name}.label`, { defaultValue: name }),
-                count: counts.get(name) ?? 0,
+            ...visible.map((c) => ({
+                key: c.name,
+                label: t(`categories.${c.name}.label`, {
+                    defaultValue: c.name,
+                }),
+                count: c.count,
             })),
         ];
-    }, [categories, total, t, i18n.language]);
+    }, [categories, total, selected, t, i18n.language]);
 
     const selectedDefinition = useMemo(
         () => productsAndCategories.find((c) => c.value === selected),
@@ -230,6 +233,9 @@ const CategoryBar = ({
             drag.current.moved = false;
         }
     };
+
+    // ما في إعلانات = ما في فلاتر تعرضها (بس «كل الفئات» لحالها زحمة)
+    if (chips.length <= 1) return null;
 
     const eyebrow = t('categories.eyebrow', { defaultValue: 'تصفح حسب الفئة' });
     const sectionLabel = t('categories.filterBy', {
@@ -346,20 +352,20 @@ const CategoryBar = ({
                         display: 'flex',
                         flexDirection: 'row',
                         alignItems: 'center',
-                        flexWrap: { xs: 'nowrap', md: 'wrap' },
-                        gap: { xs: 0.85, sm: 1.1 },
-                        overflowX: { xs: 'auto', md: 'visible' },
+                        flexWrap: 'nowrap',
+                        gap: { xs: 0.7, sm: 0.9 },
+                        overflowX: 'auto',
                         overflowY: 'hidden',
                         py: 0.75,
                         px: 0.25,
                         scrollBehavior: 'smooth',
-                        scrollSnapType: { xs: 'x proximity', md: 'none' },
+                        scrollSnapType: 'x proximity',
                         WebkitOverflowScrolling: 'touch',
                         overscrollBehaviorX: 'contain',
                         scrollbarWidth: 'none',
                         '&::-webkit-scrollbar': { display: 'none' },
-                        cursor: { xs: 'grab', md: 'default' },
-                        '&:active': { cursor: { md: 'grabbing' } },
+                        cursor: 'grab',
+                        '&:active': { cursor: 'grabbing' },
                         userSelect: 'none',
                     }}
                 >
@@ -377,15 +383,15 @@ const CategoryBar = ({
                                 }}
                                 sx={{
                                     flex: '0 0 auto',
-                                    scrollSnapAlign: { xs: 'start', md: 'none' },
+                                    scrollSnapAlign: 'start',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    gap: 1,
-                                    minHeight: 52,
-                                    px: { xs: 1.5, sm: 1.9 },
-                                    py: 0.9,
-                                    borderRadius: '18px',
+                                    gap: 0.75,
+                                    minHeight: 44,
+                                    px: { xs: 1.1, sm: 1.4 },
+                                    py: 0.55,
+                                    borderRadius: '999px',
                                     border: '1px solid',
                                     borderColor: active ? BRAND.brown : 'divider',
                                     color: active ? '#fff' : 'text.primary',
@@ -427,15 +433,15 @@ const CategoryBar = ({
                                                 display: 'inline-flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                width: 34,
-                                                height: 34,
+                                                width: 28,
+                                                height: 28,
                                                 flexShrink: 0,
                                                 borderRadius: '50%',
                                                 color: active ? '#fff' : (key ? (CATEGORY_COLORS[key] ?? BRAND.gold) : BRAND.saddle),
                                                 backgroundColor: active ? 'rgba(255,255,255,0.18)' : 'rgba(184,134,11,0.12)',
                                             }}
                                         >
-                                            <Icon sx={{ fontSize: 20 }} />
+                                            <Icon sx={{ fontSize: 17 }} />
                                         </Box>
                                     );
                                 })()}

@@ -1,15 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { getAllUsers } from '../services/usersServices';
-import { getAllPosts } from '../services/postsServices';
-import { Posts } from '../interfaces/Posts';
-import { User } from '../interfaces/chat/usersMessages';
-import {
-    Statistics,
-    AuthValues,
-    PostWithUser,
-    calculateStatistics,
-    filterPostsByTimeFrame,
-} from '../components/admin/statisticspanel/statisticsUtils';
+import { getAdminStatistics } from '../services/adminStatsService';
+import type { Statistics } from '../components/admin/statisticspanel/statisticsUtils';
 
 export type TimeFrame =
     | 'today'
@@ -22,9 +13,13 @@ export type TimeFrame =
 
 const INITIAL_STATISTICS: Statistics = {
     totalProducts: 0,
+    acceptedProducts: 0,
     activeProducts: 0,
     soldPosts: 0,
     totalPendingPosts: 0,
+    rejectedPosts: 0,
+    openReports: 0,
+    totalReports: 0,
     newProductsToday: 0,
     newProductsMonth: 0,
     onlineUsers: 0,
@@ -65,86 +60,54 @@ export const useAdminDashboard = (role: string) => {
 
     const isStaff = role === 'Admin' || role === 'Moderator';
 
-    // Store raw data so timeFrame changes don't need a new API call
-    const rawDataRef = useRef<{
-        users: AuthValues[];
-        posts: PostWithUser[];
-    } | null>(null);
-
-    // الـ timeFrame بالـ ref عشان fetchData ما يتغيّر مع كل تغيير فترة
-    // (قبل هيك كل تغيير فترة كان يعمل request جديد ويصفّر الـ interval)
-    const timeFrameRef = useRef<TimeFrame>(timeFrame);
-    useEffect(() => {
-        timeFrameRef.current = timeFrame;
-    }, [timeFrame]);
-
-    const applyTimeFrame = useCallback((frame: TimeFrame) => {
-        if (!rawDataRef.current) return;
-        const { users, posts } = rawDataRef.current;
-        const filtered = filterPostsByTimeFrame(posts, frame);
-        setStatistics(calculateStatistics(users, filtered));
-    }, []);
+    // آخر طلب — عشان رد قديم ما يدعس رد أحدث
+    const requestRef = useRef(0);
 
     const fetchData = useCallback(
-        async (isRefresh = false): Promise<void> => {
+        async (frame: TimeFrame, isRefresh = false): Promise<void> => {
+            const requestId = ++requestRef.current;
             if (isRefresh) setRefreshing(true);
             else setLoading(true);
             setError(null);
 
             try {
-                const [usersRes, productsRes] = await Promise.all([
-                    getAllUsers(),
-                    getAllPosts(),
-                ]);
-
-                const users = (usersRes as AuthValues[]) ?? [];
-                const rawPosts = (productsRes as Posts[]) ?? [];
-
-                const usersById = new Map(users.map((u) => [u._id, u]));
-
-                const posts: PostWithUser[] = rawPosts
-                    .filter((p) => p?.seller)
-                    .map((post) => ({
-                        ...post,
-                        userData: usersById.get(post.seller?._id) as
-                            | User
-                            | undefined,
-                    }));
-
-                rawDataRef.current = { users, posts };
-
-                applyTimeFrame(timeFrameRef.current);
+                // عدّادات حقيقية من السيرفر (كل الإعلانات بكل حالاتها،
+                // المستخدمين، والبلاغات المفتوحة) — مش أول 20 مقبول.
+                const data = await getAdminStatistics(frame);
+                if (requestRef.current !== requestId) return;
+                setStatistics({ ...INITIAL_STATISTICS, ...data });
                 setLastUpdated(new Date());
             } catch (err) {
+                if (requestRef.current !== requestId) return;
                 console.error('Error fetching dashboard data:', err);
                 setError('فشل تحميل البيانات. يرجى المحاولة مرة أخرى');
             } finally {
-                setLoading(false);
-                setRefreshing(false);
+                if (requestRef.current === requestId) {
+                    setLoading(false);
+                    setRefreshing(false);
+                }
             }
         },
-        [applyTimeFrame],
+        [],
     );
 
-    // Initial load
+    // Initial load + reload when the time frame changes
     useEffect(() => {
         if (!isStaff) return;
-        void Promise.resolve().then(() => fetchData());
-    }, [isStaff, fetchData]);
-
-    // Re-filter when timeFrame changes (no API call)
-    useEffect(() => {
-        applyTimeFrame(timeFrame);
-    }, [timeFrame, applyTimeFrame]);
+        void Promise.resolve().then(() => fetchData(timeFrame));
+    }, [isStaff, timeFrame, fetchData]);
 
     // Auto-refresh
     useEffect(() => {
         if (!isStaff) return;
-        const interval = setInterval(() => fetchData(true), AUTO_REFRESH_MS);
+        const interval = setInterval(
+            () => fetchData(timeFrame, true),
+            AUTO_REFRESH_MS,
+        );
         return () => clearInterval(interval);
-    }, [isStaff, fetchData]);
+    }, [isStaff, timeFrame, fetchData]);
 
-    const handleRefresh = () => fetchData(true);
+    const handleRefresh = () => fetchData(timeFrame, true);
     const handleTimeFrameChange = (frame: TimeFrame) => setTimeFrame(frame);
 
     return {

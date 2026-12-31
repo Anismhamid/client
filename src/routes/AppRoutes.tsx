@@ -217,10 +217,6 @@ const UsersManagement = lazy(
         import('../components/settings/usersManagement/components/UsersManagement'),
 );
 
-const AdminSettings = lazy(
-    () => import('../components/settings/AdminSettengs'),
-);
-
 const ReportManagement = lazy(
     () => import('../components/reports/ReportManagement'),
 );
@@ -596,10 +592,6 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
                     element={<Navigate to='audit-logs' replace />}
                 />
 
-                {/* /admin/security/blocked */}
-
-                <Route path='security/blocked' element={<BlockedUsers />} />
-
                 {/* /admin/security/audit-logs */}
 
                 <Route
@@ -625,10 +617,6 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
                     element={<MessageInvestigation />}
                 />
 
-                {/* /admin/settings */}
-
-                <Route path='settings' element={<AdminSettings />} />
-
                 <Route path='*' element={<Navigate to={path.Admin} replace />} />
             </Route>
 
@@ -644,11 +632,6 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
             <Route
                 path={path.UsersManagement}
                 element={<Navigate to={path.AdminUsers} replace />}
-            />
-
-            <Route
-                path={path.AdminSettings}
-                element={<Navigate to={path.AdminSettingsRoot} replace />}
             />
 
             <Route

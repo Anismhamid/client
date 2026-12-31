@@ -24,11 +24,9 @@ import {
     Campaign,
     Report,
     Security,
-    Block,
     ManageSearch,
     Notifications,
     Work,
-    Settings,
     Menu as MenuIcon,
     Home,
     NavigateNext,
@@ -43,6 +41,10 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { path } from '../../routes/routes';
+
+import { useUser } from '../../hooks/useUSer';
+import RoleType from '../../interfaces/UserType';
+import type { StaffPermission } from '../../services/usersServices';
 
 // ============================================================
 // Constants
@@ -65,6 +67,12 @@ interface AdminMenuItem {
     path: string;
     icon: ReactNode;
     children?: AdminMenuItem[];
+    /**
+     * Staff permission required to see this section.
+     * Undefined = always visible. Admins see everything
+     * regardless (their permissions are implicit).
+     */
+    permission?: StaffPermission;
 }
 
 // ============================================================
@@ -105,6 +113,7 @@ const ADMIN_MENU: AdminMenuItem[] = [
         fallbackLabel: 'المستخدمون',
         path: path.AdminUsers,
         icon: <Group />,
+        permission: 'canManageUsers',
     },
 
     {
@@ -112,6 +121,7 @@ const ADMIN_MENU: AdminMenuItem[] = [
         fallbackLabel: 'الإعلانات',
         path: path.AdminPosts,
         icon: <Campaign />,
+        permission: 'canReviewPosts',
     },
 
     {
@@ -119,6 +129,7 @@ const ADMIN_MENU: AdminMenuItem[] = [
         fallbackLabel: 'التقارير',
         path: path.AdminReports,
         icon: <Report />,
+        permission: 'canManageReports',
     },
 
     {
@@ -126,6 +137,9 @@ const ADMIN_MENU: AdminMenuItem[] = [
         fallbackLabel: 'الوظائف',
         path: path.AdminJobs,
         icon: <Work />,
+        // Jobs and blog share canManageBlog; there is no
+        // separate blog entry in this sidebar.
+        permission: 'canManageBlog',
     },
 
     {
@@ -135,17 +149,11 @@ const ADMIN_MENU: AdminMenuItem[] = [
         icon: <Security />,
         children: [
             {
-                labelKey: 'admin.blockedUsers',
-                fallbackLabel: 'المستخدمون المحظورون',
-                path: path.AdminBlockedUsers,
-                icon: <Block />,
-            },
-
-            {
                 labelKey: 'admin.auditLogs',
                 fallbackLabel: 'سجل التدقيق',
                 path: path.AdminAuditLogs,
                 icon: <ManageSearch />,
+                permission: 'canViewMessageAuditLogs',
             },
 
             {
@@ -153,6 +161,7 @@ const ADMIN_MENU: AdminMenuItem[] = [
                 fallbackLabel: 'التحقيق بالرسائل',
                 path: path.AdminMessageInvestigation,
                 icon: <Security />,
+                permission: 'canViewMessages',
             },
         ],
     },
@@ -162,15 +171,10 @@ const ADMIN_MENU: AdminMenuItem[] = [
         fallbackLabel: 'الإشعارات',
         path: path.AdminNotifications,
         icon: <Notifications />,
+        permission: 'canSendBroadcast',
     },
 
 
-    {
-        labelKey: 'admin.settings',
-        fallbackLabel: 'الإعدادات',
-        path: path.AdminSettingsRoot,
-        icon: <Settings />,
-    },
 ];
 
 // ============================================================
@@ -191,6 +195,35 @@ const AdminLayout = () => {
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const [collapsed, setCollapsed] = useState(false);
+
+    const { auth, isAuthLoading } = useUser();
+
+    // Hide admin sections the current staff member has no
+    // permission for. Admins see everything; while auth is
+    // still loading, show everything to avoid a flicker for
+    // the (most common) admin. Server routes enforce the
+    // same permissions, so this is presentation only.
+    const visibleMenu = useMemo<AdminMenuItem[]>(() => {
+        if (isAuthLoading || auth.role === RoleType.Admin) {
+            return ADMIN_MENU;
+        }
+
+        const canSee = (item: AdminMenuItem): boolean =>
+            !item.permission ||
+            auth.permissions?.[item.permission] === true;
+
+        return ADMIN_MENU.flatMap((item) => {
+            if (item.children?.length) {
+                const children = item.children.filter(canSee);
+                // A parent section (e.g. Security) shows only
+                // when at least one of its children is visible.
+                return children.length
+                    ? [{ ...item, children }]
+                    : [];
+            }
+            return canSee(item) ? [item] : [];
+        });
+    }, [auth, isAuthLoading]);
 
     // ========================================================
     // Direction
@@ -413,14 +446,20 @@ const AdminLayout = () => {
                         px: collapsed && !isMobile ? 1 : 1.5,
                     }}
                 >
-                    {ADMIN_MENU.map((item) => {
+                    {visibleMenu.map((item) => {
                         const active = isMenuItemActive(item);
 
                         const hasChildren = Boolean(item.children?.length);
 
                         const targetPath =
                             hasChildren && item.path === path.AdminSecurity
-                                ? (item.children?.[1]?.path ?? item.path)
+                                ? (item.children?.find(
+                                      (child) =>
+                                          child.path ===
+                                          path.AdminAuditLogs,
+                                  )?.path ??
+                                  item.children?.[0]?.path ??
+                                  item.path)
                                 : item.path;
 
                         return (

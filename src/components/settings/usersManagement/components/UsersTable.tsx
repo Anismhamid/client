@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import React, { FunctionComponent, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import {
@@ -25,12 +25,20 @@ import {
     useTheme,
 } from '@mui/material';
 
-import { AdminPanelSettings as AdminIcon } from '@mui/icons-material';
+import {
+    AdminPanelSettings as AdminIcon,
+    ManageAccounts as StaffPermissionsIcon,
+} from '@mui/icons-material';
 
 import RoleType from '../../../../interfaces/UserType';
 import { User } from '../../../../interfaces/User';
 import { fontAwesomeIcon } from '../../../../FontAwesome/Icons';
-import { UserPermission } from '../../../../services/usersServices';
+import {
+    StaffPermission,
+    UserPermission,
+} from '../../../../services/usersServices';
+import { useUser } from '../../../../hooks/useUSer';
+import StaffPermissionsDialog from './StaffPermissionsDialog';
 import UserStatusSwitch from './UserStatusSwitch';
 import UsersEmptyState from './UsersEmptyState';
 
@@ -51,6 +59,11 @@ interface UsersTableProps {
     onPermissionChange: (
         userId: string,
         permission: UserPermission,
+        enabled: boolean,
+    ) => Promise<boolean>;
+    onStaffPermissionChange: (
+        userId: string,
+        permission: StaffPermission,
         enabled: boolean,
     ) => Promise<boolean>;
 }
@@ -75,9 +88,10 @@ const PERMISSION_FIELDS: {
     { key: 'canLogin', label: 'تسجيل الدخول', icon: fontAwesomeIcon.loginLock },
     { key: 'canCreatePosts', label: 'إنشاء المنشورات', icon: fontAwesomeIcon.postLock },
     { key: 'canSendMessages', label: 'إرسال الرسائل', icon: fontAwesomeIcon.messageLock },
-    { key: 'canSendOffers', label: 'إرسال العروض', icon: fontAwesomeIcon.offerLock },
     { key: 'canUseAccount', label: 'استخدام الحساب', icon: fontAwesomeIcon.loginLock },
-    { key: 'canAccessExistingData', label: 'الوصول للبيانات', icon: fontAwesomeIcon.databaseLock },
+    // canSendOffers / canAccessExistingData intentionally not shown:
+    // no server route enforces them, so toggling them did nothing.
+    // The fields stay in the model/service to avoid breaking data.
 ];
 
 const HEAD_CELL_SX = {
@@ -250,8 +264,15 @@ const UsersTable: FunctionComponent<UsersTableProps> = ({
     onRoleChange,
     onAccountStatusChange,
     onPermissionChange,
+    onStaffPermissionChange,
 }) => {
     const theme = useTheme();
+    const { auth } = useUser();
+    const [staffPermissionsUserId, setStaffPermissionsUserId] =
+        useState<string | null>(null);
+    const staffPermissionsUser =
+        users.find((user) => user._id === staffPermissionsUserId) ??
+        null;
 
     // ---------- Selection logic (unchanged) ----------
     const allSelected =
@@ -324,6 +345,7 @@ const UsersTable: FunctionComponent<UsersTableProps> = ({
 
     // ---------- Table ----------
     return (
+        <>
         <TableContainer component={Paper} elevation={0} sx={{ ...shellSx, overflowX: 'auto' }}>
             <Table sx={{ minWidth: 960 }}>
                 <TableHead>
@@ -451,6 +473,26 @@ const UsersTable: FunctionComponent<UsersTableProps> = ({
 
                                 <TableCell>
                                     <Stack direction='row' spacing={0.5} justifyContent='center'>
+                                        {user.role !== RoleType.Client && (
+                                            <Tooltip title='صلاحيات المشرف' arrow>
+                                                <IconButton
+                                                    size='small'
+                                                    aria-label='صلاحيات المشرف'
+                                                    onClick={() =>
+                                                        setStaffPermissionsUserId(user._id)
+                                                    }
+                                                    sx={{
+                                                        color: 'warning.main',
+                                                        '&:hover': {
+                                                            bgcolor: alpha(theme.palette.warning.main, 0.12),
+                                                        },
+                                                    }}
+                                                >
+                                                    <StaffPermissionsIcon fontSize='small' />
+                                                </IconButton>
+                                            </Tooltip>
+                                        )}
+
                                         <Tooltip title='تعديل' arrow>
                                             <IconButton
                                                 size='small'
@@ -492,6 +534,14 @@ const UsersTable: FunctionComponent<UsersTableProps> = ({
                 </TableBody>
             </Table>
         </TableContainer>
+
+        <StaffPermissionsDialog
+            user={staffPermissionsUser}
+            canEdit={auth.role === RoleType.Admin}
+            onClose={() => setStaffPermissionsUserId(null)}
+            onStaffPermissionChange={onStaffPermissionChange}
+        />
+        </>
     );
 };
 

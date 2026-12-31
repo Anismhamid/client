@@ -15,7 +15,6 @@ import RoleType from '../../../interfaces/UserType';
 import handleRTL from '../../../locales/handleRTL';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import BlockIcon from '@mui/icons-material/Block';
-import SettingsIcon from '@mui/icons-material/Settings';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import LogoutIcon from '@mui/icons-material/Logout';
 import EmailIcon from '@mui/icons-material/Email';
@@ -292,23 +291,6 @@ const AccountMenu: FunctionComponent<AccountMenuProps> = ({ logout }) => {
                         </ListItemIcon>
                         <Typography variant='body2'>
                             {t('accountMenu.messages') || 'Messages'}
-                        </Typography>
-                    </MenuItem>
-                )}
-
-                {isAdmin && (
-                    <MenuItem
-                        onClick={() => navigateTo(path.AdminSettings)}
-                        sx={menuItemSx()}
-                    >
-                        <ListItemIcon sx={{ minWidth: 36 }}>
-                            <SettingsIcon
-                                aria-hidden='true'
-                                sx={{ fontSize: 20, color: 'text.secondary' }}
-                            />
-                        </ListItemIcon>
-                        <Typography variant='body2'>
-                            {t('accountMenu.settings') || 'Settings'}
                         </Typography>
                     </MenuItem>
                 )}

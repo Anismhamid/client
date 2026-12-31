@@ -144,4 +144,20 @@ export interface UserPermissions {
     canSendOffers: boolean;
     canUseAccount: boolean;
     canAccessExistingData: boolean;
+
+    // Staff (granular moderator) permissions.
+    // Optional: older accounts may not have them stored yet;
+    // treat a missing value as false. Admins hold all of
+    // them implicitly, regardless of the stored values.
+    canViewMessages?: boolean;
+    canViewMessageAuditLogs?: boolean;
+    canManageReports?: boolean;
+    canDeleteReports?: boolean;
+    canReviewPosts?: boolean;
+    canManageUsers?: boolean;
+    canManageRoles?: boolean;
+    canViewPayments?: boolean;
+    canManageBlog?: boolean;
+    canSendBroadcast?: boolean;
+    canExportData?: boolean;
 }

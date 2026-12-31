@@ -6,6 +6,8 @@ import {
     patchUserRole,
     updateAccountStatus,
     updateUserPermission,
+    updateStaffPermission,
+    StaffPermission,
     UserPermission,
 } from '../../../../services/usersServices';
 
@@ -207,6 +209,49 @@ export const useUsers = (t: (key: string) => string) => {
         }
     };
 
+    // =========================
+    // Update Staff Permission (Admin only)
+    // =========================
+
+    const handleStaffPermission = async (
+        userId: string,
+        permission: StaffPermission,
+        enabled: boolean,
+    ) => {
+        try {
+            const response =
+                await updateStaffPermission(
+                    userId,
+                    permission,
+                    enabled,
+                );
+
+            setUsers((prev) =>
+                prev.map((user) =>
+                    user._id === userId
+                        ? {
+                              ...user,
+                              permissions:
+                                  response.user
+                                      .permissions,
+                          }
+                        : user,
+                ),
+            );
+
+            return true;
+        } catch (error) {
+            const serverMessage = (error as { response?: { data?: { message?: string } } })
+                ?.response?.data;
+            showError(
+                serverMessage?.message ??
+                    'تعذّر تحديث صلاحية المشرف',
+            );
+
+            return false;
+        }
+    };
+
     return {
         users,
         setUsers,
@@ -220,5 +265,6 @@ export const useUsers = (t: (key: string) => string) => {
 
         handleAccountStatus,
         handleUserPermission,
+        handleStaffPermission,
     };
 };

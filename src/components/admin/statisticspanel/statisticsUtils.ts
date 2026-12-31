@@ -51,9 +51,13 @@ export interface ProductByDate {
 
 export interface Statistics {
     totalProducts: number;
+    acceptedProducts: number;
     activeProducts: number;
     soldPosts: number;
     totalPendingPosts: number;
+    rejectedPosts: number;
+    openReports: number;
+    totalReports: number;
     newProductsToday: number;
     newProductsMonth: number;
     onlineUsers: number;
@@ -276,6 +280,12 @@ export const calculateStatistics = (
     const totalPendingPosts = posts.filter(
         (p) => p.status === 'pending',
     ).length;
+    const acceptedPosts = posts.filter(
+        (p) => p.status === 'accepted',
+    ).length;
+    const rejectedPosts = posts.filter(
+        (p) => p.status === 'rejected',
+    ).length;
 
     // Sellers map
     const sellersMap = new Map<string, SellerData>();
@@ -423,9 +433,14 @@ export const calculateStatistics = (
 
     return {
         totalProducts: posts.length,
+        acceptedProducts: acceptedPosts,
         activeProducts: activePosts,
         soldPosts,
         totalPendingPosts,
+        rejectedPosts,
+        // البلاغات ما بتنحسب من قائمة إعلانات — بتجي من /admin/stats
+        openReports: 0,
+        totalReports: 0,
         newProductsToday: newPostsToday,
         newProductsMonth: newPostsMonth,
         onlineUsers,

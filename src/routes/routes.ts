@@ -192,8 +192,6 @@ export enum path {
 
     AdminSecurity = '/admin/security',
 
-    AdminBlockedUsers = '/admin/security/blocked',
-
     AdminAuditLogs = '/admin/security/audit-logs',
 
     AdminMessageInvestigation = '/admin/security/investigation',
@@ -216,14 +214,6 @@ export enum path {
     AdminJobs = '/admin/jobs',
 
     AdminJobDetails = '/admin/jobs/:jobId',
-
-    // ---------------------------------------------------------
-    // Admin Settings
-    // ---------------------------------------------------------
-
-    AdminSettingsRoot = '/admin/settings',
-
-
 
     // =========================================================
     // Pages
@@ -286,15 +276,6 @@ export enum path {
 
     /**
      * القديم:
-     * /admin-settings
-     *
-     * الجديد:
-     * /admin/settings
-     */
-    AdminSettings = '/admin-settings',
-
-    /**
-     * القديم:
      * /admin/message-investigation
      *
      * الجديد:
@@ -303,15 +284,9 @@ export enum path {
     MessageInvestigation = '/admin/message-investigation',
 
     /**
-     * القديم:
-     * /blocked-users
-     *
-     * الجديد:
-     * /admin/security/blocked
-     *
-     * ملاحظة:
-     * هذا route ليس Admin-only حالياً لأنه صفحة مستخدم
-     * أيضاً. لذلك أبقيناه كما هو.
+     * /blocked-users — صفحة الحظر الشخصي للمستخدم.
+     * (كانت مربوطة كمان بالإدارة تحت الأمان وانحذفت من هناك؛
+     * الحظر الشخصي بيضل بمكانه الطبيعي بقائمة الحساب.)
      */
     // BlockedUsers موجود أعلاه.
 

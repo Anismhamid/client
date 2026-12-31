@@ -42,6 +42,7 @@ const UsersManagement: FunctionComponent = () => {
         updateUserStatus,
         handleAccountStatus,
         handleUserPermission,
+        handleStaffPermission,
     } = useUsers(t);
 
     useUsersRealtime(updateUserStatus);
@@ -98,25 +99,33 @@ const UsersManagement: FunctionComponent = () => {
     };
 
     // ---------- Bulk ----------
-    const handleBulkActivate = async () => {
+    // تفعيل/تعطيل جماعي حقيقي: account-status لكل مستخدم مختار
+    // (قبل هيك كان بس يغيّر status المحلي «متصل/غير متصل» بدون سيرفر).
+    // اللي بيفشل بيضل مختار عشان يبين وما ينعاد الناجح.
+    const handleBulkAccountStatus = async (isActive: boolean) => {
         if (selectedUserIds.length === 0) return;
 
-        await Promise.all(
-            selectedUserIds.map((userId) => updateUserStatus(userId, true)),
+        const results = await Promise.all(
+            selectedUserIds.map(async (userId) => ({
+                userId,
+                success: await handleAccountStatus(userId, isActive),
+            })),
         );
 
-        clearSelection();
+        const failedIds = results
+            .filter((result) => !result.success)
+            .map((result) => result.userId);
+
+        if (failedIds.length === 0) {
+            clearSelection();
+        } else {
+            setSelectedUserIds(failedIds);
+        }
     };
 
-    const handleBulkDeactivate = async () => {
-        if (selectedUserIds.length === 0) return;
+    const handleBulkActivate = () => handleBulkAccountStatus(true);
 
-        await Promise.all(
-            selectedUserIds.map((userId) => updateUserStatus(userId, false)),
-        );
-
-        clearSelection();
-    };
+    const handleBulkDeactivate = () => handleBulkAccountStatus(false);
 
     const handleBulkRoleUpdate = async () => {
         if (!selectedRole || selectedUserIds.length === 0) return;
@@ -227,6 +236,7 @@ const UsersManagement: FunctionComponent = () => {
                         onDelete={setDeleteTarget}
                         onRoleChange={updateUserRole}
                         onPermissionChange={handleUserPermission}
+                        onStaffPermissionChange={handleStaffPermission}
                         onAccountStatusChange={handleAccountStatus}
                     />
 

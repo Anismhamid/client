@@ -19,6 +19,7 @@ import {
 import {
     ArrowOutward,
     Campaign,
+    CancelOutlined,
     CheckCircleOutline,
     ErrorOutline,
     Groups,
@@ -121,6 +122,26 @@ const AdminDashboard = () => {
             icon: <PendingActions />,
             color: theme.palette.warning.main,
             progress: pendingProgress,
+        },
+        {
+            title: t('admin.dashboard.openReports', 'بلاغات مفتوحة'),
+            value: displayNumber(statistics.openReports),
+            subtitle: `${displayNumber(statistics.totalReports)} ${t(
+                'admin.dashboard.totalReports',
+                'إجمالي البلاغات',
+            )}`,
+            icon: <Report />,
+            color: theme.palette.error.main,
+        },
+        {
+            title: t('admin.dashboard.rejectedPosts', 'إعلانات مرفوضة'),
+            value: displayNumber(statistics.rejectedPosts),
+            subtitle: `${displayNumber(statistics.acceptedProducts)} ${t(
+                'admin.dashboard.acceptedListings',
+                'إعلان مقبول',
+            )}`,
+            icon: <CancelOutlined />,
+            color: theme.palette.text.secondary,
         },
         {
             title: t('admin.dashboard.views', 'المشاهدات'),

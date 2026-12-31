@@ -57,6 +57,32 @@ export interface UpdatePermissionResponse {
     user: User;
 }
 
+/**
+ * Granular staff (moderator) permissions.
+ * Admins hold all of them implicitly; for moderators each
+ * one must be granted explicitly (default: off).
+ */
+export type StaffPermission =
+    | 'canViewMessages'
+    | 'canViewMessageAuditLogs'
+    | 'canManageReports'
+    | 'canDeleteReports'
+    | 'canReviewPosts'
+    | 'canManageUsers'
+    | 'canManageRoles'
+    | 'canViewPayments'
+    | 'canManageBlog'
+    | 'canSendBroadcast'
+    | 'canExportData';
+
+export interface UpdateStaffPermissionResponse {
+    success: boolean;
+    message: string;
+    permission: StaffPermission;
+    enabled: boolean;
+    user: User;
+}
+
 export interface ApiErrorShape {
     success?: boolean;
     code?: string;
@@ -827,6 +853,55 @@ export const updateUserPermission = async (
     } catch (error) {
         console.error(
             `Error updating permission "${permission}":`,
+            error,
+        );
+
+        throw error;
+    }
+};
+
+// ============================================================
+// UPDATE STAFF (GRANULAR MODERATOR) PERMISSION — Admin only
+// ============================================================
+
+const staffPermissionEndpoints: Record<
+    StaffPermission,
+    string
+> = {
+    canViewMessages: 'view-messages',
+    canViewMessageAuditLogs: 'view-message-audit-logs',
+    canManageReports: 'manage-reports',
+    canDeleteReports: 'delete-reports',
+    canReviewPosts: 'review-posts',
+    canManageUsers: 'manage-users',
+    canManageRoles: 'manage-roles',
+    canViewPayments: 'view-payments',
+    canManageBlog: 'manage-blog',
+    canSendBroadcast: 'send-broadcast',
+    canExportData: 'export-data',
+};
+
+export const updateStaffPermission = async (
+    userId: string,
+    permission: StaffPermission,
+    enabled: boolean,
+): Promise<UpdateStaffPermissionResponse> => {
+    try {
+        const endpoint =
+            staffPermissionEndpoints[permission];
+
+        const response =
+            await api.patch<UpdateStaffPermissionResponse>(
+                `${usersApi}/permissions/${userId}/${endpoint}`,
+                {
+                    enabled,
+                },
+            );
+
+        return response.data;
+    } catch (error) {
+        console.error(
+            `Error updating staff permission "${permission}":`,
             error,
         );
 
