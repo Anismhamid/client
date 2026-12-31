@@ -329,6 +329,7 @@ const GooglePanel: FunctionComponent = () => {
     const { auth, refreshAuth } = useUser();
     const { t } = useTranslation();
     const [linking, setLinking] = useState(false);
+    const [changing, setChanging] = useState(false);
 
     if (auth.googleId) {
         return (
@@ -341,11 +342,31 @@ const GooglePanel: FunctionComponent = () => {
         );
     }
 
+    if (auth.recoveryEmailVerified && auth.recoveryEmail && !changing) {
+        return (
+            <Stack spacing={2} alignItems='flex-start'>
+                <Typography variant='body2'>
+                    {t('settings.googleLinkedRecovery', {
+                        email: auth.recoveryEmail,
+                        defaultValue:
+                            'مربوط: {{email}} — بريد استرداد مؤكد لحسابك، للاسترداد فقط ومش وسيلة دخول.',
+                    })}
+                </Typography>
+                <Button variant='outlined' onClick={() => setChanging(true)}>
+                    {t('settings.googleChange', {
+                        defaultValue: 'تغيير حساب Google',
+                    })}
+                </Button>
+            </Stack>
+        );
+    }
+
     const onSuccess = async (response: CredentialResponse) => {
         if (!response.credential) return;
         setLinking(true);
         try {
             await linkGoogleAccount(response.credential);
+            setChanging(false);
             await refreshAuth();
             showSuccess(
                 t('settings.googleRecoveryOnly', {
@@ -396,6 +417,11 @@ const GooglePanel: FunctionComponent = () => {
                         )
                     }
                 />
+            )}
+            {changing && (
+                <Button variant='text' onClick={() => setChanging(false)}>
+                    {t('settings.cancel', { defaultValue: 'إلغاء' })}
+                </Button>
             )}
         </Stack>
     );

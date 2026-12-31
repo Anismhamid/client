@@ -88,6 +88,9 @@
         }
     },
     "changeEmail": {
+        "changeRecovery": "Change recovery email",
+        "cancel": "Cancel",
+        "recoveryConfirmedHint": "Your recovery email is verified and ready: {{current}}. We use it to recover your account and for security contact.",
         "recoveryHint": "An extra email, which may differ from your account email, used to recover your account and for security contact. Current: {{current}}. Confirm it from the link sent to it before it works for recovery.",
         "invalid": "Enter a valid email address",
         "failed": "We couldn't save the recovery email right now",
@@ -101,6 +104,9 @@
         "currentPassword": "Current password"
     },
     "settings": {
+        "googleLinkedRecovery": "Linked: {{email}} — a verified recovery email for your account, for recovery only, not for signing in.",
+        "googleChange": "Change Google account",
+        "cancel": "Cancel",
         "googlePasswordRequired": "Enter your current password first to confirm linking",
         "googleRecoveryOnly": "Google email saved as your verified recovery email. It is for recovery only, not for signing in.",
         "wrongCurrentPassword": "Current password is incorrect",

@@ -25,6 +25,7 @@ const ChangeEmailForm: FunctionComponent = () => {
     const [recoveryEmail, setRecoveryEmailValue] = useState('');
     const [sendingRecovery, setSendingRecovery] = useState(false);
     const [currentPassword, setCurrentPassword] = useState('');
+    const [showRecoveryForm, setShowRecoveryForm] = useState(false);
 
     if (!auth?._id) return null;
 
@@ -43,6 +44,7 @@ const ChangeEmailForm: FunctionComponent = () => {
             showSuccess(await setRecoveryEmail(email, currentPassword || undefined));
             setCurrentPassword('');
             setRecoveryEmailValue('');
+            setShowRecoveryForm(false);
         } catch (err) {
             showError(
                 (err as { response?: { data?: { message?: string } } })
@@ -114,12 +116,29 @@ const ChangeEmailForm: FunctionComponent = () => {
                     )}
                 </Stack>
                 <Typography color='text.secondary' mb={2}>
-                    {t('changeEmail.recoveryHint', {
-                        current: auth.recoveryEmail || '—',
-                        defaultValue:
-                            'بريد إضافي تقدر يكون مختلفاً عن بريد حسابك، نستخدمه لاستعادة حسابك إذا فقدت الوصول إليه وللتواصل الأمني معك. الحالي: {{current}}. لازم تأكده من رابط يصله قبل ما يشتغل للاسترداد.',
-                    })}
+                    {auth.recoveryEmailVerified
+                        ? t('changeEmail.recoveryConfirmedHint', {
+                              current: auth.recoveryEmail || '—',
+                              defaultValue:
+                                  'بريد الاسترداد مؤكد وجاهز: {{current}}. نستخدمه لاستعادة حسابك إذا فقدت الوصول إليه وللتواصل الأمني معك.',
+                          })
+                        : t('changeEmail.recoveryHint', {
+                              current: auth.recoveryEmail || '—',
+                              defaultValue:
+                                  'بريد إضافي تقدر يكون مختلفاً عن بريد حسابك، نستخدمه لاستعادة حسابك إذا فقدت الوصول إليه وللتواصل الأمني معك. الحالي: {{current}}. لازم تأكده من رابط يصله قبل ما يشتغل للاسترداد.',
+                          })}
                 </Typography>
+                {auth.recoveryEmailVerified && !showRecoveryForm ? (
+                    <Button
+                        variant='outlined'
+                        onClick={() => setShowRecoveryForm(true)}
+                        sx={{ minHeight: 44 }}
+                    >
+                        {t('changeEmail.changeRecovery', {
+                            defaultValue: 'تغيير بريد الاسترداد',
+                        })}
+                    </Button>
+                ) : (
                 <Box
                     sx={{
                         display: 'grid',
@@ -161,7 +180,19 @@ const ChangeEmailForm: FunctionComponent = () => {
                             defaultValue: 'حفظ وإرسال رابط التأكيد',
                         })}
                     </Button>
+                    {auth.recoveryEmailVerified && (
+                        <Button
+                            variant='text'
+                            onClick={() => setShowRecoveryForm(false)}
+                            sx={{ minHeight: 52 }}
+                        >
+                            {t('changeEmail.cancel', {
+                                defaultValue: 'إلغاء',
+                            })}
+                        </Button>
+                    )}
                 </Box>
+                )}
             </Box>
         </Paper>
     );
