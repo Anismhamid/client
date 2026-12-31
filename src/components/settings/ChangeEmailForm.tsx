@@ -24,6 +24,7 @@ const ChangeEmailForm: FunctionComponent = () => {
     const { t } = useTranslation();
     const [recoveryEmail, setRecoveryEmailValue] = useState('');
     const [sendingRecovery, setSendingRecovery] = useState(false);
+    const [currentPassword, setCurrentPassword] = useState('');
 
     if (!auth?._id) return null;
 
@@ -39,7 +40,8 @@ const ChangeEmailForm: FunctionComponent = () => {
         }
         setSendingRecovery(true);
         try {
-            showSuccess(await setRecoveryEmail(email));
+            showSuccess(await setRecoveryEmail(email, currentPassword || undefined));
+            setCurrentPassword('');
             setRecoveryEmailValue('');
         } catch (err) {
             showError(
@@ -134,6 +136,14 @@ const ChangeEmailForm: FunctionComponent = () => {
                         autoComplete='email'
                         value={recoveryEmail}
                         onChange={(e) => setRecoveryEmailValue(e.target.value)}
+                        fullWidth
+                    />
+                    <TextField
+                        label={t('changeEmail.currentPassword', { defaultValue: 'كلمة السر الحالية (عند تغيير بريد استرداد مؤكد)' })}
+                        type='password'
+                        autoComplete='current-password'
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
                         fullWidth
                     />
                     <Button

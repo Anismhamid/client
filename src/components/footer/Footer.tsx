@@ -36,8 +36,6 @@ const Footer: FunctionComponent = () => {
             label: 'Facebook',
             href: 'https://www.facebook.com/anis.mhamid.2025/',
         },
-        { label: 'Instagram', href: 'https://instagram.com' },
-        { label: 'TikTok', href: 'https://www.tiktok.com' },
     ];
 
     return (
@@ -177,7 +175,7 @@ const Footer: FunctionComponent = () => {
                             <Typography variant='body2' color='text.secondary'>
                                 {t('footer.phone')}:
                                 <MuiLink
-                                    href='tel:+972538316915'
+                                    href='tel:+972538346915'
                                     color='primary.main'
                                     sx={{ ml: 1, textDecoration: 'none' }}
                                 >

@@ -15,7 +15,6 @@ import useSocketEvents from './hooks/socket/useSocketEvents.ts';
 import { lazy, useEffect, useMemo, useRef, useState, Suspense } from 'react';
 import handleRTL from './locales/handleRTL.ts';
 import Loader from './atoms/loader/Loader.tsx';
-import TransitionAlerts from './components/pages/home/TransitionAlerts.tsx';
 import usePushSync from './hooks/usePushSync.ts';
 import { Capacitor } from '@capacitor/core';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -707,7 +706,6 @@ function App() {
             />
             <Theme mode={mode} setMode={setMode} />
             {!isAdminRoute && <EmailVerificationBanner />}
-            {!isAdminRoute && <TransitionAlerts />}
 
             <Suspense fallback={null}>
                 {!isAdminRoute && <SpeedDialComponent />}

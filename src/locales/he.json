@@ -269,6 +269,9 @@
     "TrustedOnlineMarketplace": "שוק מקוון מהימן",
     "showAll": "הצג הכל",
     "online": "מחובר",
+    "offline": "לא מחובר",
+    "language": "שפה",
+    "unknownUser": "משתמש לא ידוע",
     "saveChanges": "שמור שינויים",
     "hideImage": "הסתר",
     "showImage": "הצג תמונת פרופיל",
@@ -1954,6 +1957,36 @@
                 "education": "הדרכה",
                 "beauty": "יופי",
                 "other": "שירותים אחרים"
+            },
+            "fields": {
+                            "serviceTitle": "שם השירות",
+                            "providerName": "שם נותן השירות",
+                            "experienceYears": "שנות ניסיון",
+                            "priceFrom": "מחיר החל מ-",
+                            "priceTo": "מחיר עד",
+                            "pricingType": "סוג התמחור",
+                            "availableDays": "ימי זמינות",
+                            "availableHours": "שעות זמינות",
+                            "serviceArea": "אזור מתן השירות",
+                            "emergencyService": "שירות חירום",
+                            "pricingTypeOptions": {
+                                            "fixed": "מחיר קבוע",
+                                            "negotiable": "נתון למשא ומתן",
+                                            "hourly": "לפי שעה",
+                                            "daily": "לפי יום",
+                                            "monthly": "לפי חודש",
+                                            "perProject": "לפי פרויקט",
+                                            "free": "בחינם"
+                            },
+                            "availableDaysOptions": {
+                                            "sunday": "יום ראשון",
+                                            "monday": "יום שני",
+                                            "tuesday": "יום שלישי",
+                                            "wednesday": "יום רביעי",
+                                            "thursday": "יום חמישי",
+                                            "friday": "יום שישי",
+                                            "saturday": "יום שבת"
+                            }
             }
         },
         "services": {

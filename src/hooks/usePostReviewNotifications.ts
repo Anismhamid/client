@@ -77,10 +77,10 @@ interface Options {
 const notificationRoutes: Record<string, string> = {
     home: path.Home,
     jobs: path.jobs,
-    posts: productsPathes.categories,
+    posts: path.Search,
     myPosts: path.MyAdsDashboard,
     profile: path.Profile,
-    notifications: path.Notifications,
+    notifications: path.Home,
 };
 
 const getNotificationRoute = (screen?: string | null): string | null => {

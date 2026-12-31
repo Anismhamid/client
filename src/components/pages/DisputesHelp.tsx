@@ -677,7 +677,7 @@ const DisputesHelp: FunctionComponent = () => {
                             size='large'
                             startIcon={<ReportProblem />}
                             component={RouterLink}
-                            to='/report'
+                            to='/contact'
                             sx={{
                                 px: 4,
                                 py: 1.5,

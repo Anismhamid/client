@@ -392,14 +392,14 @@ export function setupNotificationNavigation(
                 data?.orderId
             ) {
                 navigate(
-                    `/orders/${data.orderId}`,
+                    '/my-ads-dashboard',
                 );
             } else if (
                 data?.type === 'product' &&
                 data?.productId
             ) {
                 navigate(
-                    `/product/${data.productId}`,
+                    `/posts/${data.productId}`,
                 );
             }
         }) as EventListener,

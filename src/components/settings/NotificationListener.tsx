@@ -36,12 +36,12 @@ const NotificationListener = () => {
                         notification.data?.type === 'order' &&
                         notification.data?.orderId
                     ) {
-                        navigate(`/orders/${notification.data.orderId}`);
+                        navigate('/my-ads-dashboard');
                     } else if (
                         notification.data?.type === 'product' &&
                         notification.data?.productId
                     ) {
-                        navigate(`/product/${notification.data.productId}`);
+                        navigate(`/posts/${notification.data.productId}`);
                     } else if (
                         notification.data?.type === 'profile' &&
                         notification.data?.userId
@@ -63,9 +63,9 @@ const NotificationListener = () => {
             } else if (data?.type === 'chat' && data?.userId) {
                 navigate(`/chat`);
             } else if (data?.type === 'order' && data?.orderId) {
-                navigate(`/orders/${data.orderId}`);
+                navigate('/my-ads-dashboard');
             } else if (data?.type === 'product' && data?.productId) {
-                navigate(`/product/${data.productId}`);
+                navigate(`/posts/${data.productId}`);
             } else if (data?.type === 'profile' && data?.userId) {
                 navigate(`/profile/${data.userId}`);
             }

@@ -1910,7 +1910,7 @@ const PostDetails: FunctionComponent = () => {
                                                                     color: '#128C7E',
                                                                 }}
                                                             >
-                                                                {t('whatsapp')}
+                                                                {t('common.whatsapp')}
                                                             </Button>
                                                         )}
                                                     </Stack>
@@ -2118,7 +2118,7 @@ const PostDetails: FunctionComponent = () => {
                                                         target='_blank'
                                                         rel='noopener noreferrer'
                                                     >
-                                                        {t('whatsapp')}
+                                                        {t('common.whatsapp')}
                                                     </Button>
                                                 )}
                                                 {sellerEmail && (
@@ -2726,7 +2726,7 @@ const PostDetails: FunctionComponent = () => {
                                 href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t('chat.interestedIn')} "${post.product_name}"\n${pageUrl}`)}`}
                                 target='_blank'
                                 rel='noopener noreferrer'
-                                aria-label={t('whatsapp')}
+                                aria-label={t('common.whatsapp')}
                                 sx={{
                                     width: 48,
                                     height: 48,

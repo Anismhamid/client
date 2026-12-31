@@ -269,6 +269,9 @@
     "TrustedOnlineMarketplace": "Trusted online marketplace",
     "showAll": "Show all",
     "online": "Online",
+    "offline": "Offline",
+    "language": "Language",
+    "unknownUser": "Unknown user",
     "saveChanges": "Save changes",
     "hideImage": "Hide",
     "showImage": "Show profile picture",
@@ -1957,6 +1960,36 @@
                 "education": "Education",
                 "beauty": "Beauty",
                 "other": "Other services"
+            },
+            "fields": {
+                            "serviceTitle": "Service Name",
+                            "providerName": "Service Provider Name",
+                            "experienceYears": "Years of Experience",
+                            "priceFrom": "Price From",
+                            "priceTo": "Price To",
+                            "pricingType": "Pricing Type",
+                            "availableDays": "Available Days",
+                            "availableHours": "Available Hours",
+                            "serviceArea": "Service Area",
+                            "emergencyService": "Emergency Service",
+                            "pricingTypeOptions": {
+                                            "fixed": "Fixed Price",
+                                            "negotiable": "Negotiable",
+                                            "hourly": "Per Hour",
+                                            "daily": "Per Day",
+                                            "monthly": "Per Month",
+                                            "perProject": "Per Project",
+                                            "free": "Free"
+                            },
+                            "availableDaysOptions": {
+                                            "sunday": "Sunday",
+                                            "monday": "Monday",
+                                            "tuesday": "Tuesday",
+                                            "wednesday": "Wednesday",
+                                            "thursday": "Thursday",
+                                            "friday": "Friday",
+                                            "saturday": "Saturday"
+                            }
             }
         },
         "services": {
@@ -2044,7 +2077,7 @@
             "title": "Listings under review"
         },
         "pageNotFound": {
-            "title": "Page Not Found | Safqa",
+            "title": "Page Not Found",
             "description": "Sorry, we could not find this page. It may not exist.",
             "heading": "Page Not Found",
             "imageAlt": "An image indicating that the page could not be found",
@@ -2365,7 +2398,7 @@
             "safetyTips": "Tips and safety",
             "resolveDisputes": "Resolve disputes",
 
-            "note": "We commit to responding quickly within 4 hours for every inquiry",
+            "note": "We reply during support hours: Sunday–Thursday 08:00–17:00",
             "thanks": "Thank you for being part of the Safqa community! Here, used listings turn into new opportunities for success",
 
             "backToHome": "Back to home"
@@ -3463,7 +3496,7 @@
     },
     "contactCTA": {
         "title": "We're here to serve you",
-        "description": "Our support team is available around the clock to answer all your questions and provide the best possible shopping experience.",
+        "description": "Our support team is available Sunday–Thursday 08:00–17:00 to answer your questions.",
         "button": "Contact us"
     },
     "postCard": {

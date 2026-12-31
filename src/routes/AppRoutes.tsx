@@ -198,6 +198,9 @@ const EditJob = lazy(() => import('../components/pages/Jobs/EditJob'));
 const PaymentSuccess = lazy(
     () => import('../components/pages/payment/Success'),
 );
+const PaymentCancel = lazy(
+    () => import('../components/pages/payment/Cancel'),
+);
 
 /* =========================================================
  * ADMIN
@@ -542,6 +545,7 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
              * ================================================= */}
 
             <Route path='/payment/success' element={<AuthGuard><PaymentSuccess /></AuthGuard>} />
+            <Route path='/payment/cancel' element={<AuthGuard><PaymentCancel /></AuthGuard>} />
 
             {/* =================================================
              * PASSWORD

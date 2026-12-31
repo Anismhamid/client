@@ -713,9 +713,11 @@ export const changeMyPassword = async (
 
 export const setRecoveryEmail = async (
     recoveryEmail: string,
+    currentPassword?: string,
 ): Promise<string> => {
     const { data } = await api.post(`${usersApi}/recovery-email`, {
         recoveryEmail,
+        currentPassword,
     });
 
     return data.message;
