@@ -44,7 +44,9 @@ import {
     AccessTimeRounded,
     ArrowBack as ArrowBackIcon,
     Comment,
+    ContentCopy as ContentCopyIcon,
     Email,
+    Facebook as FacebookIcon,
     Error as ErrorIcon,
     Home as HomeIcon,
     LocationOn,
@@ -759,8 +761,20 @@ const PostDetails: FunctionComponent = () => {
                     `${post.product_name} - صفقة`
                 }
             />
-            <meta property='og:image' content={post.image?.url || '/d3.png'} />
             <meta property='og:type' content='product' />
+            <meta name='twitter:card' content='summary_large_image' />
+            <meta name='twitter:title' content={post.product_name} />
+            <meta
+                name='twitter:description'
+                content={
+                    post.description?.trim().slice(0, 160) ||
+                    `${post.product_name} - صفقة`
+                }
+            />
+            <meta
+                name='twitter:image'
+                content={post.image?.url ? post.image.url : `${SITE_URL}/d3.png`}
+            />
             <meta
                 property='product:price:amount'
                 content={String(finalPrice || 0)}
@@ -1956,6 +1970,39 @@ const PostDetails: FunctionComponent = () => {
                                                         <ShareIcon aria-hidden='true' />
                                                     </IconButton>
                                                 </span>
+                                            </Tooltip>
+                                            <Tooltip title='واتساب'>
+                                                <IconButton
+                                                    component='a'
+                                                    href={`https://wa.me/?text=${encodeURIComponent(`${post.product_name} - ${finalPrice ? `₪${finalPrice}` : ''}\n${pageUrl}`)}`}
+                                                    target='_blank'
+                                                    rel='noopener noreferrer'
+                                                    aria-label='مشاركة واتساب'
+                                                >
+                                                    <WhatsApp aria-hidden='true' />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title='فيسبوك'>
+                                                <IconButton
+                                                    component='a'
+                                                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
+                                                    target='_blank'
+                                                    rel='noopener noreferrer'
+                                                    aria-label='مشاركة فيسبوك'
+                                                >
+                                                    <FacebookIcon aria-hidden='true' />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title='نسخ الرابط'>
+                                                <IconButton
+                                                    onClick={async () => {
+                                                        await navigator.clipboard.writeText(pageUrl);
+                                                        showSuccess(t('common.product.linkCopied'));
+                                                    }}
+                                                    aria-label='نسخ رابط الإعلان'
+                                                >
+                                                    <ContentCopyIcon aria-hidden='true' />
+                                                </IconButton>
                                             </Tooltip>
                                             {!isOwner && post._id && (
                                                 <ReportButton

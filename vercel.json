@@ -11,7 +11,10 @@
                     "key": "Strict-Transport-Security",
                     "value": "max-age=31536000; includeSubDomains"
                 },
-                { "key": "X-Content-Type-Options", "value": "nosniff" },
+                {
+                    "key": "X-Content-Type-Options",
+                    "value": "nosniff"
+                },
                 {
                     "key": "Referrer-Policy",
                     "value": "strict-origin-when-cross-origin"
@@ -25,16 +28,38 @@
         {
             "source": "/sitemap.xml",
             "headers": [
-                { "key": "Content-Type", "value": "application/xml" },
-                { "key": "Cache-Control", "value": "public, max-age=900" }
+                {
+                    "key": "Content-Type",
+                    "value": "application/xml"
+                },
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=900"
+                }
             ]
         },
         {
             "source": "/robots.txt",
-            "headers": [{ "key": "Content-Type", "value": "text/plain" }]
+            "headers": [
+                {
+                    "key": "Content-Type",
+                    "value": "text/plain"
+                }
+            ]
         }
     ],
     "rewrites": [
+        {
+            "source": "/posts/:path*",
+            "has": [
+                {
+                    "type": "header",
+                    "key": "user-agent",
+                    "value": ".*(facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|LinkedInBot|Slackbot|Discordbot|Googlebot).*"
+                }
+            ],
+            "destination": "https://server-32bo.onrender.com/og/posts/:path*"
+        },
         {
             "source": "/api/:path*",
             "destination": "https://server-32bo.onrender.com/api/:path*"
@@ -55,6 +80,9 @@
             "source": "/sitemap/:path*",
             "destination": "https://server-32bo.onrender.com/sitemap/:path*"
         },
-        { "source": "/(.*)", "destination": "/index.html" }
+        {
+            "source": "/(.*)",
+            "destination": "/index.html"
+        }
     ]
 }

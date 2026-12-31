@@ -31,6 +31,9 @@ import ChipNavigation, {
 const FloatingChats = lazy(
     () => import('./components/pages/chatBox/FloatingChats'),
 );
+const SafqaAssistant = lazy(
+    () => import('./components/assistant/SafqaAssistant'),
+);
 const SpeedDialComponent = lazy(
     () => import('./atoms/productsManage/SpeedDialComponent.tsx'),
 );
@@ -710,6 +713,7 @@ function App() {
             <Suspense fallback={null}>
                 {!isAdminRoute && <SpeedDialComponent />}
                 {!isAdminRoute && <FloatingChats />}
+                {!isAdminRoute && <SafqaAssistant />}
             </Suspense>
 
             <Box
