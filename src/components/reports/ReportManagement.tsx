@@ -849,7 +849,7 @@ const ReportManagement: FunctionComponent = () => {
                                             handleUpdate(
                                                 selectedReport._id,
                                                 'resolved',
-                                                'block',
+                                                'block_user',
                                             )
                                         }
                                     >

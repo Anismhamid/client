@@ -235,7 +235,6 @@ const AdminSendNotification = () => {
                         >
                             <MenuItem value='Client'>المستخدمون</MenuItem>
 
-                            <MenuItem value='delivery'>التوصيل</MenuItem>
 
                             <MenuItem value='Moderator'>المشرفون</MenuItem>
 

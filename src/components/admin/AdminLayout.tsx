@@ -122,6 +122,13 @@ const ADMIN_MENU: AdminMenuItem[] = [
     },
 
     {
+        labelKey: 'admin.jobsTitle',
+        fallbackLabel: 'الوظائف',
+        path: path.AdminJobs,
+        icon: <Work />,
+    },
+
+    {
         labelKey: 'admin.security',
         fallbackLabel: 'الأمان',
         path: path.AdminSecurity,
@@ -157,12 +164,6 @@ const ADMIN_MENU: AdminMenuItem[] = [
         icon: <Notifications />,
     },
 
-    {
-        labelKey: 'admin.jobs',
-        fallbackLabel: 'الوظائف',
-        path: path.AdminJobs,
-        icon: <Work />,
-    },
 
     {
         labelKey: 'admin.settings',
@@ -281,16 +282,16 @@ const AdminLayout = () => {
             items: AdminMenuItem[],
         ): AdminMenuItem | undefined => {
             for (const item of items) {
-                if (item.path !== path.Admin && isPathActive(item.path)) {
-                    return item;
-                }
-
                 if (item.children?.length) {
                     const child = findMenuItem(item.children);
 
                     if (child) {
                         return child;
                     }
+                }
+
+                if (item.path !== path.Admin && isPathActive(item.path)) {
+                    return item;
                 }
             }
 
@@ -419,7 +420,7 @@ const AdminLayout = () => {
 
                         const targetPath =
                             hasChildren && item.path === path.AdminSecurity
-                                ? (item.children?.[0]?.path ?? item.path)
+                                ? (item.children?.[1]?.path ?? item.path)
                                 : item.path;
 
                         return (

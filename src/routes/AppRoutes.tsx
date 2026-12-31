@@ -628,6 +628,8 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
                 {/* /admin/settings */}
 
                 <Route path='settings' element={<AdminSettings />} />
+
+                <Route path='*' element={<Navigate to={path.Admin} replace />} />
             </Route>
 
             {/* =================================================

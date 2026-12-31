@@ -165,7 +165,6 @@ export enum path {
 
     AdminUsers = '/admin/users',
 
-    AdminUserDetails = '/admin/users/:userId',
 
     // ---------------------------------------------------------
     // Posts
@@ -209,7 +208,6 @@ export enum path {
 
     AdminSentNotifications = '/admin/notifications/sent',
 
-    AdminNotificationTemplates = '/admin/notifications/templates',
 
     // ---------------------------------------------------------
     // Jobs Administration
@@ -225,9 +223,7 @@ export enum path {
 
     AdminSettingsRoot = '/admin/settings',
 
-    AdminRoles = '/admin/settings/roles',
 
-    AdminPermissions = '/admin/settings/permissions',
 
     // =========================================================
     // Pages
