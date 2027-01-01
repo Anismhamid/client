@@ -10,12 +10,15 @@ import {
     Avatar,
     alpha,
     Container,
+    Drawer,
     Menu,
     MenuItem,
+    Tooltip,
 } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import ForumTwoToneIcon from '@mui/icons-material/ForumTwoTone';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { m, AnimatePresence } from 'framer-motion';
 import ChatList from './ChatList';
 import handleRTL from '../../../locales/handleRTL';
@@ -26,26 +29,26 @@ import { useUser } from '../../../hooks/useUSer';
 import api from '../../../services/api';
 import { useChat } from '../../../hooks/useChat';
 import { presenceLabel, resolvePresence } from './presence';
-import { useChatWindow } from '../../../context/ChatWindowContext';
 import BlockButton from '../../reports/BlockButton';
 import ReportModal from '../../reports/ReportModal';
 import { BaseUser } from '../../../interfaces/chat/chatUser';
 import ChatSidePanel from './ChatSidePanel';
+import ChatBox from './ChatBox';
 
 const MessagesPage = () => {
     const [selectedUser, setSelectedUser] = useState<BaseUser | null>(null);
     const { t, i18n } = useTranslation();
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const { presence, socketConnected } = useChat();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const { auth } = useUser();
     const dir = handleRTL();
-    const { openChat } = useChatWindow();
     const [optionsAnchor, setOptionsAnchor] = useState<null | HTMLElement>(
         null,
     );
     const [reportOpen, setReportOpen] = useState(false);
+    const [sellerInfoOpen, setSellerInfoOpen] = useState(false);
 
     // Deep link from a message notification: /messages/chat?userId=…
     // (also reached via the /chat and /chat/:userId redirects).
@@ -53,7 +56,12 @@ const MessagesPage = () => {
         searchParams.get('userId') ?? searchParams.get('chatId');
 
     useEffect(() => {
-        if (!deepLinkUserId || !auth?._id) return;
+        if (!deepLinkUserId) {
+            // Browser back from a conversation returns to the list.
+            setSelectedUser(null);
+            return;
+        }
+        if (!auth?._id) return;
         let cancelled = false;
         api.get('/messages/conversations')
             .then(({ data }) => {
@@ -67,7 +75,6 @@ const MessagesPage = () => {
                 );
                 if (conversation?.user?._id) {
                     setSelectedUser(conversation.user);
-                    openChat(conversation.user);
                 }
             })
             .catch((error) =>
@@ -76,17 +83,22 @@ const MessagesPage = () => {
         return () => {
             cancelled = true;
         };
-        // openChat is stable; run once per deep-link target
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [deepLinkUserId, auth?._id]);
 
     const handleSelectChat = useCallback(
         (user: BaseUser) => {
-            openChat(user);
             setSelectedUser(user);
+            // Push the conversation into history so browser/mobile
+            // back returns to the conversation list, not off-page.
+            setSearchParams({ userId: String(user._id) });
         },
-        [openChat],
+        [setSearchParams],
     );
+
+    const handleBackToList = useCallback(() => {
+        setSelectedUser(null);
+        setSearchParams({}, { replace: true });
+    }, [setSearchParams]);
 
     if (!auth?._id) return <Navigate to={path.Login} replace />;
 
@@ -102,8 +114,11 @@ const MessagesPage = () => {
         <Box
             dir={dir}
             sx={{
-                height: '100dvh',
-                minHeight: '100svh',
+                height: {
+                    xs: 'calc(100dvh - 60px)',
+                    md: 'calc(100dvh - 68px)',
+                },
+                minHeight: 0,
                 width: '100%',
                 overflow: 'hidden',
                 bgcolor: 'background.default',
@@ -227,12 +242,8 @@ const MessagesPage = () => {
                                                             ) ||
                                                             'Back to conversations'
                                                         }
-                                                        onClick={() =>
-                                                            setSelectedUser(
-                                                                null,
-                                                            )
-                                                        }
-                                                        size='small'
+                                                        onClick={handleBackToList}
+                                                        sx={{ minWidth: 44, minHeight: 44 }}
                                                     >
                                                         <ArrowBackIosNewIcon />
                                                     </IconButton>
@@ -337,8 +348,21 @@ const MessagesPage = () => {
                                                     </Box>
                                                 </Box>
                                             </Box>
+                                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                            <Tooltip title={t('mainNav.sellerInfo')}>
+                                                <IconButton
+                                                    aria-label={t('mainNav.sellerInfo')}
+                                                    aria-expanded={sellerInfoOpen}
+                                                    onClick={() =>
+                                                        setSellerInfoOpen((v) => !v)
+                                                    }
+                                                    sx={{ minWidth: 44, minHeight: 44 }}
+                                                >
+                                                    <InfoOutlinedIcon />
+                                                </IconButton>
+                                            </Tooltip>
                                             <IconButton
-                                                sx={{ display: 'block' }}
+                                                sx={{ display: 'block', minWidth: 44, minHeight: 44 }}
                                                 aria-label={
                                                     t('messages.options') ||
                                                     'Conversation options'
@@ -352,6 +376,7 @@ const MessagesPage = () => {
                                             >
                                                 <MoreVertIcon />
                                             </IconButton>
+                                            </Box>
                                             <Menu
                                                 anchorEl={optionsAnchor}
                                                 open={Boolean(optionsAnchor)}
@@ -393,8 +418,66 @@ const MessagesPage = () => {
                                             />
                                         </Box>
 
-                                        {/* Seller info panel (chat itself is the floating window) */}
-                                        <ChatSidePanel user={selectedUser} />
+                                        {/* The conversation itself, embedded
+                                            in the page centre. Seller info /
+                                            safety tips are a collapsible side
+                                            column on desktop and a bottom
+                                            drawer on mobile, so they never
+                                            cover the messages. */}
+                                        <Box
+                                            sx={{
+                                                flex: 1,
+                                                minHeight: 0,
+                                                display: 'flex',
+                                                alignItems: 'stretch',
+                                            }}
+                                        >
+                                            <Box
+                                                sx={{
+                                                    flex: 1,
+                                                    minWidth: 0,
+                                                    minHeight: 0,
+                                                }}
+                                            >
+                                                <ChatBox
+                                                    currentUser={currentUser}
+                                                    otherUser={selectedUser}
+                                                />
+                                            </Box>
+                                            {sellerInfoOpen && !isMobile && (
+                                                <Box
+                                                    sx={{
+                                                        width: 320,
+                                                        flexShrink: 0,
+                                                        minHeight: 0,
+                                                        display: 'flex',
+                                                        borderInlineStart: '1px solid',
+                                                        borderColor: 'divider',
+                                                    }}
+                                                >
+                                                    <ChatSidePanel user={selectedUser} />
+                                                </Box>
+                                            )}
+                                        </Box>
+                                        <Drawer
+                                            anchor='bottom'
+                                            open={sellerInfoOpen && isMobile}
+                                            onClose={() => setSellerInfoOpen(false)}
+                                            slotProps={{
+                                                paper: {
+                                                    sx: {
+                                                        maxHeight: '82dvh',
+                                                        borderStartStartRadius: 24,
+                                                        borderStartEndRadius: 24,
+                                                        pb: 'env(safe-area-inset-bottom)',
+                                                    },
+                                                },
+                                            }}
+                                        >
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                                                <ChatSidePanel user={selectedUser} />
+                                            </Box>
+                                        </Drawer>
                                     </m.div>
                                 </AnimatePresence>
                             ) : (
