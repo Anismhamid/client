@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -117,7 +117,38 @@ export default function SafqaAssistant() {
     const [open, setOpen] = useState(false);
     const [input, setInput] = useState('');
     const [msgs, setMsgs] = useState<Msg[]>([]);
+    const [overlayOpen, setOverlayOpen] = useState(false);
     const dir = lang === 'en' ? 'ltr' : 'rtl';
+
+    // Hide the floating assistant while any sheet / drawer / dialog /
+    // menu is open (all render as an MUI Modal), so it never covers
+    // clickable content inside them — e.g. the categories sheet.
+    useEffect(() => {
+        let raf = 0;
+        const check = () => {
+            raf = 0;
+            const found = Boolean(
+                document.querySelector('.MuiModal-root:not(.MuiModal-hidden)'),
+            );
+            setOverlayOpen(found);
+            if (found) setOpen(false);
+        };
+        const schedule = () => {
+            if (!raf) raf = requestAnimationFrame(check);
+        };
+        check();
+        const observer = new MutationObserver(schedule);
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class'],
+        });
+        return () => {
+            observer.disconnect();
+            if (raf) cancelAnimationFrame(raf);
+        };
+    }, []);
 
     const answer = (faq: Faq) => {
         setMsgs((m) => [...m,
@@ -152,8 +183,12 @@ export default function SafqaAssistant() {
 
     const shown = useMemo(() => msgs, [msgs]);
 
+    if (overlayOpen) return null;
+
     return (
-        <Box sx={{ position: 'fixed', bottom: { xs: 'calc(76px + env(safe-area-inset-bottom))', md: 24 }, insetInlineEnd: 16, zIndex: 1250 }} dir={dir}>
+        // zIndex stays below MUI drawers (1200) and the mobile bottom
+        // bar (1200) as a second guard against covering overlays.
+        <Box sx={{ position: 'fixed', bottom: { xs: 'calc(76px + env(safe-area-inset-bottom))', md: 24 }, insetInlineEnd: 16, zIndex: 1190 }} dir={dir}>
             {open && (
                 <Paper elevation={8} sx={{ width: { xs: 'calc(100vw - 32px)', sm: 360 }, maxWidth: 360, mb: 1.5, borderRadius: 3, overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '70vh' }}>
                     <Stack direction='row' alignItems='center' justifyContent='space-between' sx={{ px: 2, py: 1.25, background: 'linear-gradient(135deg,#b7791f,#d99a2b)', color: '#fff' }}>
