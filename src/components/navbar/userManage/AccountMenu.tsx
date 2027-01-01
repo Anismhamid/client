@@ -17,7 +17,9 @@ import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import BlockIcon from '@mui/icons-material/Block';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import LogoutIcon from '@mui/icons-material/Logout';
-import EmailIcon from '@mui/icons-material/Email';
+import DeleteSharpIcon from '@mui/icons-material/DeleteSharp';
+import CampaignIcon from '@mui/icons-material/Campaign';
+import ListIcon from '@mui/icons-material/List';
 import { useUser } from '../../../hooks/useUSer';
 
 interface AccountMenuProps {
@@ -75,6 +77,7 @@ const AccountMenu: FunctionComponent<AccountMenuProps> = ({ logout }) => {
 
     const menuItemSx = () => ({
         py: 1.25,
+        minHeight: 44,
         px: 2,
         gap: 0,
         transition: 'all 0.2s',
@@ -278,26 +281,9 @@ const AccountMenu: FunctionComponent<AccountMenuProps> = ({ logout }) => {
                         {getRoleLabel()}
                     </Typography>,
                 ]}
-                {isAdmin && (
+                {isPrivileged && (
                     <MenuItem
-                        onClick={() => navigateTo(path.Messages)}
-                        sx={menuItemSx()}
-                    >
-                        <ListItemIcon sx={{ minWidth: 36 }}>
-                            <EmailIcon
-                                aria-hidden='true'
-                                sx={{ fontSize: 20, color: 'text.secondary' }}
-                            />
-                        </ListItemIcon>
-                        <Typography variant='body2'>
-                            {t('accountMenu.messages') || 'Messages'}
-                        </Typography>
-                    </MenuItem>
-                )}
-
-                {isAdmin && (
-                    <MenuItem
-                        onClick={() => navigateTo(path.WebsiteAdmins)}
+                        onClick={() => navigateTo(path.Admin)}
                         sx={menuItemSx()}
                     >
                         <ListItemIcon sx={{ minWidth: 36 }}>
@@ -307,8 +293,7 @@ const AccountMenu: FunctionComponent<AccountMenuProps> = ({ logout }) => {
                             />
                         </ListItemIcon>
                         <Typography variant='body2'>
-                            {t('accountMenu.storeStatistics') ||
-                                'Store Statistics'}
+                            {t('mainNav.admin')}
                         </Typography>
                     </MenuItem>
                 )}
@@ -326,7 +311,7 @@ const AccountMenu: FunctionComponent<AccountMenuProps> = ({ logout }) => {
                     title={t('ads.createAdDescription') || ''}
                 >
                     <ListItemIcon sx={{ minWidth: 36 }}>
-                        <DashboardIcon
+                        <CampaignIcon
                             aria-hidden='true'
                             sx={{ fontSize: 20, color: 'text.secondary' }}
                         />
@@ -341,7 +326,7 @@ const AccountMenu: FunctionComponent<AccountMenuProps> = ({ logout }) => {
                     sx={menuItemSx()}
                 >
                     <ListItemIcon sx={{ minWidth: 36 }}>
-                        <DashboardIcon
+                        <ListIcon
                             aria-hidden='true'
                             sx={{ fontSize: 20, color: 'text.secondary' }}
                         />
@@ -350,22 +335,28 @@ const AccountMenu: FunctionComponent<AccountMenuProps> = ({ logout }) => {
                         {t('ads.dashboard') || 'Ads Dashboard'}
                     </Typography>
                 </MenuItem>
-                {isAdmin && (
-                    <MenuItem
-                        onClick={() => navigateTo(path.PendingPosts)}
-                        sx={menuItemSx()}
-                    >
-                        <ListItemIcon sx={{ minWidth: 36 }}>
-                            <DashboardIcon
-                                aria-hidden='true'
-                                sx={{ fontSize: 20, color: 'text.secondary' }}
-                            />
-                        </ListItemIcon>
-                        <Typography variant='body2'>
-                            {t('pages.pending.title', 'المنشورات قيد المراجعة')}
-                        </Typography>
-                    </MenuItem>
-                )}
+                {/* Danger zone */}
+                <Divider />
+                <Typography
+                    variant='caption'
+                    sx={{ ...sectionTitleSx, color: 'error.main' }}
+                >
+                    {t('mainNav.dangerZone')}
+                </Typography>
+                <MenuItem
+                    onClick={() => navigateTo(path.DeleteAccount)}
+                    sx={menuItemSx()}
+                >
+                    <ListItemIcon sx={{ minWidth: 36 }}>
+                        <DeleteSharpIcon
+                            aria-hidden='true'
+                            sx={{ fontSize: 20, color: 'error.main' }}
+                        />
+                    </ListItemIcon>
+                    <Typography variant='body2' sx={{ color: 'error.main' }}>
+                        {t('pages.deleteAccount.title')}
+                    </Typography>
+                </MenuItem>
 
                 {/* Logout */}
                 <Divider />

@@ -63,6 +63,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import PriceInsightsCard from '../../../components/market/PriceInsightsCard';
 import {
     getAiListingSuggestion,
+    getKnownCities,
     type ListingSuggestion,
 } from '../../../services/marketInsights';
 
@@ -1043,6 +1044,56 @@ const suggestionPriceRange = (
     return Number.isFinite(min) && Number.isFinite(max) ? { min, max } : null;
 };
 
+const CityField = memo(function CityField({
+    value,
+    error,
+    onChange,
+    onBlur,
+}: {
+    value: string;
+    error?: string;
+    onChange: (city: string) => void;
+    onBlur: () => void;
+}) {
+    const { t } = useTranslation();
+    const [cities, setCities] = useState<string[]>([]);
+    useEffect(() => {
+        let cancelled = false;
+        getKnownCities()
+            .then((known) => {
+                if (!cancelled) setCities(known.map((c) => c.name));
+            })
+            .catch(() => undefined);
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+    return (
+        <Autocomplete
+            freeSolo
+            options={cities}
+            value={value}
+            onChange={(_, next) => onChange(next ?? '')}
+            onInputChange={(_, next, reason) => {
+                if (reason === 'input' || reason === 'clear') onChange(next);
+            }}
+            onBlur={onBlur}
+            renderInput={(params) => (
+                <TextField
+                    {...params}
+                    label={`${t('mainNav.city')} *`}
+                    helperText={error || t('mainNav.cityHint')}
+                    error={Boolean(error)}
+                    inputProps={{
+                        ...params.inputProps,
+                        'aria-label': t('mainNav.city'),
+                    }}
+                />
+            )}
+        />
+    );
+});
+
 // ═══════════════════════════════════════════════════════════════════════════
 const PostForm: FunctionComponent<PostFormProps> = ({
     formik,
@@ -1355,7 +1406,7 @@ const PostForm: FunctionComponent<PostFormProps> = ({
     // ─── Wizard logic ───────────────────────────────────────────────────────
     const stepFields = useMemo<string[][]>(
         () => [
-            ['product_name', 'image'],
+            ['product_name', 'image', 'location'],
             ['category', 'subcategory', ...dynamicFields.map((f) => f.name)],
             ['price', 'description', 'discount'],
         ],
@@ -1435,6 +1486,20 @@ const PostForm: FunctionComponent<PostFormProps> = ({
         />
     );
 
+    // Explicit listing city: it used to be silently inherited from
+    // the seller profile, so a listing in another city showed (and
+    // mapped) in the wrong place. Known cities are suggested;
+    // free text stays allowed and is shown in "nearby" as an
+    // unknown-city listing instead of disappearing.
+    const cityField = (
+        <CityField
+            value={formik.values.location || ''}
+            error={getError(formik.touched.location, formik.errors.location)}
+            onChange={(city) => setFieldValue('location', city)}
+            onBlur={() => formik.setFieldTouched('location', true)}
+        />
+    );
+
     const priceField = showGeneralPrice ? (
         <FormTextField
             type='number'
@@ -1470,6 +1535,7 @@ const PostForm: FunctionComponent<PostFormProps> = ({
             label={t('modals.addProductModal.productName')}
         >
             {nameField}
+            {cityField}
             {!wizard && priceField}
             {!wizard && priceInsights}
         </Section>

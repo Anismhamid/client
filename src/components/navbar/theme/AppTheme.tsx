@@ -24,6 +24,8 @@ import {
     Menu,
     MenuItem,
     PaletteMode,
+    TextField,
+    InputAdornment,
     Toolbar,
     Tooltip,
     Typography,
@@ -33,7 +35,6 @@ import {
 import { alpha, styled } from '@mui/material/styles';
 
 import {
-    generatePath,
     Link,
     NavLink,
     useLocation,
@@ -45,18 +46,13 @@ import Brightness7Icon from '@mui/icons-material/Brightness7';
 import MenuIcon from '@mui/icons-material/Menu';
 import HomeIcon from '@mui/icons-material/Home';
 import FavoriteIcon from '@mui/icons-material/Favorite';
-import InfoIcon from '@mui/icons-material/Info';
-import ContactIcon from '@mui/icons-material/ContactMail';
-import ListIcon from '@mui/icons-material/List';
-import HelpIcon from '@mui/icons-material/Help';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import DeleteSharpIcon from '@mui/icons-material/DeleteSharp';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import PlaceIcon from '@mui/icons-material/Place';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import MailIcon from '@mui/icons-material/Mail';
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -77,6 +73,7 @@ import SafqaLogo from '../../../atoms/SafqaLogo';
 import { useChat } from '../../../hooks/useChat';
 import { AppNotifications } from '../../../interfaces/Notification';
 import { useNotifications } from '../../../context/NotificationContext';
+import { openCreatePost } from '../../../helpers/openCreatePost';
 
 const AccountMenu = lazy(() => import('../userManage/AccountMenu'));
 const MobileDrawer = lazy(() => import('./MobileDrawer'));
@@ -93,6 +90,7 @@ const StyledNavLink = styled(NavLink)(({ theme }) => ({
     alignItems: 'center',
     gap: 6,
     padding: '8px 12px',
+    minHeight: 44,
     borderRadius: 10,
     textDecoration: 'none',
     // FIX: Darkened text color to ensure contrast on white/grey background
@@ -177,14 +175,13 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
 
     const [notificationAnchor, setNotificationAnchor] =
         useState<null | HTMLElement>(null);
-    const [moreAnchor, setMoreAnchor] = useState<null | HTMLElement>(null);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
     const [expandedMobileMenu, setExpandedMobileMenu] = useState<
         string | false
     >(false);
 
     const isAdmin = auth?.role === RoleType.Admin;
-    const isStaff = isAdmin || auth?.role === RoleType.Moderator;
 
     // FIX: Ensure icon buttons have sufficient contrast
     const iconBtnSx = {
@@ -552,12 +549,6 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
 
     const handleDrawerToggle = () => setMobileOpen((v) => !v);
 
-    const myListingsPath = auth?.slug
-        ? generatePath(path.CustomerProfile, {
-              slug: encodeURIComponent(auth.slug),
-          })
-        : '';
-
     /* ========================= RENDER ========================= */
 
     return (
@@ -720,48 +711,47 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                     }
                                 />
                             </li>
-                            {auth?._id && (
-                                <li>
-                                    <NavItem
-                                        to={path.Favorite}
-                                        label={t('favorites') || 'المفضلة'}
-                                        icon={
-                                            <FavoriteIcon
-                                                sx={{ fontSize: 22 }}
-                                            />
-                                        }
-                                    />
-                                </li>
-                            )}
-                            {isLoggedIn && myListingsPath && (
-                                <li>
-                                    <NavItem
-                                        to={myListingsPath}
-                                        label={
-                                            t('footer.myListings') || 'إعلاناتي'
-                                        }
-                                        icon={
-                                            <ListIcon sx={{ fontSize: 22 }} />
-                                        }
-                                    />
-                                </li>
-                            )}
-                            {isStaff && (
-                                <li>
-                                    <NavItem
-                                        to={path.UsersManagement}
-                                        label={t('users-management')}
-                                        icon={
-                                            <DashboardIcon
-                                                sx={{ fontSize: 22 }}
-                                            />
-                                        }
-                                    />
-                                </li>
-                            )}
                         </Box>
 
-                        <Box sx={{ flexGrow: 1 }} />
+                        {/* ───── CENTER SEARCH (desktop) ───── */}
+                        <Box
+                            component='form'
+                            role='search'
+                            onSubmit={(e: React.FormEvent) => {
+                                e.preventDefault();
+                                const q = searchQuery.trim();
+                                navigate(
+                                    q
+                                        ? `${path.Search}?q=${encodeURIComponent(q)}`
+                                        : path.Search,
+                                );
+                            }}
+                            sx={{
+                                display: { xs: 'none', md: 'flex' },
+                                flexGrow: 1,
+                                justifyContent: 'center',
+                                px: 2,
+                                minWidth: 0,
+                            }}
+                        >
+                            <TextField
+                                size='small'
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder={t('mainNav.searchPlaceholder')}
+                                inputProps={{ 'aria-label': t('mainNav.search') }}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position='start'>
+                                            <SearchIcon fontSize='small' />
+                                        </InputAdornment>
+                                    ),
+                                    sx: { borderRadius: '999px', minHeight: 44 },
+                                }}
+                                sx={{ width: '100%', maxWidth: 460 }}
+                            />
+                        </Box>
+                        <Box sx={{ flexGrow: { xs: 1, md: 0 } }} />
 
                         {/* ───── END ───── */}
                         <Box
@@ -772,8 +762,33 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                 flexShrink: 0,
                             }}
                         >
+                            {/* Mobile top bar stays light:
+                                hamburger + logo + search + notifications.
+                                Messages/account live in the bottom bar. */}
+                            <IconButton
+                                aria-label={t('mainNav.search')}
+                                onClick={() => navigate(path.Search)}
+                                sx={{ ...iconBtnSx, display: { xs: 'flex', md: 'none' }, minWidth: 44, minHeight: 44 }}
+                            >
+                                <SearchIcon />
+                            </IconButton>
+                            <Button
+                                variant='contained'
+                                startIcon={<AddIcon />}
+                                onClick={openCreatePost}
+                                sx={{
+                                    display: { xs: 'none', md: 'inline-flex' },
+                                    minHeight: 44,
+                                    borderRadius: '999px',
+                                    fontWeight: 800,
+                                    whiteSpace: 'nowrap',
+                                }}
+                            >
+                                {t('mainNav.publish')}
+                            </Button>
                             {isLoggedIn && (
                                 <>
+                                    <Box sx={{ display: { xs: 'none', md: 'block' } }}>
                                     <NavItem
                                         to={path.MessagesPage}
                                         label={
@@ -785,6 +800,7 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                                             <MailIcon sx={{ fontSize: 22 }} />
                                         }
                                     />
+                                    </Box>
 
                                     <Tooltip
                                         title={t(
@@ -856,23 +872,11 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
 
                                     <LanguageSwitcher />
 
-                                    <Tooltip title={t('more', 'المزيد')}>
-                                        <IconButton
-                                            onClick={(e) =>
-                                                setMoreAnchor(e.currentTarget)
-                                            }
-                                            aria-label={t('more', 'المزيد')}
-                                            aria-haspopup='menu'
-                                            sx={iconBtnSx}
-                                        >
-                                            <MoreHorizIcon />
-                                        </IconButton>
-                                    </Tooltip>
                                 </>
                             )}
 
                             <Suspense fallback={null}>
-                                <Box sx={{ ms: 0.5 }}>
+                                <Box sx={{ ms: 0.5, display: { xs: 'none', md: 'block' } }}>
                                     {!isLoggedIn ? (
                                         <Button
                                             variant='contained'
@@ -919,74 +923,6 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                     <img width={100} src='/logoalmasar.webp' alt='بلدتنا' />
                 </NavLink>
             </Box> */}
-
-            {/* ───── MORE MENU (الروابط الثانوية) ───── */}
-            <Menu
-                anchorEl={moreAnchor}
-                open={Boolean(moreAnchor)}
-                onClose={() => setMoreAnchor(null)}
-                dir={dir}
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: dir === 'rtl' ? 'left' : 'right',
-                }}
-                transformOrigin={{
-                    vertical: 'top',
-                    horizontal: dir === 'rtl' ? 'left' : 'right',
-                }}
-                slotProps={{
-                    paper: {
-                        sx: { borderRadius: 3, minWidth: 220, mt: 1 },
-                    },
-                }}
-            >
-                <MenuItem
-                    component={Link}
-                    to={path.About}
-                    onClick={() => setMoreAnchor(null)}
-                >
-                    <ListItemIcon>
-                        <InfoIcon fontSize='small' />
-                    </ListItemIcon>
-                    {t('links.about')}
-                </MenuItem>
-                <MenuItem
-                    component={Link}
-                    to={path.Contact}
-                    onClick={() => setMoreAnchor(null)}
-                >
-                    <ListItemIcon>
-                        <ContactIcon fontSize='small' />
-                    </ListItemIcon>
-                    {t('links.contact')}
-                </MenuItem>
-                <MenuItem
-                    component={Link}
-                    to={path.SellingHelp}
-                    onClick={() => setMoreAnchor(null)}
-                >
-                    <ListItemIcon>
-                        <HelpIcon fontSize='small' />
-                    </ListItemIcon>
-                    {t('help')}
-                </MenuItem>
-
-                {isLoggedIn && <Divider />}
-
-                {isLoggedIn && (
-                    <MenuItem
-                        component={Link}
-                        to={path.DeleteAccount}
-                        onClick={() => setMoreAnchor(null)}
-                        sx={{ color: 'error.main' }}
-                    >
-                        <ListItemIcon>
-                            <DeleteSharpIcon fontSize='small' color='error' />
-                        </ListItemIcon>
-                        {t('pages.deleteAccount.title')}
-                    </MenuItem>
-                )}
-            </Menu>
 
             {notificationMenu}
 

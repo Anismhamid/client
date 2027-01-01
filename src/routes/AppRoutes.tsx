@@ -152,8 +152,6 @@ const PendingPosts = lazy(() => import('../components/PendingPosts'));
  * CHAT
  * ========================================================= */
 
-const Messages = lazy(() => import('../components/settings/Messages'));
-
 const ChatBoxWrapper = lazy(
     () => import('../components/pages/chatBox/ChatBoxWrapper'),
 );
@@ -470,7 +468,10 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
              * CHAT
              * ================================================= */}
 
-            <Route path={path.Messages} element={<AuthGuard><Messages /></AuthGuard>} />
+            <Route
+                path={path.Messages}
+                element={<Navigate to={path.MessagesPage} replace />}
+            />
 
             {/* /chat and /chat/:userId — message-notification destination.
                 ChatBoxWrapper redirects into the messages page (opening

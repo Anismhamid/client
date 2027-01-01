@@ -70,7 +70,7 @@ const useAddPostFormik = (
                     ),
                 sale: yup.boolean(),
                 discount: yup.number(),
-                location: yup.string(),
+                location: yup.string().trim().required(t('mainNav.cityRequired')),
             }),
         [t],
     );

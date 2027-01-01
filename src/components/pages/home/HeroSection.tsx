@@ -1,20 +1,13 @@
 // components/home/HeroSection.tsx
 import { Box, Button, ButtonBase, Stack, Typography, alpha, useTheme } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
-import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
-import HandymanOutlinedIcon from '@mui/icons-material/HandymanOutlined';
-import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
-import PhoneIphoneOutlinedIcon from '@mui/icons-material/PhoneIphoneOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import StarOutlineRoundedIcon from '@mui/icons-material/StarOutlineRounded';
-import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import { ArticleOutlined } from '@mui/icons-material';
 import { m } from 'framer-motion';
@@ -23,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { useUser } from '../../../hooks/useUSer';
 import handleRTL from '../../../locales/handleRTL';
-import { path, productsPathes } from '../../../routes/routes';
+import { path } from '../../../routes/routes';
 import AISearch from '../../../atoms/AISearch';
 import { BRAND } from '../../navbar/theme/brand';
 
@@ -36,25 +29,6 @@ const fadeUp = (delay = 0) => ({
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.5, delay },
 });
-
-const CATEGORY_SHORTCUTS = [
-    { to: productsPathes.cars, icon: DirectionsCarOutlinedIcon, key: 'categories.Cars.label', fallback: 'سيارات', bg: '#f7e7bd', color: '#8a6508' },
-    { to: productsPathes.realEstate, icon: ApartmentOutlinedIcon, key: 'categories.RealEstate.label', fallback: 'عقارات', bg: '#dcead8', color: '#3f6b3a' },
-    { to: '/category/Electronics/smartphones', icon: PhoneIphoneOutlinedIcon, key: 'hero.modern.phones', fallback: 'هواتف', bg: '#e4ddf5', color: '#5b4a8a' },
-    { to: productsPathes.furniture, icon: ChairOutlinedIcon, key: 'categories.Furniture.label', fallback: 'أثاث', bg: '#f6ddc8', color: '#8a4b1f' },
-    { to: path.jobs, icon: WorkOutlineOutlinedIcon, key: 'common.tabs.jobs', fallback: 'وظائف', bg: '#d9e8f5', color: '#315f86' },
-    // No dedicated public shops route exists yet; featured ads is where
-    // businesses promote their listings, so the shops tile lands there.
-    { to: path.FeaturedAds, icon: StorefrontOutlinedIcon, key: 'hero.modern.shops', fallback: 'محلات', bg: '#f8d9dc', color: '#8a3a44' },
-    { to: productsPathes.Services, icon: HandymanOutlinedIcon, key: 'categories.Services.label', fallback: 'خدمات', bg: '#d8eee7', color: '#2f6b5c' },
-    { to: path.DiscountsAndOffers, icon: LocalOfferOutlinedIcon, key: 'hero.modern.offers', fallback: 'عروض', bg: '#fbe7b8', color: '#8a6508' },
-];
-
-const FLOATING_CARDS = [
-    { to: productsPathes.cars, icon: DirectionsCarOutlinedIcon, key: 'categories.Cars.label', fallback: 'سيارات', top: '6%', insetInlineStart: '0%' },
-    { to: productsPathes.realEstate, icon: ApartmentOutlinedIcon, key: 'categories.RealEstate.label', fallback: 'عقارات', top: '34%', insetInlineEnd: '0%' },
-    { to: path.jobs, icon: WorkOutlineOutlinedIcon, key: 'common.tabs.jobs', fallback: 'وظائف', bottom: '8%', insetInlineStart: '4%' },
-];
 
 const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
     const { isLoggedIn } = useUser();
@@ -288,69 +262,8 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
                                     {t('hero.modern.freeBadge', { defaultValue: 'مجاني 100٪' })}
                                 </Typography>
                             </Box>
-                            {FLOATING_CARDS.map(({ to, icon: Icon, key, fallback, ...pos }) => (
-                                <ButtonBase
-                                    key={to + fallback}
-                                    component={RouterLink}
-                                    to={to}
-                                    aria-label={t(key, { defaultValue: fallback })}
-                                    sx={{
-                                        display: { xs: 'none', md: 'flex' },
-                                        position: 'absolute', zIndex: 2, ...pos,
-                                        alignItems: 'center', gap: 1, px: 1.75, py: 1.1, minHeight: 48,
-                                        borderRadius: '16px', fontWeight: 900, color: ink,
-                                        bgcolor: dark ? 'rgba(34,29,24,0.94)' : 'rgba(255,255,255,0.94)',
-                                        border: `1px solid ${alpha(BRAND.gold, 0.3)}`,
-                                        boxShadow: `0 16px 34px -18px ${alpha('#8B4513', 0.55)}`,
-                                        transition: 'transform 180ms ease, box-shadow 180ms ease',
-                                        '&:hover': { transform: 'translateY(-3px)' },
-                                        '&.Mui-focusVisible': { outline: `3px solid ${BRAND.gold}`, outlineOffset: 3 },
-                                    }}
-                                >
-                                    <Icon sx={{ color: BRAND.gold, fontSize: 24 }} />
-                                    {t(key, { defaultValue: fallback })}
-                                </ButtonBase>
-                            ))}
                         </Box>
                     </m.div>
-                </Box>
-
-                {/* Category shortcuts */}
-                <Box
-                    component='nav'
-                    aria-label={t('categories.title', { defaultValue: 'الفئات' })}
-                    sx={{
-                        mt: { xs: 2.5, md: 4 }, p: { xs: 1.25, sm: 2 },
-                        borderRadius: '24px',
-                        bgcolor: dark ? 'rgba(30,26,21,0.88)' : 'rgba(255,255,255,0.9)',
-                        border: `1px solid ${alpha(BRAND.gold, dark ? 0.3 : 0.22)}`,
-                        boxShadow: `0 20px 45px -30px ${alpha('#8B4513', 0.5)}`,
-                    }}
-                >
-                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(4, minmax(0,1fr))', lg: 'repeat(8, minmax(0,1fr))' }, gap: { xs: 0.75, sm: 1.25 } }}>
-                        {CATEGORY_SHORTCUTS.map(({ to, icon: Icon, key, fallback, bg, color }) => (
-                            <ButtonBase
-                                key={fallback}
-                                component={RouterLink}
-                                to={to}
-                                aria-label={t(key, { defaultValue: fallback })}
-                                sx={{
-                                    minWidth: 0, minHeight: { xs: 82, sm: 96 }, px: 0.5, py: 1.25,
-                                    flexDirection: 'column', gap: 0.9, borderRadius: '18px', color: ink,
-                                    transition: 'background-color 180ms ease, transform 180ms ease',
-                                    '&:hover': { bgcolor: alpha(BRAND.gold, dark ? 0.14 : 0.09), transform: 'translateY(-2px)' },
-                                    '&.Mui-focusVisible': { outline: `3px solid ${BRAND.gold}`, outlineOffset: 2 },
-                                }}
-                            >
-                                <Box sx={{ width: { xs: 48, sm: 56 }, height: { xs: 48, sm: 56 }, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: dark ? alpha(color, 0.28) : bg, color: dark ? '#f5d48a' : color }}>
-                                    <Icon sx={{ fontSize: { xs: 25, sm: 29 } }} />
-                                </Box>
-                                <Typography sx={{ fontWeight: 800, fontSize: { xs: '0.78rem', sm: '0.88rem' }, lineHeight: 1.3, textAlign: 'center', overflowWrap: 'anywhere' }}>
-                                    {t(key, { defaultValue: fallback })}
-                                </Typography>
-                            </ButtonBase>
-                        ))}
-                    </Box>
                 </Box>
 
                 {/* Feature strip */}

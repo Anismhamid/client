@@ -53,6 +53,7 @@ const validationSchema = yup.object({
     type: yup.string().required(),
     price: yup.number().required(),
     description: yup.string().min(2).max(500),
+    location: yup.string().trim().required(),
     image: yup
         .object({
             url: yup.string().required().url(),

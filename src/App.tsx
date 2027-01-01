@@ -23,19 +23,14 @@ import EmailVerificationBanner from './components/settings/EmailVerificationBann
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { BRAND } from './components/navbar/theme/brand.ts';
-import ChipNavigation, {
-    CATEGORY_NAV_COLLAPSED_WIDTH,
-    CATEGORY_NAV_WIDTH,
-} from './components/navbar/ChepNavigation.tsx';
+import MobileBottomNav from './components/navbar/MobileBottomNav.tsx';
+import CreatePostHost from './atoms/productsManage/CreatePostHost.tsx';
 
 const FloatingChats = lazy(
     () => import('./components/pages/chatBox/FloatingChats'),
 );
 const SafqaAssistant = lazy(
     () => import('./components/assistant/SafqaAssistant'),
-);
-const SpeedDialComponent = lazy(
-    () => import('./atoms/productsManage/SpeedDialComponent.tsx'),
 );
 
 const api = import.meta.env.VITE_API_URL;
@@ -62,21 +57,22 @@ function App() {
     }, []);
 
     const [mode, setMode] = useState<PaletteMode>(getInitialMode);
-    const [categoryNavigationOpen, setCategoryNavigationOpen] = useState(false);
     const diriction = handleRTL();
     const isAdminRoute = pathname.startsWith('/admin');
-    const hideCategoryNavigation =
-        isAdminRoute ||
+    const isAuthRoute =
         pathname === '/login' ||
         pathname === '/register' ||
         pathname === '/password-recover' ||
         pathname.startsWith('/reset-password/') ||
         pathname.startsWith('/verify-email/');
-    const categoryNavigationOffset = hideCategoryNavigation
-        ? 0
-        : categoryNavigationOpen
-          ? CATEGORY_NAV_WIDTH
-          : CATEGORY_NAV_COLLAPSED_WIDTH;
+    const isConversationRoute =
+        pathname.startsWith('/messages/chat') ||
+        pathname === '/chat' ||
+        pathname.startsWith('/chat/');
+    // The mobile bottom bar is the primary navigation; it steps
+    // aside on admin/auth screens and inside a conversation, where
+    // the chat itself owns the screen (back returns to the list).
+    const showBottomNav = !isAdminRoute && !isAuthRoute && !isConversationRoute;
 
     useEffect(() => {
         localStorage.setItem('theme', mode);
@@ -277,7 +273,7 @@ function App() {
                                     : 'rgba(184,134,11,0.08)',
                             },
                         },
-                        sizeSmall: { minHeight: 38, paddingInline: 14 },
+                        sizeSmall: { minHeight: 44, paddingInline: 14 },
                         sizeLarge: { minHeight: 52, paddingInline: 26 },
                     },
                 },
@@ -443,7 +439,7 @@ function App() {
                 MuiChip: {
                     styleOverrides: {
                         root: {
-                            minHeight: 36,
+                            minHeight: 44,
                             borderRadius: BRAND.radius.pill,
                             fontWeight: 700,
                             borderColor,
@@ -555,8 +551,8 @@ function App() {
                 MuiPaginationItem: {
                     styleOverrides: {
                         root: {
-                            minWidth: 42,
-                            minHeight: 42,
+                            minWidth: 44,
+                            minHeight: 44,
                             borderRadius: BRAND.radius.sm,
                             fontWeight: 750,
                             '&.Mui-selected': {
@@ -707,23 +703,26 @@ function App() {
                 pauseOnHover
                 theme={mode}
             />
-            <Theme mode={mode} setMode={setMode} />
+            {/* Admin has its own header; the main navbar must not
+                stack above it. */}
+            {!isAdminRoute && <Theme mode={mode} setMode={setMode} />}
             {!isAdminRoute && <EmailVerificationBanner />}
 
             <Suspense fallback={null}>
-                {!isAdminRoute && <SpeedDialComponent />}
-                {!isAdminRoute && <FloatingChats />}
-                {!isAdminRoute && <SafqaAssistant />}
+                {!isAdminRoute && !isConversationRoute && <FloatingChats />}
+                {!isAdminRoute && !isConversationRoute && <SafqaAssistant />}
             </Suspense>
+            {!isAdminRoute && <CreatePostHost />}
+            {showBottomNav && <MobileBottomNav />}
 
             <Box
                 sx={{
                     minWidth: 0,
-                    marginInlineEnd: {
-                        xs: 0,
-                        md: `${categoryNavigationOffset}px`,
-                    },
-                    transition: 'margin-inline-end 220ms ease',
+                    // Room for the mobile bottom bar so it never
+                    // covers the footer or page actions.
+                    pb: showBottomNav
+                        ? { xs: 'calc(72px + env(safe-area-inset-bottom))', md: 0 }
+                        : 0,
                 }}
             >
                 <Suspense fallback={<Loader compact />}>
@@ -733,13 +732,6 @@ function App() {
                 </Suspense>
                 {!isAdminRoute && <Footer />}
             </Box>
-
-            {!isAdminRoute && (
-                <ChipNavigation
-                    open={categoryNavigationOpen}
-                    setOpen={setCategoryNavigationOpen}
-                />
-            )}
 
             {/* مستمع الإشعارات */}
             <NotificationListener />

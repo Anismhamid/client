@@ -153,7 +153,7 @@ export default function SafqaAssistant() {
     const shown = useMemo(() => msgs, [msgs]);
 
     return (
-        <Box sx={{ position: 'fixed', bottom: 92, insetInlineEnd: 16, zIndex: 1250 }} dir={dir}>
+        <Box sx={{ position: 'fixed', bottom: { xs: 'calc(76px + env(safe-area-inset-bottom))', md: 24 }, insetInlineEnd: 16, zIndex: 1250 }} dir={dir}>
             {open && (
                 <Paper elevation={8} sx={{ width: { xs: 'calc(100vw - 32px)', sm: 360 }, maxWidth: 360, mb: 1.5, borderRadius: 3, overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '70vh' }}>
                     <Stack direction='row' alignItems='center' justifyContent='space-between' sx={{ px: 2, py: 1.25, background: 'linear-gradient(135deg,#b7791f,#d99a2b)', color: '#fff' }}>
