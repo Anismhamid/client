@@ -3575,6 +3575,9 @@
         "product": "Product",
         "noResults": "No results found",
         "tryDifferent": "Try different search terms.",
+        "startSearch": "Search for a listing",
+        "startSearchHint": "Type a search term, or browse categories and the latest listings.",
+        "browseCategories": "Browse categories",
         "filters": {
             "category": "Category",
             "type": "Type",

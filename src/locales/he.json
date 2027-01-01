@@ -3569,6 +3569,9 @@
         "product": "מוצר",
         "noResults": "לא נמצאו תוצאות",
         "tryDifferent": "נסה מונחי חיפוש שונים.",
+        "startSearch": "חפש מודעה",
+        "startSearchHint": "הקלד מילת חיפוש, או עיין בקטגוריות ובמודעות החדשות.",
+        "browseCategories": "עיין בקטגוריות",
         "filters": {
             "category": "קטגוריה",
             "type": "סוג",

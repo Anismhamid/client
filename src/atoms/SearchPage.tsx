@@ -10,7 +10,13 @@ import {
     Card,
     CardMedia,
     CardContent,
+    TextField,
+    Button,
+    InputAdornment,
+    IconButton,
 } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import ClearIcon from '@mui/icons-material/Clear';
 
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -20,6 +26,8 @@ import handleRTL from '../locales/handleRTL';
 import { useTranslation } from 'react-i18next';
 import { formatPrice } from '../helpers/dateAndPriceFormat';
 import TopAdsSection from '../components/pages/ads/TopAdsSection';
+import { getAllPosts } from '../services/postsServices';
+import { CATEGORIES } from '../interfaces/categories';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -48,7 +56,7 @@ interface SearchResponse {
 }
 
 const SearchPage = () => {
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const query = searchParams.get('q')?.trim() || '';
 
@@ -60,6 +68,16 @@ const SearchPage = () => {
     }
 
     const [searchState, setSearchState] = useState<SearchState | null>(null);
+    const [input, setInput] = useState(query);
+    const [latest, setLatest] = useState<Posts[]>([]);
+
+    useEffect(() => { setInput(query); }, [query]);
+
+    const submitSearch = (value = input) => {
+        const q = value.trim();
+        setSearchParams(q ? { q } : {});
+    };
+    const clearSearch = () => { setInput(''); setSearchParams({}); };
 
     const { t } = useTranslation();
     const direction = handleRTL();
@@ -111,6 +129,14 @@ const SearchPage = () => {
             controller.abort();
         };
     }, [query]);
+
+    const needsSuggestions = !query || (searchState?.query === query && (searchState.status === 'error' || searchState.results.length === 0));
+    useEffect(() => {
+        if (!needsSuggestions || latest.length) return;
+        let alive = true;
+        getAllPosts(1, 8).then((posts) => { if (alive) setLatest(posts); }).catch(() => undefined);
+        return () => { alive = false; };
+    }, [needsSuggestions, latest.length]);
 
     const hasCurrentSearch = Boolean(query) && searchState?.query === query;
 
@@ -176,6 +202,25 @@ const SearchPage = () => {
                     {query}
                 </Typography>
             </Typography>
+
+            <Box component='form' onSubmit={(e) => { e.preventDefault(); submitSearch(); }}
+                sx={{ display: 'flex', gap: 1, mb: 3, maxWidth: 720 }}>
+                <TextField fullWidth value={input} onChange={(e) => setInput(e.target.value)}
+                    placeholder={t('searchPage.search.placeholder')} inputProps={{ 'aria-label': t('searchPage.search.button') }}
+                    InputProps={{
+                        startAdornment: (<InputAdornment position='start'><SearchIcon /></InputAdornment>),
+                        endAdornment: input ? (<InputAdornment position='end'><IconButton aria-label={t('searchPage.search.clear')} onClick={clearSearch} edge='end' sx={{ minWidth: 44, minHeight: 44 }}><ClearIcon /></IconButton></InputAdornment>) : undefined,
+                    }}
+                    sx={{ '& .MuiInputBase-root': { minHeight: 52, borderRadius: 3 } }} />
+                <Button type='submit' variant='contained' sx={{ minWidth: 88, minHeight: 52, borderRadius: 3 }}>
+                    {t('searchPage.search.button')}
+                </Button>
+            </Box>
+            {query && (
+                <Button onClick={clearSearch} sx={{ mb: 2, minHeight: 44 }}>
+                    {t('searchPage.search.clear')}
+                </Button>
+            )}
 
             {/* LOADING */}
 
@@ -302,7 +347,7 @@ const SearchPage = () => {
 
             {/* COUNT */}
 
-            {!loading && !error && (
+            {!loading && !error && query && (
                 <Typography
                     variant='h6'
                     fontWeight={800}
@@ -424,22 +469,51 @@ const SearchPage = () => {
                 </Box>
             )}
 
-            {/* NO RESULTS */}
-
-            {!loading && !error && query && results.length === 0 && (
-                <Box
-                    sx={{
-                        textAlign: 'center',
-                        py: 8,
-                    }}
-                >
-                    <Typography variant='h6' fontWeight={700}>
-                        {t('searchPage.noResults')}
+            {/* NO RESULTS / EMPTY / ERROR SUGGESTIONS */}
+            {!loading && needsSuggestions && (
+                <Box sx={{ py: 2 }}>
+                    <Typography variant='h6' fontWeight={800} sx={{ mb: 1 }}>
+                        {query ? t('searchPage.noResults') : t('searchPage.startSearch')}
                     </Typography>
-
-                    <Typography color='text.secondary' sx={{ mt: 1 }}>
-                        {t('searchPage.tryDifferent')}
+                    <Typography color='text.secondary' sx={{ mb: 3 }}>
+                        {query ? t('searchPage.tryDifferent') : t('searchPage.startSearchHint')}
                     </Typography>
+                    <Typography variant='subtitle1' fontWeight={800} sx={{ mb: 1.5 }}>
+                        {t('searchPage.browseCategories')}
+                    </Typography>
+                    <Stack direction='row' spacing={1} flexWrap='nowrap' useFlexGap
+                        sx={{ overflowX: 'auto', pb: 1, mb: 3, scrollbarWidth: 'thin' }}>
+                        {Object.keys(CATEGORIES).map((cat) => (
+                            <Chip key={cat} component={Link} to={`/category/${cat}`} clickable
+                                label={t(`categories.${cat}.label`, { defaultValue: cat })}
+                                sx={{ flexShrink: 0, minHeight: 44 }} />
+                        ))}
+                    </Stack>
+                    {latest.length > 0 && (
+                        <>
+                            <Typography variant='subtitle1' fontWeight={800} sx={{ mb: 1.5 }}>
+                                {t('homePage.latestListings')}
+                            </Typography>
+                            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 2 }}>
+                                {latest.map((post) => (
+                                    <Link key={post._id} to={getProductUrl(post)} style={{ textDecoration: 'none', color: 'inherit' }}>
+                                        <Card sx={{ height: '100%', borderRadius: 3, overflow: 'hidden' }}>
+                                            {post.image?.url?.trim() && (
+                                                <CardMedia component='img' height='180' image={post.image.url} alt={post.product_name || t('searchPage.product')} sx={{ objectFit: 'cover' }} />
+                                            )}
+                                            <CardContent>
+                                                <Typography fontWeight={800} noWrap>{post.product_name || t('searchPage.product')}</Typography>
+                                                <Typography variant='h6' fontWeight={900} sx={{ mt: 1 }}>
+                                                    {formatPrice(post.price)} {t('postCard.priceCurrency')}
+                                                </Typography>
+                                                {post.location && <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>📍 {post.location}</Typography>}
+                                            </CardContent>
+                                        </Card>
+                                    </Link>
+                                ))}
+                            </Box>
+                        </>
+                    )}
                 </Box>
             )}
         </Box>

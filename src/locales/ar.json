@@ -3593,6 +3593,9 @@
         "product": "منتج",
         "noResults": "لم يتم العثور على نتائج",
         "tryDifferent": "جرّب كلمات بحث مختلفة.",
+        "startSearch": "ابحث عن إعلان",
+        "startSearchHint": "اكتب كلمة البحث، أو تصفح الفئات وأحدث الإعلانات.",
+        "browseCategories": "تصفح الفئات",
         "filters": {
             "category": "الفئة",
             "type": "النوع",
