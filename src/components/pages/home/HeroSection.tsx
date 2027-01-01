@@ -98,7 +98,7 @@ const HeroSection = ({ onAddProduct }: HeroSectionProps) => {
             icon: ChatBubbleOutlineRoundedIcon,
             title: t('hero.modern.featureChat', { defaultValue: 'شات فوري' }),
             text: t('hero.modern.featureChatText', { defaultValue: 'تواصل مباشر مع المشترين والبائعين' }),
-            onClick: () => goProtected(path.Messages),
+            onClick: () => goProtected(path.MessagesPage),
         },
         {
             icon: NotificationsActiveOutlinedIcon,

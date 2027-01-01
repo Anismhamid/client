@@ -3758,7 +3758,9 @@
             "showAll": "Show all",
             "empty": "No listings within this radius yet. Try a wider radius or another city.",
             "results": "{{count}} nearby listings",
-            "untitled": "Untitled listing"
+            "untitled": "Untitled listing",
+            "unknownTitle": "{{count}} listings in a city outside the map list",
+            "unknownNote": "These listings are real and published, but their city is not in the map known-city list yet, so they have no pin or distance. They are shown here so they never disappear."
         },
         "wanted": {
             "title": "Wanted — buying requests",

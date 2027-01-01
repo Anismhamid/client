@@ -35,7 +35,7 @@ import {
     normalizeNearbyItem,
     personImageUrl,
 } from '../../../services/marketInsights';
-import { getCities } from '../../../services/cities';
+import { getKnownCities } from '../../../services/marketInsights';
 import { postsCategory, categoryLabels } from '../../../interfaces/postsCategoeis';
 import { Category } from '../../../interfaces/categories';
 import { productsPathes } from '../../../routes/routes';
@@ -68,6 +68,7 @@ const NearbyDealsPage: FunctionComponent = () => {
     const [cities, setCities] = useState<string[]>([]);
     const [center, setCenter] = useState<NearbyCenter | null>(null);
     const [items, setItems] = useState<NormalizedItem[]>([]);
+    const [unknownItems, setUnknownItems] = useState<NormalizedItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -75,7 +76,11 @@ const NearbyDealsPage: FunctionComponent = () => {
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
     useEffect(() => {
-        getCities().then(setCities).catch(() => setCities([]));
+        // Only the cities the map knows: offering every DB city let
+        // users pick one the server then rejected as unknown.
+        getKnownCities()
+            .then((known) => setCities(known.map((city) => city.name)))
+            .catch(() => setCities([]));
     }, []);
 
     useEffect(() => {
@@ -95,6 +100,7 @@ const NearbyDealsPage: FunctionComponent = () => {
             .then((result) => {
                 setCenter(result.center);
                 setItems(result.items.map(normalizeNearbyItem));
+                setUnknownItems(result.unknownItems.map(normalizeNearbyItem));
                 setSelectedId(null);
                 setClusterIds(null);
             })
@@ -671,6 +677,67 @@ const NearbyDealsPage: FunctionComponent = () => {
                             </Stack>
                         )}
                     </Box>
+                </Box>
+            )}
+
+            {!loading && unknownItems.length > 0 && (
+                <Box sx={{ mt: 4 }}>
+                    <Typography variant='h6' fontWeight={900} gutterBottom>
+                        {t('ideas.nearby.unknownTitle', {
+                            count: unknownItems.length,
+                        })}
+                    </Typography>
+                    <Alert severity='warning' variant='outlined' sx={{ mb: 2 }}>
+                        {t('ideas.nearby.unknownNote')}
+                    </Alert>
+                    <Stack spacing={1.5}>
+                        {unknownItems.map((item) => (
+                            <Card
+                                key={item._id}
+                                sx={{
+                                    borderRadius: `${BRAND.radius.md}px`,
+                                    border: `1px solid ${BRAND.border}`,
+                                }}
+                            >
+                                <CardActionArea
+                                    component={RouterLink}
+                                    to={`${productsPathes.postsDetails}/${item._id}`}
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'stretch',
+                                        justifyContent: 'flex-start',
+                                        minHeight: 44,
+                                    }}
+                                >
+                                    {itemImage(item) && (
+                                        <CardMedia
+                                            component='img'
+                                            image={itemImage(item)}
+                                            alt={itemTitle(item)}
+                                            sx={{
+                                                width: { xs: 80, sm: 112 },
+                                                objectFit: 'cover',
+                                            }}
+                                        />
+                                    )}
+                                    <CardContent sx={{ flex: 1 }}>
+                                        <Typography fontWeight={800} noWrap>
+                                            {itemTitle(item)}
+                                        </Typography>
+                                        <Typography
+                                            variant='body2'
+                                            color='text.secondary'
+                                        >
+                                            {item.city || item.location || ''}
+                                            {hasValidPrice(item.price)
+                                                ? ` · ${money.format(item.price as number)}`
+                                                : ''}
+                                        </Typography>
+                                    </CardContent>
+                                </CardActionArea>
+                            </Card>
+                        ))}
+                    </Stack>
                 </Box>
             )}
         </Container>

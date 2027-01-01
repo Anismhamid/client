@@ -96,12 +96,31 @@ export interface NearbyItem {
 export interface NearbyResult {
     center: NearbyCenter | null;
     items: NearbyItem[];
+    /** Accepted listings whose city is outside the known-city list. */
+    unknownItems: NearbyItem[];
+    unknownCount: number;
 }
+
+export interface KnownCity {
+    name: string;
+    lat: number;
+    lng: number;
+}
+
+/** The only cities the nearby map can centre on. */
+export const getKnownCities = async (): Promise<KnownCity[]> => {
+    const { data } = await api.get<{ cities?: KnownCity[] }>(
+        '/market-insights/nearby/cities',
+    );
+    return Array.isArray(data.cities) ? data.cities : [];
+};
 
 interface NearbyResponse {
     success: boolean;
     center?: NearbyCenter | null;
     items?: NearbyItem[];
+    unknownItems?: NearbyItem[];
+    unknownCount?: number;
 }
 
 export const getNearbyDeals = async (
@@ -112,7 +131,12 @@ export const getNearbyDeals = async (
         params: cleanParams(params),
         signal,
     });
-    return { center: data.center ?? null, items: data.items ?? [] };
+    return {
+        center: data.center ?? null,
+        items: data.items ?? [],
+        unknownItems: data.unknownItems ?? [],
+        unknownCount: data.unknownCount ?? 0,
+    };
 };
 
 /** Flatten a possibly-nested nearby item and normalise its coordinates. */
