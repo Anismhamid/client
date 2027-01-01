@@ -12,7 +12,7 @@ const UserAvatar = ({ user, size = 44 }: Props) => {
     const initial = user.name?.first?.charAt(0) || 'U';
 
     return (
-        <Avatar src={user.image?.url} sx={{ width: size, height: size }}>
+        <Avatar src={user.image?.url || undefined} sx={{ width: size, height: size }}>
             {initial}
         </Avatar>
     );

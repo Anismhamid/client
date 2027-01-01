@@ -259,6 +259,12 @@ const MessagesPage = () => {
                                                     }
                                                 >
                                                     <Avatar
+                                                        src={
+                                                            selectedUser.image
+                                                                ?.url ||
+                                                            undefined
+                                                        }
+                                                        alt={`${selectedUser.name?.first ?? ''} ${selectedUser.name?.last ?? ''}`.trim()}
                                                         sx={{
                                                             width: 44,
                                                             height: 44,

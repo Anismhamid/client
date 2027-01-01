@@ -8,20 +8,25 @@ import {
     useRef,
 } from 'react';
 
-import { BaseUser } from '../interfaces/chat/chatUser';
+import { BaseUser, MessagePostCard } from '../interfaces/chat/chatUser';
 import api from '../services/api';
 
 interface ChatWindow {
     user: BaseUser;
     minimized: boolean;
     initialMessage?: string;
+    initialPostCard?: MessagePostCard;
     /** Unique per openChat(..., initialMessage) call; claimed exactly once. */
     initialMessageId?: string;
 }
 
 interface ChatWindowContextType {
     chats: ChatWindow[];
-    openChat: (user: BaseUser, initialMessage?: string) => void;
+    openChat: (
+        user: BaseUser,
+        initialMessage?: string,
+        initialPostCard?: MessagePostCard,
+    ) => void;
     minimizeChat: (id: string) => void;
     closeChat: (id: string) => void;
     getInitialMessage: (userId: string) => string | undefined;
@@ -57,7 +62,7 @@ export const ChatWindowProvider = ({
     // ======================================================
 
     const openChat = useCallback(
-        (user: BaseUser, initialMessage?: string) => {
+        (user: BaseUser, initialMessage?: string, initialPostCard?: MessagePostCard) => {
             const userId = user?._id;
 
             if (!userId) {
@@ -91,6 +96,8 @@ export const ChatWindowProvider = ({
                                   minimized: false,
                                   initialMessage:
                                       initialMessage ?? chat.initialMessage,
+                                  initialPostCard:
+                                      initialPostCard ?? chat.initialPostCard,
                                   initialMessageId:
                                       initialMessageId ??
                                       chat.initialMessageId,
@@ -105,6 +112,7 @@ export const ChatWindowProvider = ({
                         user,
                         minimized: false,
                         initialMessage,
+                        initialPostCard,
                         initialMessageId,
                     },
                 ];
@@ -243,6 +251,7 @@ export const ChatWindowProvider = ({
                     ? {
                           ...chat,
                           initialMessage: undefined,
+                          initialPostCard: undefined,
                           initialMessageId: undefined,
                       }
                     : chat,
@@ -264,6 +273,7 @@ export const ChatWindowProvider = ({
                         ? {
                               ...chat,
                               initialMessage: undefined,
+                              initialPostCard: undefined,
                               initialMessageId: undefined,
                           }
                         : chat,

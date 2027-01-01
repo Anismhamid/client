@@ -48,10 +48,16 @@ import { useChat } from '../../../hooks/useChat';
 import { useUser } from '../../../hooks/useUSer';
 import { useChatWindow } from '../../../context/ChatWindowContext';
 
-import { BaseUser } from '../../../interfaces/chat/chatUser';
+import {
+    BaseUser,
+    MessagePostCard,
+} from '../../../interfaces/chat/chatUser';
 import { LocalMessage } from '../../../interfaces/chat/localMessage';
 
 import Linkify from './Linkify';
+import PostMessageCard, {
+    parseLegacyInterestMessage,
+} from './PostMessageCard';
 import handleRTL from '../../../locales/handleRTL';
 
 import {
@@ -78,6 +84,7 @@ interface ChatBoxProps {
     otherUser: BaseUser;
     initialMessage?: string;
     initialMessageId?: string;
+    initialPostCard?: MessagePostCard;
 }
 
 const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
@@ -85,6 +92,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
     otherUser,
     initialMessage,
     initialMessageId,
+    initialPostCard,
 }) => {
     // ======================================================
     // CHAT CONTEXT
@@ -108,7 +116,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
     // TRANSLATION / AUTH / RTL
     // ======================================================
 
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const dir = handleRTL();
 
@@ -473,6 +481,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
             to: otherUser,
             status: 'pending',
             isInitial: true,
+            ...(initialPostCard ? { postCard: initialPostCard } : {}),
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         };
@@ -484,6 +493,9 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
             message: text,
             tempId: clientMessageId,
             clientMessageId,
+            ...(initialPostCard?.postId
+                ? { postId: initialPostCard.postId }
+                : {}),
         })
             .then((res) => {
                 const savedMessage = res.data?.message ?? res.data;
@@ -533,7 +545,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
         requestAnimationFrame(() => {
             scrollToBottom('smooth', chatContainerRef);
         });
-    }, [initialMessage, initialMessageId, isLoading]);
+    }, [initialMessage, initialMessageId, initialPostCard, isLoading]);
 
     // ======================================================
     // INITIAL SCROLL
@@ -1497,6 +1509,18 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
 
                         const isFile = Boolean(msg.fileUrl);
 
+                        // Structured listing card, or a legacy
+                        // interest message recognised from its raw
+                        // product link (rendered as a card too).
+                        const rawText = msg?.message ?? msg?.text ?? '';
+                        const legacyCard = msg.postCard
+                            ? null
+                            : parseLegacyInterestMessage(rawText);
+                        const postCard = msg.postCard ?? legacyCard?.card;
+                        const displayText = legacyCard
+                            ? legacyCard.rest
+                            : rawText;
+
                         const isEditingThis = editingMessageId === msg._id;
 
                         return (
@@ -1840,6 +1864,25 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                                                 minWidth: 0,
                                             }}
                                         >
+                                            {postCard && (
+                                                <PostMessageCard
+                                                    card={postCard}
+                                                    isMe={isMe}
+                                                    onNavigate={() => {
+                                                        if (
+                                                            window.matchMedia(
+                                                                '(max-width: 899px)',
+                                                            ).matches
+                                                        ) {
+                                                            minimizeChat(
+                                                                otherUser._id as string,
+                                                            );
+                                                        }
+                                                    }}
+                                                />
+                                            )}
+
+                                            {displayText ? (
                                             <Typography
                                                 variant='body2'
                                                 sx={{
@@ -1853,11 +1896,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                                                 }}
                                             >
                                                 <Linkify
-                                                    text={
-                                                        msg?.message ??
-                                                        msg?.text ??
-                                                        ''
-                                                    }
+                                                    text={displayText}
                                                     isMe={isMe}
                                                     onInternalNavigate={() => {
                                                         // Mobile: the floating chat is fullscreen,
@@ -1874,6 +1913,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                                                     }}
                                                 />
                                             </Typography>
+                                            ) : null}
 
                                             {/* EDITED */}
 
@@ -2197,6 +2237,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                                 handleSend();
                             }
                         }}
+                        key={`composer-${i18n.language}`}
                         title={t('messages.typeMessage')}
                         aria-label={t('messages.typeMessage')}
                         placeholder={t('messages.typeMessage')}

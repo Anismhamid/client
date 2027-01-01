@@ -13,6 +13,17 @@ export interface BaseUser {
     slug?: string;
 }
 
+export interface MessagePostCard {
+    postId?: string;
+    title?: string;
+    category?: string;
+    price?: number;
+    priceFrom?: number;
+    priceTo?: number;
+    imageUrl?: string;
+    urlPath?: string;
+}
+
 export interface BaseMessage {
     _id: string;
     message?: string;
@@ -34,4 +45,6 @@ export interface BaseMessage {
 
     fileUrl?: string;
     fileType?: string;
+
+    postCard?: MessagePostCard;
 }

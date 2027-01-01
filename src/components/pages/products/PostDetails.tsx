@@ -392,7 +392,9 @@ const PostDetails: FunctionComponent = () => {
             .join(' ') || 'user';
     const categoryLabel = useMemo(() => {
         if (!post.category) return t('common.product.category') || 'التصنيف';
-        return t(post.category);
+        return t(`categories.${post.category}.label`, {
+            defaultValue: post.category,
+        });
     }, [post.category, t]);
 
     const isOwner = Boolean(
@@ -545,14 +547,23 @@ const PostDetails: FunctionComponent = () => {
             return;
         }
 
+        // Compact interest message: the listing itself rides along
+        // as a structured card (image/title/price/category), so the
+        // text never carries a long raw product URL.
         const initialMessage =
-            `${t('chat.interestedIn')} "${post.product_name}" 💬\n\n` +
-            `${t('common.product.currentPrice')}: ${priceText}\n` +
-            `📂 ${t('common.product.category')}: ${categoryLabel}\n` +
-            `🔗 ${t('common.product.productLink')}: ${pageUrl}\n\n` +
+            `${t('chat.interestedIn')} "${post.product_name}" 💬\n` +
             t('chat.isStillAvailable');
 
-        openChat(seller as UserMessage, initialMessage);
+        openChat(seller as UserMessage, initialMessage, {
+            postId: post._id,
+            title: post.product_name,
+            category: post.category,
+            price: finalPrice > 0 ? finalPrice : undefined,
+            priceFrom: priceFrom > 0 ? priceFrom : undefined,
+            priceTo: priceTo > 0 ? priceTo : undefined,
+            imageUrl: post.image?.url,
+            urlPath: getPostUrl(post),
+        });
     };
 
     const goToProfile = () => {

@@ -396,7 +396,8 @@
 
     "chat": {
         "interestedIn": "I'm interested in",
-        "isStillAvailable": "Is it still available?"
+        "isStillAvailable": "Is it still available?",
+        "viewPost": "View listing"
     },
 
     "review": {

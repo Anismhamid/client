@@ -50,7 +50,11 @@ interface ChatListProps {
 
 interface Conversation {
     user: UserMessage;
-    lastMessage: { message: string; createdAt: string };
+    lastMessage: {
+        message: string;
+        createdAt: string;
+        postCard?: { title?: string };
+    };
     unreadCount?: number;
 }
 
@@ -170,7 +174,7 @@ const ConversationItem = memo(
                     >
                         <Box sx={{ position: 'relative' }}>
                             <Avatar
-                                src={conv.user?.image?.url}
+                                src={conv.user?.image?.url || undefined}
                                 alt={userName}
                                 sx={{ width: 48, height: 48, fontWeight: 700 }}
                             >
@@ -265,10 +269,17 @@ const ConversationItem = memo(
                                 letterSpacing: '0.01em',
                             }}
                         >
-                            {conv.lastMessage.message.length > 50
-                                ? conv.lastMessage.message.substring(0, 50) +
-                                  '...'
-                                : conv.lastMessage.message}
+                            {(() => {
+                                // Interest messages preview as their
+                                // first line / listing title, never
+                                // the raw product URL.
+                                const preview =
+                                    conv.lastMessage.postCard?.title ??
+                                    conv.lastMessage.message.split('\n')[0];
+                                return preview.length > 50
+                                    ? preview.substring(0, 50) + '...'
+                                    : preview;
+                            })()}
                         </Typography>
                     </Box>
                 </ListItemButton>

@@ -111,7 +111,7 @@ const MiniChat = ({ user, onOpen, unreadCount }: Props) => {
             >
                 <Avatar
                     className='mini-chat-avatar'
-                    src={image?.url}
+                    src={image?.url || undefined}
                     sx={{
                         width: 40,
                         height: 40,

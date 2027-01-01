@@ -417,13 +417,20 @@ const FloatingChats = () => {
                                             }}
                                         >
                                             <Avatar
-                                                src={chat.user.image?.url}
+                                                src={
+                                                    chat.user.image?.url ||
+                                                    undefined
+                                                }
                                                 alt={chat.user.name?.first}
                                                 sx={{
                                                     width: 36,
                                                     height: 36,
+                                                    fontWeight: 700,
                                                 }}
-                                            />
+                                            >
+                                                {chat.user.name?.first?.[0]}
+                                                {chat.user.name?.last?.[0]}
+                                            </Avatar>
                                             <Box
                                                 sx={{
                                                     position: 'absolute',
@@ -540,6 +547,7 @@ const FloatingChats = () => {
                                         currentUser={currentUser}
                                         otherUser={chat.user}
                                         initialMessage={chat.initialMessage}
+                                        initialPostCard={chat.initialPostCard}
                                         initialMessageId={
                                             chat.initialMessageId
                                         }

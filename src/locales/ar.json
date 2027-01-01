@@ -396,7 +396,8 @@
 
     "chat": {
         "interestedIn": "أنا مهتم بـ",
-        "isStillAvailable": "هل ما زال متوفراً؟"
+        "isStillAvailable": "هل ما زال متوفراً؟",
+        "viewPost": "عرض الإعلان"
     },
 
     "review": {

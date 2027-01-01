@@ -153,7 +153,7 @@ const ChatSidePanelInner: FunctionComponent<ChatSidePanelProps> = ({
                 }}
             >
                 <Avatar
-                    src={display.image?.url}
+                    src={display.image?.url || undefined}
                     alt={fullName}
                     sx={{
                         width: 72,
