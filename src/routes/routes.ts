@@ -118,7 +118,7 @@ export enum path {
      * مثال:
      * /chat/USER_ID
      */
-    userTouserMessage = 'chat',
+    userTouserMessage = '/chat',
 
     MessagesPage = '/messages/chat',
 

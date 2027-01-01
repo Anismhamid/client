@@ -6,6 +6,7 @@ export interface LocalMessage extends Omit<BaseMessage, 'status'> {
     fileType?: string;
     fileUrl?: string;
     tempId?: string;
+    clientMessageId?: string;
     date?: Date;
     isInitial?: boolean;
     edited?: boolean;

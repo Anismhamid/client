@@ -33,6 +33,9 @@ import { useTranslation } from 'react-i18next';
 import { formatTime, getUserName } from './helpers/functions';
 import api from '../../../services/api';
 import socket from '../../../socket/globalSocket';
+import { parsePresence, presenceFromUser } from '../../../socket/chatSync';
+import type { PresenceInfo } from '../../../socket/chatSync';
+import { presenceLabel } from './presence';
 
 interface ChatListProps {
     currentUser: {
@@ -55,6 +58,7 @@ interface ConversationItemProps {
     conv: Conversation;
     isSelected: boolean;
     unreadCount: number;
+    presence: PresenceInfo | null;
     onOpen: (user: UserMessage) => void;
 }
 
@@ -69,7 +73,9 @@ const normalizeConversations = (raw: any[]): Conversation[] =>
                 first: conv.user.name?.first || '',
                 last: conv.user.name?.last || '',
             },
-            status: conv.user.status ?? false,
+            status: conv.user.status ?? conv.user.online ?? false,
+            online: conv.user.online ?? conv.user.status ?? false,
+            lastSeen: conv.user.lastSeen ?? null,
         },
     }));
 
@@ -78,9 +84,17 @@ const normalizeConversations = (raw: any[]): Conversation[] =>
 // ============================================
 
 const ConversationItem = memo(
-    ({ conv, isSelected, unreadCount, onOpen }: ConversationItemProps) => {
+    ({
+        conv,
+        isSelected,
+        unreadCount,
+        presence,
+        onOpen,
+    }: ConversationItemProps) => {
         const theme = useTheme();
+        const { t, i18n } = useTranslation();
         const userName = getUserName(conv.user);
+        const isOnline = Boolean(presence?.online);
 
         return (
             <m.li
@@ -154,13 +168,30 @@ const ConversationItem = memo(
                             },
                         }}
                     >
-                        <Avatar
-                            src={conv.user?.image?.url}
-                            alt={userName}
-                            sx={{ width: 48, height: 48, fontWeight: 700 }}
-                        >
-                            {userName?.charAt(0).toUpperCase()}
-                        </Avatar>
+                        <Box sx={{ position: 'relative' }}>
+                            <Avatar
+                                src={conv.user?.image?.url}
+                                alt={userName}
+                                sx={{ width: 48, height: 48, fontWeight: 700 }}
+                            >
+                                {userName?.charAt(0).toUpperCase()}
+                            </Avatar>
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    bottom: 0,
+                                    insetInlineStart: 0,
+                                    width: 12,
+                                    height: 12,
+                                    borderRadius: '50%',
+                                    bgcolor: isOnline
+                                        ? 'success.main'
+                                        : 'grey.500',
+                                    border: '2px solid',
+                                    borderColor: 'background.paper',
+                                }}
+                            />
+                        </Box>
                     </Badge>
 
                     <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -207,6 +238,21 @@ const ConversationItem = memo(
                         </Box>
 
                         <Typography
+                            variant='caption'
+                            noWrap
+                            sx={{
+                                display: 'block',
+                                color: isOnline
+                                    ? 'success.main'
+                                    : 'text.secondary',
+                                fontSize: '0.68rem',
+                                lineHeight: 1.3,
+                            }}
+                        >
+                            {presenceLabel(t, i18n.language, presence)}
+                        </Typography>
+
+                        <Typography
                             variant='body2'
                             sx={{
                                 overflow: 'hidden',
@@ -244,12 +290,13 @@ const ChatList: FunctionComponent<ChatListProps> = ({
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [filter, setFilter] = useState<'all' | 'unread'>('all');
-    const { unreadCounts, replaceUnreadCounts } = useChat();
+    const { unreadCounts, replaceUnreadCounts, presence, seedPresence } =
+        useChat();
     const { t } = useTranslation();
     const theme = useTheme();
 
     const syncConversations = useCallback(
-        (raw: Conversation[]) => {
+        (raw: Conversation[], fetchStartedAt = 0) => {
             const normalized = normalizeConversations(raw);
             const counts = normalized.reduce<Record<string, number>>(
                 (result, conversation) => {
@@ -265,9 +312,13 @@ const ChatList: FunctionComponent<ChatListProps> = ({
             );
 
             setConversations(normalized);
-            replaceUnreadCounts(counts);
+            replaceUnreadCounts(counts, fetchStartedAt);
+            seedPresence(
+                normalized.map((c) => ({ user: c.user })),
+                fetchStartedAt,
+            );
         },
-        [replaceUnreadCounts],
+        [replaceUnreadCounts, seedPresence],
     );
 
     // IDs of conversations already in the list (read inside socket handlers)
@@ -286,11 +337,15 @@ const ChatList: FunctionComponent<ChatListProps> = ({
     useEffect(() => {
         let cancelled = false;
 
+        const fetchStartedAt = Date.now();
         api.get<{ conversations: Conversation[] }>('/messages/conversations')
             .then((res) => {
                 if (cancelled) return;
 
-                syncConversations(res.data.conversations ?? []);
+                syncConversations(
+                    res.data.conversations ?? [],
+                    fetchStartedAt,
+                );
             })
             .catch((err) => {
                 console.error('Failed to load conversations:', err);
@@ -310,10 +365,16 @@ const ChatList: FunctionComponent<ChatListProps> = ({
 
     useEffect(() => {
         const refetch = () => {
+            const fetchStartedAt = Date.now();
             api.get<{ conversations: Conversation[] }>(
                 '/messages/conversations',
             )
-                .then((res) => syncConversations(res.data.conversations ?? []))
+                .then((res) =>
+                    syncConversations(
+                        res.data.conversations ?? [],
+                        fetchStartedAt,
+                    ),
+                )
                 .catch((err) =>
                     console.error('Failed to refresh conversations:', err),
                 );
@@ -352,17 +413,22 @@ const ChatList: FunctionComponent<ChatListProps> = ({
 
         const onSent = (msg: LocalMessage) => applyMessage(msg, msg?.to?._id);
 
-        const onStatus = ({
-            userId,
-            status,
-        }: {
-            userId: string;
-            status: boolean;
-        }) => {
+        // Flexible payload: { userId, online | status, lastSeen }
+        const onStatus = (payload: unknown) => {
+            const parsed = parsePresence(payload);
+            if (!parsed) return;
             setConversations((prev) =>
                 prev.map((conv) =>
-                    conv.user._id === userId
-                        ? { ...conv, user: { ...conv.user, status } }
+                    conv.user._id === parsed.userId
+                        ? {
+                              ...conv,
+                              user: {
+                                  ...conv.user,
+                                  status: parsed.presence.online,
+                                  online: parsed.presence.online,
+                                  lastSeen: parsed.presence.lastSeen,
+                              },
+                          }
                         : conv,
                 ),
             );
@@ -371,11 +437,13 @@ const ChatList: FunctionComponent<ChatListProps> = ({
         socket.on('message:received', onReceived);
         socket.on('message:sent', onSent);
         socket.on('user:statusChanged', onStatus);
+        window.addEventListener('safqa:chat-resync', refetch);
 
         return () => {
             socket.off('message:received', onReceived);
             socket.off('message:sent', onSent);
             socket.off('user:statusChanged', onStatus);
+            window.removeEventListener('safqa:chat-resync', refetch);
         };
     }, [syncConversations]);
 
@@ -649,6 +717,11 @@ const ChatList: FunctionComponent<ChatListProps> = ({
                                     unreadCount={
                                         unreadCounts[conv.user._id as string] ||
                                         0
+                                    }
+                                    presence={
+                                        (conv.user._id &&
+                                            presence[conv.user._id]) ||
+                                        presenceFromUser(conv.user)
                                     }
                                     onOpen={handleOpenChat}
                                 />

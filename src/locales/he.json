@@ -419,7 +419,7 @@
     "messages": {
         "editSuccess": "ההודעה נערכה בהצלחה",
         "editFailed": "עריכת ההודעה נכשלה",
-        "sendFailed": "שליחת ההודעה נכשלה",
+        "lastSeen": "נראה לאחרונה {{time}}", "disconnected": "לא מחובר — מתחבר מחדש…", "openConversation": "פתח צ׳אט עם", "sendFailed": "שליחת ההודעה נכשלה",
         "fileTooLarge": "הקובץ גדול מדי, מקסימום 5MB",
         "uploadFailed": "העלאת הקובץ נכשלה",
         "editMessage": "עריכת הודעה",

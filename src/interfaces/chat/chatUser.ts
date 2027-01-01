@@ -8,6 +8,8 @@ export interface BaseUser {
     role?: string;
     image?: { url: string; alt: string };
     status?: boolean;
+    online?: boolean;
+    lastSeen?: string | null;
     slug?: string;
 }
 
@@ -28,6 +30,7 @@ export interface BaseMessage {
     replyTo?: BaseMessage | null;
 
     tempId?: string;
+    clientMessageId?: string;
 
     fileUrl?: string;
     fileType?: string;

@@ -42,6 +42,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import { Navigate } from 'react-router-dom';
 
 import socket from '../../../socket/globalSocket';
+import { newClientMessageId } from '../../../socket/chatSync';
 import { uploadImage } from '../../../services/uploadImage';
 import { useChat } from '../../../hooks/useChat';
 import { useUser } from '../../../hooks/useUSer';
@@ -76,12 +77,14 @@ interface ChatBoxProps {
     currentUser: BaseUser;
     otherUser: BaseUser;
     initialMessage?: string;
+    initialMessageId?: string;
 }
 
 const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
     currentUser,
     otherUser,
     initialMessage,
+    initialMessageId,
 }) => {
     // ======================================================
     // CHAT CONTEXT
@@ -93,9 +96,13 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
         setMessagesForUser,
         setUnreadForUser,
         updateMessage,
+        registerActiveChat,
+        unregisterActiveChat,
+        markChatRead,
+        socketConnected,
     } = useChat();
 
-    const { minimizeChat } = useChatWindow();
+    const { minimizeChat, claimInitialMessage } = useChatWindow();
 
     // ======================================================
     // TRANSLATION / AUTH / RTL
@@ -177,7 +184,10 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
 
     const initialScrollDone = useRef(false);
 
-    const initialMessageSentRef = useRef(false);
+    // Receiver-side typing indicator expiry (in case stopTyping is lost)
+    const typingReceiveTimeoutRef = useRef<ReturnType<
+        typeof setTimeout
+    > | null>(null);
 
     // ======================================================
     // SCROLL BUTTON
@@ -192,6 +202,21 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
     const userMessages = useMemo(() => {
         return messages[otherUser._id ?? ''] || [];
     }, [messages, otherUser._id]);
+
+    // ======================================================
+    // ACTIVE CHAT: this conversation is being read while mounted.
+    // Minimizing unmounts ChatBox, closing unregisters too, and a hidden
+    // tab stops counting as reading (handled in ChatProvider). This is
+    // what suppresses sound/toast/unread for this conversation and what
+    // is reported to the server as activeChat.
+    // ======================================================
+
+    useEffect(() => {
+        const otherUserId = otherUser._id;
+        if (!otherUserId) return;
+        registerActiveChat(otherUserId);
+        return () => unregisterActiveChat(otherUserId);
+    }, [otherUser._id, registerActiveChat, unregisterActiveChat]);
 
     // ======================================================
     // SELECTED MESSAGE
@@ -360,11 +385,25 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                 throw new Error('Failed to delete message');
             }
 
+            const deletedMessage = userMessages.find(
+                (message) => message._id === messageToDelete,
+            );
+
             setMessagesForUser(
                 otherUser._id as string,
                 (prev: LocalMessage[]) =>
                     prev.filter((message) => message._id !== messageToDelete),
             );
+
+            if (
+                deletedMessage &&
+                deletedMessage.from?._id !== currentUser._id &&
+                deletedMessage.status !== 'seen'
+            ) {
+                setUnreadForUser(otherUser._id as string, (prev) =>
+                    Math.max(0, prev - 1),
+                );
+            }
 
             setMessageToDelete(null);
             setShowDeleteMessageModal(false);
@@ -386,6 +425,12 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
             return;
         }
 
+        if (typingTimeoutRef.current) {
+            clearTimeout(typingTimeoutRef.current);
+            typingTimeoutRef.current = null;
+        }
+        isTypingRef.current = false;
+
         sendMessage(
             input,
             currentUser,
@@ -398,77 +443,97 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
     };
 
     // ======================================================
-    // INITIAL MESSAGE
+    // INITIAL MESSAGE («مهتم بإعلانك…»)
+    //
+    // Claimed exactly once in ChatWindowProvider, so minimizing and
+    // reopening (which unmounts/remounts this component) never resends
+    // it. It starts as `pending`; only a server success marks it sent,
+    // a failure marks it `error` — never shown as sent.
     // ======================================================
 
     useEffect(() => {
-        if (
-            initialMessage &&
-            !initialMessageSentRef.current &&
-            !isLoading &&
-            socket
-        ) {
-            initialMessageSentRef.current = true;
+        if (!initialMessage || isLoading || !otherUser._id) {
+            return;
+        }
 
-            const newMessage: LocalMessage = {
-                _id: `initial-${Date.now()}`,
+        if (!claimInitialMessage(otherUser._id, initialMessageId)) {
+            return;
+        }
 
-                text: initialMessage,
+        const text = initialMessage;
+        const clientMessageId = newClientMessageId();
 
-                message: initialMessage,
+        const pendingMessage: LocalMessage = {
+            _id: clientMessageId,
+            tempId: clientMessageId,
+            clientMessageId,
+            text,
+            message: text,
+            from: currentUser,
+            to: otherUser,
+            status: 'pending',
+            isInitial: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        };
 
-                from: currentUser,
+        addMessageForUser(otherUser._id, pendingMessage);
 
-                to: otherUser,
+        api.post(`/messages`, {
+            toUserId: otherUser._id,
+            message: text,
+            tempId: clientMessageId,
+            clientMessageId,
+        })
+            .then((res) => {
+                const savedMessage = res.data?.message ?? res.data;
 
-                status: 'sent',
-
-                createdAt: new Date().toISOString(),
-
-                updatedAt: new Date().toISOString(),
-            };
-
-            addMessageForUser(otherUser._id as string, newMessage);
-
-            api.post(`/messages`, {
-                toUserId: otherUser._id,
-
-                message: initialMessage,
+                setMessagesForUser(
+                    otherUser._id as string,
+                    (prev: LocalMessage[]) =>
+                        prev.map((message) =>
+                            message.clientMessageId === clientMessageId ||
+                            message._id === clientMessageId
+                                ? {
+                                      ...message,
+                                      ...(savedMessage?._id
+                                          ? savedMessage
+                                          : {}),
+                                      status:
+                                          message.status === 'seen' ||
+                                          message.status === 'delivered'
+                                              ? message.status
+                                              : ('sent' as const),
+                                      tempId: clientMessageId,
+                                      clientMessageId,
+                                  }
+                                : message,
+                        ),
+                );
             })
-                .then((res) => {
-                    const savedMessage = res.data?.message ?? res.data;
+            .catch((err) => {
+                console.error('Failed to send initial message:', err);
 
-                    if (!savedMessage?._id) {
-                        return;
-                    }
+                setMessagesForUser(
+                    otherUser._id as string,
+                    (prev: LocalMessage[]) =>
+                        prev.map((message) =>
+                            message.clientMessageId === clientMessageId ||
+                            message._id === clientMessageId
+                                ? { ...message, status: 'error' as const }
+                                : message,
+                        ),
+                );
 
-                    setMessagesForUser(
-                        otherUser._id as string,
-                        (prev: LocalMessage[]) =>
-                            prev.map((message) =>
-                                message._id === newMessage._id
-                                    ? {
-                                          ...message,
-                                          ...savedMessage,
-                                      }
-                                    : message,
-                            ),
-                    );
-                })
-                .catch((err) => {
-                    console.error('Failed to send initial message:', err);
-
-                    showError(
-                        t('messages.sendFailed') || 'Failed to send message',
-                    );
-                });
-
-            requestAnimationFrame(() => {
-                scrollToBottom('smooth', chatContainerRef);
+                showError(
+                    t('messages.sendFailed') || 'Failed to send message',
+                );
             });
 
-        }
-    }, [initialMessage, isLoading]);
+        requestAnimationFrame(() => {
+            scrollToBottom('smooth', chatContainerRef);
+        });
+    }, [initialMessage, initialMessageId, isLoading]);
 
     // ======================================================
     // INITIAL SCROLL
@@ -526,7 +591,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                         },
                     );
 
-                    setUnreadForUser(otherUser._id as string, 0);
+                    markChatRead(otherUser._id as string);
 
                     if (lastMessageId) {
                         lastSeenRef.current = lastMessageId;
@@ -546,7 +611,7 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                     console.error('Failed to mark as seen:', err);
                 });
         },
-        [otherUser._id, currentUser._id, setMessagesForUser, setUnreadForUser],
+        [otherUser._id, currentUser._id, setMessagesForUser, markChatRead],
     );
 
     // ======================================================
@@ -563,6 +628,10 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
         if (!socket) return;
 
         if (!value.trim()) {
+            if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current);
+                typingTimeoutRef.current = null;
+            }
             socket.emit('user:stopTyping', {
                 to: otherUser._id,
                 from: currentUser._id,
@@ -759,13 +828,31 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
         // remounts per user via key). setState only runs inside callbacks.
         let cancelled = false;
 
+        // Keep local pending/error messages (e.g. a failed initial
+        // message) that the server does not know about yet.
+        const preserveLocal = (fetched: LocalMessage[]) => (
+            prev: LocalMessage[],
+        ) => {
+            const fetchedIds = new Set(
+                fetched.flatMap((m) => [m._id, m.clientMessageId, m.tempId]),
+            );
+            const localOnly = prev.filter(
+                (m) =>
+                    (m.status === 'pending' || m.status === 'error') &&
+                    !fetchedIds.has(m._id) &&
+                    !fetchedIds.has(m.clientMessageId ?? '') &&
+                    !fetchedIds.has(m.tempId ?? ''),
+            );
+            return [...fetched, ...localOnly];
+        };
+
         api.get(`/messages/conversation/${otherUser._id}?limit=20&skip=0`)
             .then((res) => {
                 if (cancelled) return;
 
                 setMessagesForUser(
                     otherUser._id as string,
-                    res.data.messages || [],
+                    preserveLocal(res.data.messages || []),
                 );
 
                 setHasMore(Boolean(res.data.hasMore));
@@ -791,6 +878,13 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
             }
 
             const shouldScroll = isNearBottom();
+
+            // A real message ends the typing indicator.
+            if (typingReceiveTimeoutRef.current) {
+                clearTimeout(typingReceiveTimeoutRef.current);
+                typingReceiveTimeoutRef.current = null;
+            }
+            setTyping(false);
 
             addMessageForUser(otherUser._id as string, message);
 
@@ -820,17 +914,40 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
         // TYPING
         // ================================================
 
-        const handleTyping = ({ from }: { from: string }) => {
+        const clearTypingIndicator = () => {
+            if (typingReceiveTimeoutRef.current) {
+                clearTimeout(typingReceiveTimeoutRef.current);
+                typingReceiveTimeoutRef.current = null;
+            }
+            setTyping(false);
+        };
+
+        const handleTyping = (payload: { from?: string; userId?: string }) => {
+            const from = payload?.from ?? payload?.userId;
+            if (from !== otherUser._id) return;
+            setTyping(true);
+            // Expire on its own if stopTyping never arrives (peer closed
+            // the chat, lost connection, ...). Refreshed by each event.
+            if (typingReceiveTimeoutRef.current) {
+                clearTimeout(typingReceiveTimeoutRef.current);
+            }
+            typingReceiveTimeoutRef.current = setTimeout(
+                clearTypingIndicator,
+                4000,
+            );
+        };
+
+        const handleStopTyping = (payload: {
+            from?: string;
+            userId?: string;
+        }) => {
+            const from = payload?.from ?? payload?.userId;
             if (from === otherUser._id) {
-                setTyping(true);
+                clearTypingIndicator();
             }
         };
 
-        const handleStopTyping = ({ from }: { from: string }) => {
-            if (from === otherUser._id) {
-                setTyping(false);
-            }
-        };
+        const handleDisconnect = () => clearTypingIndicator();
 
         // ================================================
         // DELIVERED
@@ -907,8 +1024,61 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
 
         socket.on('message:seen', handleSeen);
 
+        socket.on('disconnect', handleDisconnect);
+
+        // After a reconnect, refetch this conversation and merge, so
+        // messages received while offline appear without losing local
+        // pending/error ones.
+        const handleResync = () => {
+            api.get(
+                `/messages/conversation/${otherUser._id}?limit=20&skip=0`,
+            )
+                .then((res) => {
+                    if (cancelled) return;
+                    const fetched: LocalMessage[] = res.data.messages || [];
+                    setMessagesForUser(
+                        otherUser._id as string,
+                        (prev: LocalMessage[]) => {
+                            const fetchedKeys = new Set(
+                                fetched.flatMap((m) => [
+                                    m._id,
+                                    m.clientMessageId,
+                                    m.tempId,
+                                ]),
+                            );
+                            const kept = prev.filter(
+                                (m) =>
+                                    !fetchedKeys.has(m._id) &&
+                                    !fetchedKeys.has(
+                                        m.clientMessageId ?? '',
+                                    ) &&
+                                    !fetchedKeys.has(m.tempId ?? ''),
+                            );
+                            return [...kept, ...fetched].sort(
+                                (a, b) =>
+                                    new Date(a.createdAt).getTime() -
+                                    new Date(b.createdAt).getTime(),
+                            );
+                        },
+                    );
+                    setHasMore(Boolean(res.data.hasMore));
+                })
+                .catch((err) =>
+                    console.error('Failed to resync conversation:', err),
+                );
+        };
+
+        window.addEventListener('safqa:chat-resync', handleResync);
+
         return () => {
             cancelled = true;
+
+            window.removeEventListener('safqa:chat-resync', handleResync);
+
+            if (typingReceiveTimeoutRef.current) {
+                clearTimeout(typingReceiveTimeoutRef.current);
+                typingReceiveTimeoutRef.current = null;
+            }
 
             socket.off('message:received', handleReceivedMessage);
 
@@ -921,6 +1091,8 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
             socket.off('message:delivered', handleDelivered);
 
             socket.off('message:seen', handleSeen);
+
+            socket.off('disconnect', handleDisconnect);
         };
     }, [otherUser._id]);
 
@@ -955,26 +1127,71 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
             return;
         }
 
+        const clientMessageId = newClientMessageId();
         try {
             // Signed direct-to-Cloudinary upload, then send the
             // message with the attachment URL.
             const uploaded = await uploadImage(file, { type: 'message' });
+
+            addMessageForUser(otherUser._id as string, {
+                _id: clientMessageId,
+                tempId: clientMessageId,
+                clientMessageId,
+                from: currentUser,
+                to: otherUser,
+                message: '',
+                text: '',
+                fileUrl: uploaded.url,
+                fileType: file.type,
+                status: 'pending',
+                createdAt: new Date().toISOString(),
+            });
+
             const res = await api.post(`/messages`, {
                 toUserId: otherUser?._id ?? '',
                 message: '',
                 fileUrl: uploaded.url,
                 fileType: file.type,
+                tempId: clientMessageId,
+                clientMessageId,
             });
 
-            if (res.data.message) {
-                addMessageForUser(otherUser._id as string, res.data.message);
+            const savedMessage = res.data?.message ?? res.data;
+            setMessagesForUser(
+                otherUser._id as string,
+                (prev: LocalMessage[]) =>
+                    prev.map((message) =>
+                        message.clientMessageId === clientMessageId
+                            ? {
+                                  ...message,
+                                  ...(savedMessage?._id ? savedMessage : {}),
+                                  status:
+                                      message.status === 'seen' ||
+                                      message.status === 'delivered'
+                                          ? message.status
+                                          : ('sent' as const),
+                                  tempId: clientMessageId,
+                                  clientMessageId,
+                              }
+                            : message,
+                    ),
+            );
 
-                requestAnimationFrame(() => {
-                    scrollToBottom('smooth', chatContainerRef);
-                });
-            }
+            requestAnimationFrame(() => {
+                scrollToBottom('smooth', chatContainerRef);
+            });
         } catch (err) {
             console.error('Failed to upload file:', err);
+
+            setMessagesForUser(
+                otherUser._id as string,
+                (prev: LocalMessage[]) =>
+                    prev.map((message) =>
+                        message.clientMessageId === clientMessageId
+                            ? { ...message, status: 'error' as const }
+                            : message,
+                    ),
+            );
 
             showError(t('messages.uploadFailed'));
         } finally {
@@ -992,6 +1209,18 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
         return () => {
             if (typingTimeoutRef.current) {
                 clearTimeout(typingTimeoutRef.current);
+            }
+            if (typingReceiveTimeoutRef.current) {
+                clearTimeout(typingReceiveTimeoutRef.current);
+            }
+            // Closing/minimizing while typing must not leave a stuck
+            // "typing…" on the other side.
+            if (isTypingRef.current) {
+                socket.emit('user:stopTyping', {
+                    to: otherUser._id,
+                    from: currentUser._id,
+                });
+                isTypingRef.current = false;
             }
         };
     }, []);
@@ -1130,6 +1359,28 @@ const ChatBoxInner: FunctionComponent<ChatBoxProps> = ({
                         </MenuItem>
                     )}
             </Menu>
+
+            {/* ================================================= */}
+            {/* DISCONNECTED INDICATOR */}
+            {/* ================================================= */}
+
+            {!socketConnected && (
+                <Box
+                    role='status'
+                    sx={{
+                        px: 2,
+                        py: 0.75,
+                        textAlign: 'center',
+                        bgcolor: 'warning.main',
+                        color: 'warning.contrastText',
+                        flexShrink: 0,
+                    }}
+                >
+                    <Typography variant='caption' fontWeight={700}>
+                        {t('messages.disconnected')}
+                    </Typography>
+                </Box>
+            )}
 
             {/* ================================================= */}
             {/* MESSAGES */}

@@ -9,6 +9,10 @@ import React, {
 } from 'react';
 
 import socket from '../socket/globalSocket';
+import {
+    publishChatSync,
+    subscribeChatSync,
+} from '../socket/chatSync';
 
 import {
     getNotifications,
@@ -152,6 +156,42 @@ export const NotificationProvider = ({
         };
     }, [isAuthenticated]);
 
+    // Resync after a socket reconnect (notifications may have arrived
+    // while disconnected) and mirror read state from other tabs.
+    useEffect(() => {
+        if (!isAuthenticated) return;
+        const onConnect = () => void refreshNotifications();
+        socket.on('connect', onConnect);
+        const unsubscribe = subscribeChatSync((event) => {
+            if (event.type === 'notification-read') {
+                setNotifications((previous) => {
+                    const target = previous.find(
+                        (item) => item._id === event.notificationId,
+                    );
+                    if (!target || target.readAt) return previous;
+                    setUnreadCount((count) => Math.max(0, count - 1));
+                    return previous.map((item) =>
+                        item._id === event.notificationId
+                            ? { ...item, readAt: new Date().toISOString() }
+                            : item,
+                    );
+                });
+            } else if (event.type === 'notification-read-all') {
+                setNotifications((previous) =>
+                    previous.map((item) => ({
+                        ...item,
+                        readAt: item.readAt ?? new Date().toISOString(),
+                    })),
+                );
+                setUnreadCount(0);
+            }
+        });
+        return () => {
+            socket.off('connect', onConnect);
+            unsubscribe();
+        };
+    }, [isAuthenticated, refreshNotifications]);
+
     const markAsRead = useCallback(
         async (notificationId: string) => {
             if (!authenticatedRef.current) {
@@ -191,6 +231,11 @@ export const NotificationProvider = ({
                 if (wasUnread) {
                     setUnreadCount((previous) => Math.max(0, previous - 1));
                 }
+
+                publishChatSync({
+                    type: 'notification-read',
+                    notificationId,
+                });
             } catch (error) {
                 console.error('Failed to mark notification as read:', error);
             }
@@ -225,6 +270,7 @@ export const NotificationProvider = ({
             );
 
             setUnreadCount(0);
+            publishChatSync({ type: 'notification-read-all' });
         } catch (error) {
             console.error('Failed to mark all notifications as read:', error);
         }

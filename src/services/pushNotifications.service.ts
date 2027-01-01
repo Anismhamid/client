@@ -544,10 +544,16 @@ export function setupNotificationNavigation(navigate: (path: string) => void) {
 
         console.log('🚀 setupNotificationNavigation received:', data);
 
-        if (data?.type === 'chat' && data?.userId) {
+        if (
+            (data?.type === 'chat' || data?.type === 'message') &&
+            (data?.userId ?? data?.senderId ?? data?.fromUserId)
+        ) {
             window.dispatchEvent(
                 new CustomEvent('open-floating-chat', {
-                    detail: { userId: data.userId },
+                    detail: {
+                        userId:
+                            data.userId ?? data.senderId ?? data.fromUserId,
+                    },
                 }),
             );
         } else if (data?.type === 'post' && data?.postId) {
@@ -558,6 +564,17 @@ export function setupNotificationNavigation(navigate: (path: string) => void) {
             navigate(`/liked/${data.postId}`);
         } else if (data?.type === 'customer' && data?.slug) {
             navigate(`/users/customer/${data.slug}`);
+        } else if (
+            data?.screen === 'chat' ||
+            data?.screen === 'messages' ||
+            data?.screen === '/chat'
+        ) {
+            const senderId = data.userId ?? data.senderId ?? data.fromUserId;
+            navigate(
+                senderId
+                    ? `/chat/${encodeURIComponent(senderId)}`
+                    : '/messages/chat',
+            );
         } else if (data?.screen) {
             navigate(data.screen);
         } else {

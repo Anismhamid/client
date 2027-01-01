@@ -17,6 +17,10 @@ export interface UserMessage {
     image?: { url: string; alt: string };
     _id?: string;
     status?: boolean;
+    online?: boolean;
+    lastSeen?: string | null;
+    clientMessageId?: string;
+    tempId?: string;
     from: {
         _id?: string;
         email?: string;
@@ -25,6 +29,8 @@ export interface UserMessage {
         role?: string;
         image?: { url: string; alt: string };
         status?: boolean;
+        online?: boolean;
+        lastSeen?: string | null;
     };
     to: {
         _id?: string;
@@ -34,6 +40,8 @@ export interface UserMessage {
         role?: string;
         image?: { url: string; alt: string };
         status?: boolean;
+        online?: boolean;
+        lastSeen?: string | null;
     };
     messageStatus: string;
     message: string;

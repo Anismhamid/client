@@ -8,6 +8,9 @@ import {
 } from '@mui/material';
 import { BaseUser } from '../../../interfaces/chat/chatUser';
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useChat } from '../../../hooks/useChat';
+import { presenceLabel, resolvePresence } from './presence';
 
 interface Props {
     user: BaseUser;
@@ -36,8 +39,14 @@ const pulse = keyframes`
 `;
 
 const MiniChat = ({ user, onOpen, unreadCount }: Props) => {
-    const { name, image, status } = user;
-    const statusLabel = status ? 'Online' : 'Offline';
+    const { name, image } = user;
+    const { t, i18n } = useTranslation();
+    // Live presence from the socket-driven map, not the frozen snapshot
+    // captured when the chat window was opened.
+    const { presence } = useChat();
+    const info = resolvePresence(presence, user);
+    const status = Boolean(info?.online);
+    const statusLabel = presenceLabel(t, i18n.language, info);
 
     return (
         <Paper
@@ -51,7 +60,7 @@ const MiniChat = ({ user, onOpen, unreadCount }: Props) => {
                     onOpen();
                 }
             }}
-            aria-label={`Open chat with ${name?.first || 'Unknown'} ${name?.last || ''}`}
+            aria-label={`${t('messages.openConversation')} ${name?.first || ''} ${name?.last || ''}`.trim()}
             sx={{
                 animation: `${slideIn} 0.35s cubic-bezier(0.4, 0, 0.2, 1)`,
                 position: 'relative',
@@ -127,7 +136,7 @@ const MiniChat = ({ user, onOpen, unreadCount }: Props) => {
                         width: 12,
                         height: 12,
                         borderRadius: '50%',
-                        bgcolor: status ? 'success.main' : 'error.main',
+                        bgcolor: status ? 'success.main' : 'grey.500',
                         border: '2px solid',
                         borderColor: 'background.paper',
                         animation: status ? `${pulse} 2s infinite` : 'none',

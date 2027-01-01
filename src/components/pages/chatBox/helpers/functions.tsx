@@ -8,6 +8,7 @@ import socket from '../../../../socket/globalSocket';
 import { UserMessage } from '../../../../interfaces/chat/usersMessages';
 import api from '../../../../services/api';
 import { ErrorOutline } from '@mui/icons-material';
+import { newClientMessageId } from '../../../../socket/chatSync';
 
 // تعريف نوع الحالة
 type MessageStatus = 'seen' | 'delivered' | 'sent' | 'pending' | 'error';
@@ -65,15 +66,18 @@ export const reconcileMessage = (
     prev: LocalMessage[],
     incoming: LocalMessage,
 ): LocalMessage[] => {
-    // 1) نفس الـ tempId أو نفس الـ _id الحقيقي
+    // 1) نفس الـ clientMessageId/tempId أو نفس الـ _id الحقيقي
+    const incomingClientId = incoming.clientMessageId ?? incoming.tempId;
     let index = prev.findIndex(
         (m) =>
-            (incoming.tempId && m.tempId === incoming.tempId) ||
+            (incomingClientId &&
+                (m.clientMessageId === incomingClientId ||
+                    m.tempId === incomingClientId)) ||
             (incoming._id && m._id === incoming._id),
     );
 
-    // 2) حدث socket بدون tempId: طابقه مع رسالتي المؤقتة (pending) بنفس النص
-    if (index === -1 && !incoming.tempId) {
+    // 2) حدث socket بدون clientMessageId: طابقه مع رسالتي المؤقتة (pending) بنفس النص
+    if (index === -1 && !incomingClientId) {
         const incomingText = incoming.message ?? incoming.text;
 
         index = prev.findIndex(
@@ -90,13 +94,26 @@ export const reconcileMessage = (
         return [...prev, incoming];
     }
 
+    const rank: Record<string, number> = {
+        error: 0,
+        pending: 1,
+        sent: 2,
+        delivered: 3,
+        seen: 4,
+    };
     return prev.map((m, i) =>
         i === index
             ? {
                   ...m,
                   ...incoming,
-                  status: incoming.status ?? m.status,
+                  // never downgrade seen -> sent when events arrive late
+                  status:
+                      (rank[incoming.status] ?? 0) >= (rank[m.status] ?? 0)
+                          ? (incoming.status ?? m.status)
+                          : m.status,
                   tempId: incoming.tempId ?? m.tempId,
+                  clientMessageId:
+                      incoming.clientMessageId ?? m.clientMessageId,
               }
             : m,
     );
@@ -116,9 +133,9 @@ export const sendMessage = async (
 ) => {
     if (!text.trim()) return;
     const messageText = text.trim();
-    const tempId = `temp-${Date.now()}-${Math.random()}`;
-
-    console.log('Sending message:', { messageText, tempId });
+    // Idempotency key: the server can de-duplicate retries/echoes by it.
+    const clientMessageId = newClientMessageId();
+    const tempId = clientMessageId;
 
     const tempMessage: LocalMessage = {
         _id: tempId,
@@ -131,8 +148,9 @@ export const sendMessage = async (
         fileUrl: undefined,
         warning: false,
         tempId,
+        clientMessageId,
         isImportant: false,
-        text: '',
+        text: messageText,
     };
 
     // إضافة الرسالة محلياً
@@ -155,9 +173,8 @@ export const sendMessage = async (
             toUserId: otherUser._id,
             message: messageText,
             tempId,
+            clientMessageId,
         });
-
-        console.log('Message sent successfully:', response.data);
 
         // الباك اند مرة عم يرجع الرسالة مباشرة، ومرة ملفوفة جوا { message }
         const savedMessage = response.data?._id
@@ -170,11 +187,20 @@ export const sendMessage = async (
                     otherUser?._id ?? '',
                     (prev: LocalMessage[]): LocalMessage[] => {
                         return prev.map((m): LocalMessage => {
-                            if (m.tempId === tempId) {
+                            if (
+                                m.tempId === tempId ||
+                                m.clientMessageId === clientMessageId
+                            ) {
                                 return {
+                                    ...m,
                                     ...savedMessage,
-                                    status: 'sent' as const,
-                                    tempId: tempId,
+                                    status:
+                                        m.status === 'seen' ||
+                                        m.status === 'delivered'
+                                            ? m.status
+                                            : ('sent' as const),
+                                    tempId,
+                                    clientMessageId,
                                 };
                             }
                             return m;
@@ -191,7 +217,7 @@ export const sendMessage = async (
                     otherUser?._id ?? '',
                     (prev: LocalMessage[]): LocalMessage[] => {
                         return prev.map((m): LocalMessage => {
-                            if (m.tempId === tempId) {
+                            if (m.tempId === tempId || m.clientMessageId === clientMessageId) {
                                 return { ...m, status: 'sent' as const };
                             }
                             return m;
@@ -207,7 +233,7 @@ export const sendMessage = async (
             otherUser?._id ?? '',
             (prev: LocalMessage[]): LocalMessage[] => {
                 return prev.map((m): LocalMessage => {
-                    if (m.tempId === tempId) {
+                    if (m.tempId === tempId || m.clientMessageId === clientMessageId) {
                         return { ...m, status: 'error' as const };
                     }
                     return m;

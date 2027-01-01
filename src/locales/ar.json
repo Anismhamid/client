@@ -419,7 +419,7 @@
     "messages": {
         "editSuccess": "تم تعديل الرسالة بنجاح",
         "editFailed": "فشل تعديل الرسالة",
-        "sendFailed": "فشل إرسال الرسالة",
+        "lastSeen": "آخر ظهور {{time}}", "disconnected": "غير متصل — جارٍ إعادة الاتصال…", "openConversation": "فتح المحادثة مع", "sendFailed": "فشل إرسال الرسالة",
         "fileTooLarge": "حجم الملف كبير، الحد الأقصى 5MB",
         "uploadFailed": "فشل رفع الملف",
         "editMessage": "تعديل الرسالة",

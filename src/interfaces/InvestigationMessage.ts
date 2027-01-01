@@ -16,6 +16,8 @@ export interface InvestigationUser {
     };
 
     status?: boolean;
+    online?: boolean;
+    lastSeen?: string | null;
 
     slug?: string;
 

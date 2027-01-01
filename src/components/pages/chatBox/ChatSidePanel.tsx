@@ -20,6 +20,8 @@ import { getCustomerProfileBySlug } from '../../../services/usersServices';
 import { getCustomerProfilePostsBySlug } from '../../../services/postsServices';
 import { getPostUrl } from '../products/helpers/postUrl';
 import { path } from '../../../routes/routes';
+import { useChat } from '../../../hooks/useChat';
+import { presenceLabel, resolvePresence } from './presence';
 
 interface ChatSidePanelProps {
     user: BaseUser;
@@ -30,7 +32,8 @@ const MAX_POSTS = 4;
 const ChatSidePanelInner: FunctionComponent<ChatSidePanelProps> = ({
     user,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const { presence } = useChat();
     const theme = useTheme();
 
     const slug = user.slug;
@@ -97,7 +100,8 @@ const ChatSidePanelInner: FunctionComponent<ChatSidePanelProps> = ({
         ? path.CustomerProfile.replace(':slug', slug)
         : null;
 
-    const isOnline = Boolean(user.status);
+    const presenceInfo = resolvePresence(presence, user);
+    const isOnline = Boolean(presenceInfo?.online);
 
     const tips = [
         t(
@@ -177,16 +181,16 @@ const ChatSidePanelInner: FunctionComponent<ChatSidePanelProps> = ({
                             width: 8,
                             height: 8,
                             borderRadius: '50%',
-                            bgcolor: isOnline ? 'success.main' : 'error.main',
+                            bgcolor: isOnline ? 'success.main' : 'grey.500',
                         }}
                     />
                     <Typography
                         variant='caption'
                         sx={{
-                            color: isOnline ? 'success.main' : 'error.main',
+                            color: isOnline ? 'success.main' : 'text.secondary',
                         }}
                     >
-                        {isOnline ? t('online') : t('offline')}
+                        {presenceLabel(t, i18n.language, presenceInfo)}
                     </Typography>
                 </Box>
 

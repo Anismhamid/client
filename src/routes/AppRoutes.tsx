@@ -17,7 +17,6 @@ import RoleType from '../interfaces/UserType';
 
 import { AuthValues } from '../interfaces/authValues';
 
-import { UserMessage } from '../interfaces/chat/usersMessages';
 
 import { useUser } from '../hooks/useUSer';
 import Loader from '../atoms/loader/Loader';
@@ -473,11 +472,24 @@ const AppRoutes: FunctionComponent<AppRoutesProps> = ({ auth }) => {
 
             <Route path={path.Messages} element={<AuthGuard><Messages /></AuthGuard>} />
 
+            {/* /chat and /chat/:userId — message-notification destination.
+                ChatBoxWrapper redirects into the messages page (opening
+                the conversation when a user id is present); it must never
+                render a chat without a real other user. */}
             <Route
                 path={path.userTouserMessage}
                 element={
                     <AuthGuard>
-                        <ChatBoxWrapper user={auth as unknown as UserMessage} />
+                        <ChatBoxWrapper />
+                    </AuthGuard>
+                }
+            />
+
+            <Route
+                path={`${path.userTouserMessage}/:userId`}
+                element={
+                    <AuthGuard>
+                        <ChatBoxWrapper />
                     </AuthGuard>
                 }
             />

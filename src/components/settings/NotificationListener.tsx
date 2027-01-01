@@ -7,8 +7,20 @@ import { useNavigate } from 'react-router-dom';
 const NotificationListener = () => {
     const navigate = useNavigate();
 
-    const resolveScreen = (screen?: string) =>
-        screen === 'guide' ? '/guide' : screen;
+    const resolveScreen = (screen?: string, userId?: string) => {
+        if (screen === 'guide') return '/guide';
+        if (screen === 'chat' || screen === 'messages' || screen === '/chat') {
+            return userId
+                ? `/chat/${encodeURIComponent(userId)}`
+                : '/messages/chat';
+        }
+        return screen;
+    };
+
+    const chatUserId = (data: Record<string, unknown> | undefined) =>
+        (data?.userId ?? data?.senderId ?? data?.fromUserId ?? data?.from) as
+            | string
+            | undefined;
 
     useEffect(() => {
         if (!Capacitor.isNativePlatform()) return;
@@ -29,12 +41,20 @@ const NotificationListener = () => {
                 onClick: () => {
                     // التنقل عند الضغط على الإشعار
                     if (notification.data?.screen) {
-                        navigate(resolveScreen(notification.data.screen) as string);
+                        navigate(
+                            resolveScreen(
+                                notification.data.screen,
+                                chatUserId(notification.data),
+                            ) as string,
+                        );
                     } else if (
-                        notification.data?.type === 'chat' &&
-                        notification.data?.userId
+                        (notification.data?.type === 'chat' ||
+                            notification.data?.type === 'message') &&
+                        chatUserId(notification.data)
                     ) {
-                        navigate(`/chat`);
+                        navigate(
+                            `/chat/${encodeURIComponent(chatUserId(notification.data) as string)}`,
+                        );
                     } else if (
                         notification.data?.type === 'order' &&
                         notification.data?.orderId
@@ -62,9 +82,16 @@ const NotificationListener = () => {
 
             // التنقل حسب نوع الإشعار
             if (data?.screen) {
-                navigate(resolveScreen(data.screen) as string);
-            } else if (data?.type === 'chat' && data?.userId) {
-                navigate(`/chat`);
+                navigate(
+                    resolveScreen(data.screen, chatUserId(data)) as string,
+                );
+            } else if (
+                (data?.type === 'chat' || data?.type === 'message') &&
+                chatUserId(data)
+            ) {
+                navigate(
+                    `/chat/${encodeURIComponent(chatUserId(data) as string)}`,
+                );
             } else if (data?.type === 'order' && data?.orderId) {
                 navigate('/my-ads-dashboard');
             } else if (data?.type === 'product' && data?.productId) {

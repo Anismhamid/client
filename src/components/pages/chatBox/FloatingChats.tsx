@@ -23,6 +23,7 @@ import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
 
 import { useEffect, useState } from 'react';
+import { presenceLabel, resolvePresence } from './presence';
 import { useTranslation } from 'react-i18next';
 
 import { useChatWindow } from '../../../context/ChatWindowContext';
@@ -51,7 +52,8 @@ const FloatingChats = () => {
     // CHAT CONTEXT
     // ======================================================
 
-    const { setMessagesForUser } = useChat();
+    const { setMessagesForUser, unreadCounts, presence, socketConnected, markChatRead } =
+        useChat();
 
     // ======================================================
     // MENU STATE
@@ -81,7 +83,7 @@ const FloatingChats = () => {
 
     const { auth, isAuthLoading, isLoggedIn } = useUser();
 
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const theme = useTheme();
 
@@ -184,6 +186,8 @@ const FloatingChats = () => {
 
             setMessagesForUser(userId, () => []);
 
+            markChatRead(userId);
+
             // ==================================================
             // CLOSE FLOATING CHAT
             // ==================================================
@@ -284,6 +288,7 @@ const FloatingChats = () => {
 
             {chats.map((chat) => {
                 const userId = chat.user._id as string;
+                const chatPresence = resolvePresence(presence, chat.user);
 
                 return (
                     <Box key={userId}>
@@ -294,6 +299,7 @@ const FloatingChats = () => {
                         {chat.minimized ? (
                             <MiniChat
                                 user={chat.user}
+                                unreadCount={unreadCounts[userId] || 0}
                                 onOpen={() => openChat(chat.user)}
                             />
                         ) : (
@@ -404,19 +410,71 @@ const FloatingChats = () => {
                                             minWidth: 0,
                                         }}
                                     >
-                                        <Avatar
-                                            src={chat.user.image?.url}
-                                            alt={chat.user.name?.first}
+                                        <Box
                                             sx={{
-                                                width: 36,
-                                                height: 36,
+                                                position: 'relative',
                                                 flexShrink: 0,
                                             }}
-                                        />
+                                        >
+                                            <Avatar
+                                                src={chat.user.image?.url}
+                                                alt={chat.user.name?.first}
+                                                sx={{
+                                                    width: 36,
+                                                    height: 36,
+                                                }}
+                                            />
+                                            <Box
+                                                sx={{
+                                                    position: 'absolute',
+                                                    bottom: -1,
+                                                    insetInlineEnd: -1,
+                                                    width: 11,
+                                                    height: 11,
+                                                    borderRadius: '50%',
+                                                    bgcolor: chatPresence?.online
+                                                        ? 'success.main'
+                                                        : 'grey.500',
+                                                    border: '2px solid',
+                                                    borderColor:
+                                                        'background.paper',
+                                                }}
+                                            />
+                                        </Box>
 
-                                        <Typography fontWeight={700} noWrap>
-                                            {chat.user.name?.first}
-                                        </Typography>
+                                        <Box sx={{ minWidth: 0 }}>
+                                            <Typography
+                                                fontWeight={700}
+                                                noWrap
+                                                sx={{ lineHeight: 1.2 }}
+                                            >
+                                                {chat.user.name?.first}{' '}
+                                                {chat.user.name?.last}
+                                            </Typography>
+                                            <Typography
+                                                variant='caption'
+                                                noWrap
+                                                sx={{
+                                                    display: 'block',
+                                                    lineHeight: 1.2,
+                                                    color: !socketConnected
+                                                        ? 'warning.main'
+                                                        : chatPresence?.online
+                                                          ? 'success.main'
+                                                          : 'text.secondary',
+                                                }}
+                                            >
+                                                {!socketConnected
+                                                    ? t(
+                                                          'messages.disconnected',
+                                                      )
+                                                    : presenceLabel(
+                                                          t,
+                                                          i18n.language,
+                                                          chatPresence,
+                                                      )}
+                                            </Typography>
+                                        </Box>
                                     </Box>
 
                                     {/* ================================= */}
@@ -482,6 +540,9 @@ const FloatingChats = () => {
                                         currentUser={currentUser}
                                         otherUser={chat.user}
                                         initialMessage={chat.initialMessage}
+                                        initialMessageId={
+                                            chat.initialMessageId
+                                        }
                                     />
                                 </Box>
                             </Paper>

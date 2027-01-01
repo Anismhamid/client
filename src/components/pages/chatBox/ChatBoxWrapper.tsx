@@ -1,45 +1,32 @@
-import ChatBox from './ChatBox';
 import { FunctionComponent } from 'react';
-import { UserMessage } from '../../../interfaces/chat/usersMessages';
-import { useUser } from '../../../hooks/useUSer';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { path } from '../../../routes/routes';
 
-const mapUserMessageToChatBox = (user: UserMessage) => ({
-    _id: user.to._id,
-    name: {
-        first: user.to?.first ?? '',
-        last: user.to?.last ?? '',
-    },
-    email: user.to.email ?? '',
-    role: user.to.role ?? 'Client',
-});
+/**
+ * /chat and /chat/:userId entry point (message-notification destination).
+ *
+ * Previously this rendered <ChatBox> with the signed-in user cast to a
+ * message object, so `user.to._id` was undefined and the page crashed.
+ * The real conversation UI is the messages page + floating chat window,
+ * so redirect there, carrying the other user's id when present.
+ */
+const ChatBoxWrapper: FunctionComponent = () => {
+    const { userId: paramUserId } = useParams();
+    const [searchParams] = useSearchParams();
 
-interface ChatBoxWrapperProps {
-    user: UserMessage;
-}
-
-const ChatBoxWrapper: FunctionComponent<ChatBoxWrapperProps> = ({ user }) => {
-    const { auth } = useUser();
-
-    if (!auth?._id) return <Navigate to={path.Login} replace />;
+    const userId =
+        paramUserId ??
+        searchParams.get('userId') ??
+        searchParams.get('chatId');
 
     return (
-        <ChatBox
-            currentUser={{
-                _id: auth._id,
-                name: {
-                    first: auth.name.first ?? '',
-                    last: auth.name.last ?? '',
-                },
-
-                email: auth.email ?? '',
-                role: auth.role ?? 'Client',
-            }}
-            otherUser={{
-                ...mapUserMessageToChatBox(user),
-                status: user.to.status,
-            }}
+        <Navigate
+            to={
+                userId
+                    ? `${path.MessagesPage}?userId=${encodeURIComponent(userId)}`
+                    : path.MessagesPage
+            }
+            replace
         />
     );
 };

@@ -20,10 +20,12 @@ import { m, AnimatePresence } from 'framer-motion';
 import ChatList from './ChatList';
 import handleRTL from '../../../locales/handleRTL';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { path } from '../../../routes/routes';
 import { useUser } from '../../../hooks/useUSer';
-import socket from '../../../socket/globalSocket';
+import api from '../../../services/api';
+import { useChat } from '../../../hooks/useChat';
+import { presenceLabel, resolvePresence } from './presence';
 import { useChatWindow } from '../../../context/ChatWindowContext';
 import BlockButton from '../../reports/BlockButton';
 import ReportModal from '../../reports/ReportModal';
@@ -32,7 +34,9 @@ import ChatSidePanel from './ChatSidePanel';
 
 const MessagesPage = () => {
     const [selectedUser, setSelectedUser] = useState<BaseUser | null>(null);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const [searchParams] = useSearchParams();
+    const { presence, socketConnected } = useChat();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const { auth } = useUser();
@@ -43,26 +47,38 @@ const MessagesPage = () => {
     );
     const [reportOpen, setReportOpen] = useState(false);
 
+    // Deep link from a message notification: /messages/chat?userId=…
+    // (also reached via the /chat and /chat/:userId redirects).
+    const deepLinkUserId =
+        searchParams.get('userId') ?? searchParams.get('chatId');
+
     useEffect(() => {
-        const handleStatusChanged = ({
-            userId,
-            status,
-        }: {
-            userId: string;
-            status: boolean;
-        }) => {
-            setSelectedUser((prev) => {
-                if (!prev || prev._id !== userId) return prev;
-                return { ...prev, status };
-            });
-        };
-
-        socket.on('user:statusChanged', handleStatusChanged);
-
+        if (!deepLinkUserId || !auth?._id) return;
+        let cancelled = false;
+        api.get('/messages/conversations')
+            .then(({ data }) => {
+                if (cancelled) return;
+                const conversations = Array.isArray(data?.conversations)
+                    ? data.conversations
+                    : [];
+                const conversation = conversations.find(
+                    (item: { user?: BaseUser }) =>
+                        item.user?._id === deepLinkUserId,
+                );
+                if (conversation?.user?._id) {
+                    setSelectedUser(conversation.user);
+                    openChat(conversation.user);
+                }
+            })
+            .catch((error) =>
+                console.error('Failed to open deep-linked chat:', error),
+            );
         return () => {
-            socket.off('user:statusChanged', handleStatusChanged);
+            cancelled = true;
         };
-    }, []);
+        // openChat is stable; run once per deep-link target
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [deepLinkUserId, auth?._id]);
 
     const handleSelectChat = useCallback(
         (user: BaseUser) => {
@@ -275,30 +291,49 @@ const MessagesPage = () => {
                                                             mt: 0.25,
                                                         }}
                                                     >
-                                                        <Box
-                                                            sx={{
-                                                                width: 8,
-                                                                height: 8,
-                                                                borderRadius:
-                                                                    '50%',
-                                                                bgcolor:
-                                                                    selectedUser?.status
-                                                                        ? 'success.main'
-                                                                        : 'error.main',
-                                                            }}
-                                                        />
-                                                        <Typography
-                                                            variant='caption'
-                                                            sx={{
-                                                                color: selectedUser?.status
-                                                                    ? 'success.main'
-                                                                    : 'error.main',
-                                                            }}
-                                                        >
-                                                            {selectedUser?.status
-                                                                ? t('online')
-                                                                : t('offline')}
-                                                        </Typography>
+                                                        {(() => {
+                                                            const info =
+                                                                resolvePresence(
+                                                                    presence,
+                                                                    selectedUser,
+                                                                );
+                                                            return (
+                                                                <>
+                                                                    <Box
+                                                                        sx={{
+                                                                            width: 8,
+                                                                            height: 8,
+                                                                            borderRadius:
+                                                                                '50%',
+                                                                            bgcolor:
+                                                                                info?.online
+                                                                                    ? 'success.main'
+                                                                                    : 'grey.500',
+                                                                        }}
+                                                                    />
+                                                                    <Typography
+                                                                        variant='caption'
+                                                                        sx={{
+                                                                            color: !socketConnected
+                                                                                ? 'warning.main'
+                                                                                : info?.online
+                                                                                  ? 'success.main'
+                                                                                  : 'text.secondary',
+                                                                        }}
+                                                                    >
+                                                                        {!socketConnected
+                                                                            ? t(
+                                                                                  'messages.disconnected',
+                                                                              )
+                                                                            : presenceLabel(
+                                                                                  t,
+                                                                                  i18n.language,
+                                                                                  info,
+                                                                              )}
+                                                                    </Typography>
+                                                                </>
+                                                            );
+                                                        })()}
                                                     </Box>
                                                 </Box>
                                             </Box>

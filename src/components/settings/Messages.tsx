@@ -49,6 +49,8 @@ import RoleType from '../../interfaces/UserType';
 import { User, UserMessage } from '../../interfaces/chat/usersMessages';
 import { useUser } from '../../hooks/useUSer';
 import socket from '../../socket/globalSocket';
+import { claimAlert } from '../../socket/chatSync';
+import { useChat } from '../../hooks/useChat';
 import axios from 'axios';
 
 interface TabPanelProps {
@@ -98,6 +100,7 @@ function getUserDisplayName(
 const MessagingPage: React.FC = () => {
     const theme = useTheme();
     const { auth } = useUser();
+    const { isChatActive } = useChat();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
     const [tabValue, setTabValue] = useState(0);
@@ -179,9 +182,16 @@ const MessagingPage: React.FC = () => {
                 return [newMessage, ...prev];
             });
 
-            showSuccess(
-                `📩 رسالة جديدة من ${getUserDisplayName(newMessage.from)}`,
-            );
+            // No toast while reading that conversation, and only in
+            // one tab.
+            if (
+                !isChatActive(newMessage.from?._id) &&
+                claimAlert(`message:${newMessage._id}`)
+            ) {
+                showSuccess(
+                    `📩 رسالة جديدة من ${getUserDisplayName(newMessage.from)}`,
+                );
+            }
         };
 
         socket.on('message:received', handleNewMessage);
@@ -189,7 +199,7 @@ const MessagingPage: React.FC = () => {
         return () => {
             socket.off('message:received', handleNewMessage);
         };
-    }, [auth._id]);
+    }, [auth._id, isChatActive]);
 
     const validateRecipient = useCallback(
         (recipientId: string) => {

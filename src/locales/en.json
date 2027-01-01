@@ -419,7 +419,7 @@
     "messages": {
         "editSuccess": "Message edited successfully",
         "editFailed": "Failed to edit message",
-        "sendFailed": "Failed to send message",
+        "lastSeen": "Last seen {{time}}", "disconnected": "Offline — reconnecting…", "openConversation": "Open chat with", "sendFailed": "Failed to send message",
         "fileTooLarge": "The file is too large, 5MB max",
         "uploadFailed": "File upload failed",
         "editMessage": "Edit message",

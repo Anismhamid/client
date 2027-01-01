@@ -281,6 +281,28 @@ const Theme: FunctionComponent<ThemeProps> = ({ mode, setMode }) => {
                 return;
             }
 
+            // Message notifications open the conversation.
+            const chatSenderId = (notification.data?.userId ??
+                notification.data?.senderId ??
+                notification.data?.fromUserId ??
+                notification.data?.from) as string | undefined;
+            const isChatNotification =
+                notification.type === 'message' ||
+                notification.type === 'chat' ||
+                notification.type === 'new_message' ||
+                screenValue === 'chat' ||
+                screenValue === 'messages' ||
+                screenValue === '/chat' ||
+                urlValue === '/chat';
+            if (isChatNotification) {
+                navigate(
+                    chatSenderId
+                        ? `/chat/${encodeURIComponent(chatSenderId)}`
+                        : path.MessagesPage,
+                );
+                return;
+            }
+
             const postId =
                 notification.data?.postId ?? notification.data?.productId;
 

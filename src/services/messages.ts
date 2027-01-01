@@ -8,6 +8,7 @@ import {
     InvestigationUser,
 } from '../interfaces/InvestigationMessage';
 import api from './api';
+import { newClientMessageId } from '../socket/chatSync';
 
 // ======================================================
 // API
@@ -27,12 +28,21 @@ export const postMessage = async (data: {
     warning?: boolean;
     isImportant?: boolean;
     replyTo?: string;
+    clientMessageId?: string;
+    tempId?: string;
+    fileUrl?: string;
+    fileType?: string;
 }): Promise<UserMessage> => {
     try {
+        const clientMessageId = data.clientMessageId ?? newClientMessageId();
         const response = await api.post<{
             success: boolean;
             message: UserMessage;
-        }>('/messages', data);
+        }>('/messages', {
+            ...data,
+            clientMessageId,
+            tempId: data.tempId ?? clientMessageId,
+        });
 
         return response.data.message;
     } catch (error: any) {

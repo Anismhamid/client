@@ -17,6 +17,8 @@ import { useUser } from '../useUSer';
 import RoleType from '../../interfaces/UserType';
 
 import socket from '../../socket/globalSocket';
+import { claimAlert } from '../../socket/chatSync';
+import { useRef } from 'react';
 
 import useNotificationSound from './useNotificationSound';
 
@@ -84,11 +86,10 @@ const useSocketEvents = () => {
 
     const { playNotificationSound, showNotification } = useNotificationSound();
 
-    const {
-        currentChatId,
-        updateMessageStatus,
-        messages,
-    } = useChat();
+    const { currentChatId, isChatActive, updateMessageStatus, messages } =
+        useChat();
+
+    const seenEmittedRef = useRef<Set<string>>(new Set());
 
     // =========================================================================
     // MARK MESSAGES AS SEEN
@@ -108,7 +109,12 @@ const useSocketEvents = () => {
         const userMessages = messages[currentChatId] || [];
 
         userMessages.forEach((msg) => {
-            if (msg.from?._id !== userId && msg.status === 'sent') {
+            if (
+                msg.from?._id !== userId &&
+                msg.status === 'sent' &&
+                !seenEmittedRef.current.has(msg._id)
+            ) {
+                seenEmittedRef.current.add(msg._id);
                 updateMessageStatus(currentChatId, msg._id, 'seen');
 
                 socket.emit('message:seen', {
@@ -224,6 +230,38 @@ const useSocketEvents = () => {
 
             seenNotificationIds.add(notification._id);
 
+            // Message notification for the conversation being read right
+            // now: no toast, no sound.
+            const chatSenderId = ((notification.data as any)?.userId ??
+                (notification.data as any)?.senderId ??
+                (notification.data as any)?.fromUserId ??
+                (notification.data as any)?.from) as string | undefined;
+            const isChatNotification =
+                notification.type === 'message' ||
+                notification.type === 'chat' ||
+                notification.type === 'new_message' ||
+                notification.data?.screen === 'chat' ||
+                notification.data?.screen === '/chat';
+
+            if (isChatNotification && isChatActive(chatSenderId)) {
+                window.dispatchEvent(
+                    new CustomEvent('app:notification', {
+                        detail: notification,
+                    }),
+                );
+                return;
+            }
+
+            // Exactly one tab toasts/beeps for this notification.
+            if (!claimAlert(`notification:${notification._id}`)) {
+                window.dispatchEvent(
+                    new CustomEvent('app:notification', {
+                        detail: notification,
+                    }),
+                );
+                return;
+            }
+
             // -----------------------------------------------------------------
             // Notification text
             // -----------------------------------------------------------------
@@ -255,6 +293,18 @@ const useSocketEvents = () => {
 
                 case 'welcome':
                     showInfo(text, () => navigate(path.Guide));
+                    break;
+
+                case 'message':
+                case 'chat':
+                case 'new_message':
+                    showInfo(text, () =>
+                        navigate(
+                            chatSenderId
+                                ? `/chat/${encodeURIComponent(chatSenderId)}`
+                                : path.MessagesPage,
+                        ),
+                    );
                     break;
 
                 default:
@@ -310,14 +360,17 @@ const useSocketEvents = () => {
                 return;
             }
 
-            const isCurrentChat = currentChatId === otherUserId;
+            const isCurrentChat = isChatActive(otherUserId);
 
             if (!isCurrentChat) {
-                playNotificationSound('messageReceived');
+                // One tab only: no chorus of beeps/toasts across tabs.
+                if (claimAlert(`message:${msg._id}`)) {
+                    playNotificationSound('messageReceived');
 
-                showNotification(
-                    `رسالة من ${msg.from?.name?.first ?? 'مستخدم'}`,
-                );
+                    showNotification(
+                        `رسالة من ${msg.from?.name?.first ?? 'مستخدم'}`,
+                    );
+                }
             } else {
                 socket.emit('message:seen', {
                     messageId: msg._id,
@@ -386,7 +439,7 @@ const useSocketEvents = () => {
         showNotification,
         isLoggedIn,
         isAuthLoading,
-        currentChatId,
+        isChatActive,
     ]);
 };
 
